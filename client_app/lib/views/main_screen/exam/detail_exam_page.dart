@@ -177,8 +177,6 @@ class _DetailExamPageState extends State<DetailExamPage> {
                     ),
                   ),
                 ),
-
-
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
                   child: ElevatedButton(

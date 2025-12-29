@@ -128,7 +128,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
             },
             icon: Image.asset(AppIcons.imgBack, color: Colors.black),
           ),
-          const Spacer(),
+          // const Spacer(),
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -143,7 +143,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
               Text(
                 'Ôn thi chứng chỉ hành nghề BĐS',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 12,
                   color: Colors.grey,
                 ),
               ),

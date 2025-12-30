@@ -22,17 +22,17 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    _checkFirebaseConnection(); 
+    // _checkFirebaseConnection(); 
   }
 
-  void _checkFirebaseConnection() {
-    try {
-      final authInstance = FirebaseAuth.instance;
-      print("Firebase Auth instance OK: ${authInstance.currentUser}");
-    } catch (e) {
-      print("LỖI: Không thể truy cập Firebase Service: $e");
-    }
-  }
+  // void _checkFirebaseConnection() {
+  //   try {
+  //     final authInstance = FirebaseAuth.instance;
+  //     print("Firebase Auth instance OK: ${authInstance.currentUser}");
+  //   } catch (e) {
+  //     print("LỖI: Không thể truy cập Firebase Service: $e");
+  //   }
+  // }
 
   int _currentIndex = 0;
 
@@ -54,7 +54,7 @@ class _MainScreenState extends State<MainScreen> {
     _TabInfo(title: 'Trang chủ', svgPath: AppVector.iconHome),
     _TabInfo(title: 'Bài học', svgPath: AppVector.iconCourses),
     _TabInfo(title: 'Kiểm tra', svgPath: AppVector.iconExam),
-    _TabInfo(title: 'Tự luận', svgPath: AppVector.iconEssay),
+    _TabInfo(title: 'Tự luận', svgPath: AppVector.iconWritte), // Thay icon tạm
     _TabInfo(title: 'Tài khoản', svgPath: AppVector.iconProfile),
   ];
 

@@ -3,6 +3,7 @@ import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/course.controller.dart';
 import 'package:client_app/models/course.model.dart';
 import 'package:client_app/models/topic.model.dart';
+import 'package:client_app/views/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -223,6 +224,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
   }
 
   Widget _topicCard(Topic topic) {
+    final course = _courses[_selectedCourseIndex];
     String formatDateBasic(DateTime? dt) {
       if (dt == null) return 'Chưa có ngày tạo';
       final d = dt.toLocal();
@@ -237,7 +239,16 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
-        // TODO: Navigate sang màn chi tiết topic nếu bạn muốn
+         Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TopicLessonsPage(
+              courseId: course.id,
+              courseName: course.name,
+              topic: topic,
+            ),
+          ),
+        );
       },
       child: SizedBox(
         width: double.infinity,
@@ -248,12 +259,27 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               flex: 1,
               child: Container(
                 height: 150,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Colors.black,
                   borderRadius: BorderRadius.horizontal(
                     left: Radius.circular(20),
                   ),
+                   image: topic.imageUrl != null
+                      ? DecorationImage(
+                          image: NetworkImage(topic.imageUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                 ),
+                child: topic.imageUrl == null
+                    ? const Center(
+                        child: Icon(
+                          Icons.book,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      )
+                    : null
               ),
             ),
 
@@ -306,13 +332,13 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                         style: TextStyle(
                           color: AppColor.textpriCol,
                           fontWeight: FontWeight.w400,
-                          fontSize: 13,
+                          fontSize: 10,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      Spacer(),
                       Text(
                         "Ấn vào để xem chi tiếc",
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(color: Colors.grey, fontSize: 12, fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),

@@ -4,6 +4,7 @@ import 'package:client_app/controllers/course.controller.dart';
 import 'package:client_app/controllers/user.controller.dart';
 import 'package:client_app/models/course.model.dart';
 import 'package:client_app/views/main_screen/home/topic_detail_page.dart';
+import 'package:client_app/views/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -22,7 +23,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   // Biến trạng thái
   int _selectedTopicIndex =
-  0; // Index của Chủ đề/Bài học được chọn trong danh sách lọc
+      0; // Index của Chủ đề/Bài học được chọn trong danh sách lọc
   String _displayName = ''; // Tên người dùng hiển thị
   bool _loading = true; // Cờ trạng thái tải dữ liệu
 
@@ -105,7 +106,8 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         SizedBox(width: 20.w),
-        Expanded( // ✅ Thêm Expanded để tránh overflow ngang
+        Expanded(
+          // ✅ Thêm Expanded để tránh overflow ngang
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -165,7 +167,8 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
+          height: 40
+              .h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _danhSachKhoaHoc.length,
@@ -189,11 +192,14 @@ class _HomePageState extends State<HomePage> {
                       : Colors.grey,
                 ),
                 child: Center(
-                  child: Flexible( // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
+                  child: Flexible(
+                    // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
                     child: Text(
                       course.name,
                       style: TextStyle(
-                        color: selected ? AppColor.buttomSecondCol : Colors.grey,
+                        color: selected
+                            ? AppColor.buttomSecondCol
+                            : Colors.grey,
                         fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
                       ),
                       maxLines: 1, // ✅ Giới hạn 1 dòng
@@ -255,7 +261,8 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
+          height: 40
+              .h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: tenChuDeDuyNhat.length, // ✅ Dùng danh sách tên DUY NHẤT
@@ -274,11 +281,14 @@ class _HomePageState extends State<HomePage> {
                       : Colors.grey,
                 ),
                 child: Center(
-                  child: Flexible( // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
+                  child: Flexible(
+                    // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
                     child: Text(
                       topicName, // Hiển thị tên Topic
                       style: TextStyle(
-                        color: selected ? AppColor.buttomSecondCol : Colors.grey,
+                        color: selected
+                            ? AppColor.buttomSecondCol
+                            : Colors.grey,
                         fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
                       ),
                       maxLines: 1, // ✅ Giới hạn 1 dòng
@@ -297,6 +307,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCourseCard({
     required String courseName,
     required String topicName,
+    required Topic topic,
     required void Function() onTap,
   }) {
     return SizedBox(
@@ -312,10 +323,25 @@ class _HomePageState extends State<HomePage> {
               flex: 2,
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Colors.black,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  image: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(topic.imageUrl!),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                 ),
+                child: topic.imageUrl == null || topic.imageUrl!.isEmpty
+                    ? const Center(
+                        child: Icon(
+                          Icons.book,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      )
+                    : null,
               ),
             ),
 
@@ -340,10 +366,12 @@ class _HomePageState extends State<HomePage> {
                             courseName,
                             style: TextStyle(
                               color: AppColor.buttomThirdCol,
-                              fontSize: 14.sp, // ✅ Sử dụng .sp và giảm nhẹ nếu cần
+                              fontSize:
+                                  14.sp, // ✅ Sử dụng .sp và giảm nhẹ nếu cần
                             ),
                             maxLines: 1, // ✅ Giới hạn dòng
-                            overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                            overflow:
+                                TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                           ),
                           const Spacer(),
                           IconButton(
@@ -360,15 +388,17 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                       ),
-                      Flexible( // ✅ Thêm Flexible để text có thể thu nhỏ nếu cần
+                      Flexible(
+                        // ✅ Thêm Flexible để text có thể thu nhỏ nếu cần
                         child: Text(
                           topicName,
                           style: TextStyle(
                             color: Colors.black,
                             fontSize: 16.sp, // ✅ Sử dụng .sp
                           ),
-                          maxLines: 2, 
-                          overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                          maxLines: 2,
+                          overflow:
+                              TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                         ),
                       ),
                     ],
@@ -412,7 +442,8 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible( // ✅ Thêm Flexible cho text dài
+              Flexible(
+                // ✅ Thêm Flexible cho text dài
                 child: Text(
                   'Khóa học ưu đãi hôm nay!',
                   style: TextStyle(
@@ -425,7 +456,8 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               SizedBox(height: 8.h),
-              Flexible( // ✅ Thêm Flexible cho text dài
+              Flexible(
+                // ✅ Thêm Flexible cho text dài
                 child: Text(
                   'Flutter Developer Pro\nGiảm 50%',
                   style: TextStyle(
@@ -479,8 +511,8 @@ class _HomePageState extends State<HomePage> {
 
     // 3. Xác định Tên Chủ đề đang được chọn (dựa trên index của danh sách TÊN DUY NHẤT)
     final String tenChuDeDuocChon =
-    tenChuDeDuyNhat.isNotEmpty &&
-        _selectedTopicIndex < tenChuDeDuyNhat.length
+        tenChuDeDuyNhat.isNotEmpty &&
+            _selectedTopicIndex < tenChuDeDuyNhat.length
         ? tenChuDeDuyNhat[_selectedTopicIndex]
         : '';
 
@@ -539,7 +571,7 @@ class _HomePageState extends State<HomePage> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount:
-                            chuDeDaLoc.length, // ✅ Dùng danh sách ĐÃ LỌC
+                                chuDeDaLoc.length, // ✅ Dùng danh sách ĐÃ LỌC
                             separatorBuilder: (context, index) =>
                                 SizedBox(width: 20.w),
                             itemBuilder: (context, index) {
@@ -548,16 +580,18 @@ class _HomePageState extends State<HomePage> {
                               return _buildCourseCard(
                                 courseName: currentCourseName,
                                 topicName:
-                                topicDaLoc.name, // Lấy tên từ Topic đã lọc
+                                    topicDaLoc.name, // Lấy tên từ Topic đã lọc
+                                topic: topicDaLoc, // Truyền đối tượng Topic đã lọc
                                 onTap: () {
                                   // ✅ SỬA LỖI: Sử dụng _selectedCourseIndex thay vì index
-                                  final course = _danhSachKhoaHoc[_selectedCourseIndex];
+                                  final course =
+                                      _danhSachKhoaHoc[_selectedCourseIndex];
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => TopicDetailPage(
+                                      builder: (context) => TopicLessonsPage(
                                         courseId: course.id,
-                                        topicId: topicDaLoc.id,
-                                        topicName: topicDaLoc.name,
+                                        courseName: course.name,
+                                        topic: topicDaLoc,
                                       ),
                                     ),
                                   );

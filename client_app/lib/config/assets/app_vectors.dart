@@ -13,4 +13,5 @@ class AppVector {
   static const String iconOclock = '${base}icon_oclock$format';
   static const String iconFlashCard = '${base}icon_flash_card$format';
   static const String iconEssay = '${base}icon_essay$format';
+  static const String iconWritte = '${base}icon_writte2$format';
 }

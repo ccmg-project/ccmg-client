@@ -1,5 +1,6 @@
 import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/models/topic.model.dart';
+import 'package:client_app/models/lesson.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/course.model.dart';
 
@@ -92,6 +93,99 @@ Future<Topic?> getTopicDocument({
         }
 
     return results;
+  }
+
+  // Lấy tất cả các bài học của một topic
+  Future<List<Lesson>> getLessonsByTopic({
+    required String courseId,
+    required String topicId,
+  }) async {
+    try {
+      // print('═══════════════════════════════════════════════════════');
+      // print('🔍 DEBUG: Bắt đầu lấy lessons');
+      // print('📁 Course ID: $courseId');
+      // print('📁 Topic ID: $topicId');
+      
+      final lessonsRef = _coursesCol
+          .doc(courseId)
+          .collection('topics')
+          .doc(topicId)
+          .collection('lessons');
+
+      // print('📍 Path đầy đủ: courses/$courseId/topics/$topicId/lessons');
+      
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      
+      // Query không orderBy trước để lấy tất cả documents (kể cả không có field order)
+      // print('🔄 Query tất cả documents (không orderBy)...');
+      snapshot = await lessonsRef.get();
+      // print('✅ Query thành công - Lấy được ${snapshot.docs.length} documents');
+      
+      // Kiểm tra xem có documents nào có field 'order' không
+      bool hasOrderField = false;
+      if (snapshot.docs.isNotEmpty) {
+        final firstDoc = snapshot.docs.first.data();
+        hasOrderField = firstDoc.containsKey('order') && firstDoc['order'] != null;
+        print('Documents có field "order": $hasOrderField');
+        if (hasOrderField) {
+          print('   Giá trị order của document đầu tiên: ${firstDoc['order']}');
+        }
+      }
+
+      // print('📊 Số lượng documents từ Firestore: ${snapshot.docs.length}');
+
+      final lessons = <Lesson>[];
+      for (var doc in snapshot.docs) {
+        try {
+          // print('🔄 Đang parse document ${doc.id}...');
+          final lesson = Lesson.fromFirestore(
+            doc,
+            topicId: topicId,
+            courseId: courseId,
+          );
+          lessons.add(lesson);
+          // print('✅ Parse thành công: ${lesson.name}');
+        } catch (e) {
+          print('Lỗi khi parse document ${doc.id}: $e');
+          print('Data: ${doc.data()}');
+        }
+      }
+
+      // Sắp xếp lại theo order nếu có, nếu không thì giữ nguyên thứ tự
+      lessons.sort((a, b) => a.order.compareTo(b.order));
+      return lessons;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Lấy chi tiết một bài học
+  Future<Lesson?> getLessonById({
+    required String courseId,
+    required String topicId,
+    required String lessonId,
+  }) async {
+    try {
+      final lessonDocRef = _coursesCol
+          .doc(courseId)
+          .collection('topics')
+          .doc(topicId)
+          .collection('lessons')
+          .doc(lessonId);
+      final snapshot = await lessonDocRef.get();
+
+      if (!snapshot.exists) {
+        return null;
+      }
+      return Lesson.fromFirestore(
+        snapshot,
+        topicId: topicId, // Sử dụng topicId như chapterId trong model
+        courseId: courseId,
+      );
+    } catch (e) {
+      print("Lỗi khi lấy Lesson Document: $e");
+      return null;
+    }
   }
 }
   

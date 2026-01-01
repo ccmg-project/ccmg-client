@@ -12,10 +12,8 @@ class ExamController {
       : _db = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
-  // ===== AUTH =====
   String? get currentUserId => _auth.currentUser?.uid;
 
-  // ===== COLLECTIONS =====
   CollectionReference<Map<String, dynamic>> get _coursesCol =>
       _db.collection('courses');
 
@@ -30,10 +28,7 @@ class ExamController {
     return _coursesCol.doc(courseId).collection('exams');
   }
 
-  // ============================================================
-  // ======================== EXAM ===============================
-  // ============================================================
-
+  //Exam
   Future<List<Exam>> getExamsByCourse(String courseId) async {
     try {
       final snapshot = await _getExamsCol(courseId).get();
@@ -92,10 +87,7 @@ class ExamController {
     }
   }
 
-  // ============================================================
-  // ===================== QUESTIONS ============================
-  // ============================================================
-
+  // Question
   /// 🔥 Load full Question từ list ID
   Future<List<ListQuestion>> getQuestionsByIds({
     required String courseId,
@@ -131,10 +123,7 @@ class ExamController {
     }
   }
 
-  // ============================================================
-  // ===================== EXAM HISTORY =========================
-  // ============================================================
-
+  // Exam History
   Future<void> saveExamResult({
     required String examId,
     required int correctCount,

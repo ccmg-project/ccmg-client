@@ -14,14 +14,15 @@ class HomeContainer extends StatefulWidget {
   State<HomeContainer> createState() => _HomeContainerState();
 }
 
-class _HomeContainerState extends State<HomeContainer> with SingleTickerProviderStateMixin {
+class _HomeContainerState extends State<HomeContainer>
+    with SingleTickerProviderStateMixin {
   int _selectedPage = 0;
   bool _drawerOpen = false;
   late AnimationController _drawerIconController;
   double _drawerWidth = 0;
 
   // *** THAY ĐỔI: Bỏ const và khai báo List<Widget> trong initState/build thay vì khai báo hằng
-  late List<Widget> _pages; 
+  late List<Widget> _pages;
 
   @override
   void initState() {
@@ -73,7 +74,6 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
   }
 
   void _onDrawerItemSelected(DrawerItem item) async {
-
     // Đóng Drawer trước
     setState(() => _drawerOpen = false);
     await _drawerIconController.reverse();
@@ -94,25 +94,11 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
     }
   }
 
-  String _getTitle(int index) {
-    switch (index) {
-      case 0:
-        return 'Trang chủ';
-      case 1:
-        return 'Flashcard';
-      case 2:
-        return 'Từ điển BĐS';
-      default:
-        return '';
-    }
-  }
-
-
   @override
   Widget build(BuildContext context) {
     // *** THAY ĐỔI: Khởi tạo _pages ở đây để truyền hàm _toggleDrawer
     _pages = [
-      HomePage(onOpenDrawer: _toggleDrawer, ), // Index 0 (Trang chủ)
+      HomePage(onOpenDrawer: _toggleDrawer), // Index 0 (Trang chủ)
       FlashcardPage(onBackToHome: _backToHomePage),
       DictionaryPage(onBackToHome: _backToHomePage),
       // TuDienBDSPage(),
@@ -120,7 +106,6 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
 
     return Stack(
       children: [
-
         // Drawer luôn ở dưới
         Positioned(
           left: 0,
@@ -139,9 +124,11 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          transform: Matrix4.translationValues(
-              _drawerOpen ? _drawerWidth - 40 : 0, 0, 0)
-            ..scale(_drawerOpen ? 0.95 : 1.0),
+          transform: Matrix4.diagonal3Values(
+            _drawerOpen ? 0.95 : 1.0,
+            _drawerOpen ? 0.95 : 1.0,
+            1.0,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
             boxShadow: _drawerOpen
@@ -161,15 +148,20 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
                       duration: const Duration(milliseconds: 1000),
                       reverse: false,
                       transitionBuilder: (child, animation, secondaryAnimation) {
-
                         // Hiệu ứng Trượt vào từ trên xuống (giữ nguyên logic của bạn)
-                        final entryOffsetAnimation = Tween<Offset>(
-                          begin: const Offset(0, -0.1), // Bắt đầu từ trên xuống
-                          end: Offset.zero,
-                        ).animate(CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOutCubic,
-                        ));
+                        final entryOffsetAnimation =
+                            Tween<Offset>(
+                              begin: const Offset(
+                                0,
+                                -0.1,
+                              ), // Bắt đầu từ trên xuống
+                              end: Offset.zero,
+                            ).animate(
+                              CurvedAnimation(
+                                parent: animation,
+                                curve: Curves.easeOutCubic,
+                              ),
+                            );
 
                         // Hiệu ứng Mờ dần (Fade in) cho trang mới
                         final entryFadeAnimation = CurvedAnimation(
@@ -179,13 +171,14 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
 
                         // Hiệu ứng làm mờ trang cũ đi ra
                         // Tween đảo ngược độ mờ: 1.0 (hiện) -> 0.0 (mờ dần)
-                        final exitFadeAnimation = Tween<double>(
-                          begin: 1.0,
-                          end: 0.0,
-                        ).animate(CurvedAnimation(
-                          parent: secondaryAnimation, // Dùng secondaryAnimation cho trang cũ
-                          curve: Curves.easeOut,
-                        ));
+                        final exitFadeAnimation =
+                            Tween<double>(begin: 1.0, end: 0.0).animate(
+                              CurvedAnimation(
+                                parent:
+                                    secondaryAnimation, // Dùng secondaryAnimation cho trang cũ
+                                curve: Curves.easeOut,
+                              ),
+                            );
 
                         return FadeTransition(
                           // Áp dụng hiệu ứng mờ cho trang cũ đi ra
@@ -218,7 +211,7 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
                       child: Container(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                       ),
                     ),
                   ),
@@ -226,7 +219,6 @@ class _HomeContainerState extends State<HomeContainer> with SingleTickerProvider
             ],
           ),
         ),
-
       ],
     );
   }

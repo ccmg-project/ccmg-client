@@ -11,7 +11,8 @@ class ExamHistoryPage extends StatelessWidget {
   ExamHistoryPage({super.key, required this.examId, required this.examName});
 
   // Khởi tạo Controller
-  final ExamController _controller = ExamController(); // Đảm bảo constructor là const nếu không có tham số
+  final ExamController _controller =
+      ExamController(); // Đảm bảo constructor là const nếu không có tham số
 
   // Hàm phụ trợ để định dạng thời gian làm bài
   String _formatTime(int totalSeconds) {
@@ -26,7 +27,10 @@ class ExamHistoryPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Lịch sử làm bài: $examName',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         backgroundColor: AppColor.buttonprimaryCol,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -45,7 +49,10 @@ class ExamHistoryPage extends StatelessWidget {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(30.0),
-                  child: Text('Vui lòng đăng nhập để xem lịch sử làm bài.', textAlign: TextAlign.center),
+                  child: Text(
+                    'Vui lòng đăng nhập để xem lịch sử làm bài.',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               );
             }
@@ -56,13 +63,14 @@ class ExamHistoryPage extends StatelessWidget {
 
           if (historyList.isEmpty) {
             return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(30.0),
-                  child: Text(
-                    'Bạn chưa làm bài thi này lần nào. Hãy bắt đầu làm bài để xem lại kết quả!',
-                    textAlign: TextAlign.center,
-                  ),
-                ));
+              child: Padding(
+                padding: EdgeInsets.all(30.0),
+                child: Text(
+                  'Bạn chưa làm bài thi này lần nào. Hãy bắt đầu làm bài để xem lại kết quả!',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
 
           // 🔥 Hiển thị danh sách lịch sử làm bài
@@ -79,10 +87,19 @@ class ExamHistoryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryCard(BuildContext context, ExamHistory history, int index, List<ExamHistory> historyList) {
-    final double percentage = history.totalQuestions > 0 ? (history.correctCount / history.totalQuestions) * 100 : 0;
+  Widget _buildHistoryCard(
+    BuildContext context,
+    ExamHistory history,
+    int index,
+    List<ExamHistory> historyList,
+  ) {
+    final double percentage = history.totalQuestions > 0
+        ? (history.correctCount / history.totalQuestions) * 100
+        : 0;
     final bool isPassed = percentage >= 50; // Giả định qua bài là 50%
-    final Color scoreColor = isPassed ? Colors.green.shade700 : Colors.red.shade700;
+    final Color scoreColor = isPassed
+        ? Colors.green.shade700
+        : Colors.red.shade700;
     final String statusText = isPassed ? 'Hoàn thành' : 'Chưa đạt';
 
     return Card(
@@ -96,7 +113,11 @@ class ExamHistoryPage extends StatelessWidget {
           backgroundColor: scoreColor,
           child: Text(
             '${percentage.round()}%',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
           ),
         ),
         title: Row(
@@ -109,15 +130,18 @@ class ExamHistoryPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: scoreColor.withOpacity(0.1),
+                color: scoreColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: scoreColor, width: 1),
               ),
               child: Text(
                 statusText,
-                style: TextStyle(color: scoreColor, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: scoreColor,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            )
+            ),
           ],
         ),
         subtitle: Padding(
@@ -141,12 +165,19 @@ class ExamHistoryPage extends StatelessWidget {
           ),
         ),
         trailing: IconButton(
-          icon: const Icon(Icons.history_toggle_off_rounded, color: AppColor.buttonprimaryCol),
+          icon: const Icon(
+            Icons.history_toggle_off_rounded,
+            color: AppColor.buttonprimaryCol,
+          ),
           onPressed: () {
             // TODO: Điều hướng đến trang ReviewExamPage với kết quả lịch sử
             // Điều này yêu cầu lưu trữ chi tiết answers/choices cho từng lần làm bài
             ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Tính năng xem lại chi tiết bài làm đang được phát triển!'))
+              const SnackBar(
+                content: Text(
+                  'Tính năng xem lại chi tiết bài làm đang được phát triển!',
+                ),
+              ),
             );
           },
         ),

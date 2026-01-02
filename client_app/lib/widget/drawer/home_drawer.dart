@@ -3,16 +3,12 @@ import 'package:client_app/controllers/auth.controller.dart';
 import 'package:client_app/controllers/user.controller.dart';
 import 'package:client_app/views/intro/signin_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-enum DrawerItem {
-  home,
-  flashcard,
-  dictionary,
-  logout,
-}
+enum DrawerItem { home, flashcard, dictionary, logout }
 
-class HomeDrawer extends StatefulWidget {
+class HomeDrawer extends ConsumerStatefulWidget {
   final bool loading;
   final VoidCallback onClose;
   final Function(DrawerItem) onItemSelected;
@@ -26,10 +22,10 @@ class HomeDrawer extends StatefulWidget {
   });
 
   @override
-  State<HomeDrawer> createState() => _HomeDrawerState();
+  ConsumerState<HomeDrawer> createState() => _HomeDrawerState();
 }
 
-class _HomeDrawerState extends State<HomeDrawer> {
+class _HomeDrawerState extends ConsumerState<HomeDrawer> {
   final _userCtrl = UserController();
   String _displayName = '';
   bool _loading = true;
@@ -50,33 +46,40 @@ class _HomeDrawerState extends State<HomeDrawer> {
 
     setState(() {
       _displayName = (name ?? 'Guest').trim();
-      _loading = false; // 🔥 QUAN TRỌNG: tắt trạng thái loading
+      _loading = false;
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final AuthController _authController = AuthController();
-    final drawerWidth = MediaQuery.of(context).size.width * 0.78;
-    void _handleLogout() async {
-      try {
-        await _authController.signOut();
+  Future<void> _handleLogout(BuildContext context) async {
+    try {
+      await ref.read(authControllerProvider).signOut();
+      if (!mounted) return;
+
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Logged out successfully!')),
         );
-        if (context.mounted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => const SigninPage()),
-            (Route<dynamic> route) => false,
-          );
-        }
-      } catch (e) {
+      }
+
+      if (context.mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const SigninPage()),
+          (Route<dynamic> route) => false,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Logout failed: ${e.toString()}')),
         );
       }
     }
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final drawerWidth = MediaQuery.of(context).size.width * 0.78;
     return Container(
       width: drawerWidth,
       decoration: BoxDecoration(
@@ -84,8 +87,8 @@ class _HomeDrawerState extends State<HomeDrawer> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColor.buttonprimaryCol.withOpacity(0.95),
-            Colors.white.withOpacity(0.96),
+            AppColor.buttonprimaryCol.withValues(alpha: 0.95),
+            Colors.white.withValues(alpha: 0.96),
           ],
         ),
       ),
@@ -113,7 +116,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   SizedBox(width: 12.w),
                   Expanded(
                     child: Text(
-                      widget.loading
+                      _loading
                           ? 'Hi, ...'
                           : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
                       style: TextStyle(
@@ -128,7 +131,10 @@ class _HomeDrawerState extends State<HomeDrawer> {
               ),
 
               SizedBox(height: 35.h),
-              Divider(color: Colors.white.withOpacity(0.3), thickness: 0.8),
+              Divider(
+                color: Colors.white.withValues(alpha: 0.3),
+                thickness: 0.8,
+              ),
 
               // --- Mục chức năng chính ---
               _buildDrawerItem(
@@ -184,11 +190,11 @@ class _HomeDrawerState extends State<HomeDrawer> {
                 width: double.infinity,
                 padding: EdgeInsets.all(16.w),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(18.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -253,8 +259,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   ),
                   child: InkWell(
                     onTap: () {
-                      debugPrint('$context ,Đã ấn vào');
-                      _handleLogout();
+                      _handleLogout(context);
                     },
                     child: Row(
                       children: [
@@ -273,7 +278,6 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   ),
                 ),
               ),
-             
             ],
           ),
         ),
@@ -297,11 +301,11 @@ class _HomeDrawerState extends State<HomeDrawer> {
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(16.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),

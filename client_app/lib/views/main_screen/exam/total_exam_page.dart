@@ -1,12 +1,13 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/main_screen/exam/review_exam_page.dart';
-import 'package:client_app/views/main_screen/main_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../controllers/exam.controller.dart';
 
-class TotalExamPage extends StatefulWidget { // 🔥 Chuyển thành StatefulWidget
+class TotalExamPage extends StatefulWidget {
+  // 🔥 Chuyển thành StatefulWidget
   final String courseId;
   final String examId;
   final String examName;
@@ -32,7 +33,8 @@ class TotalExamPage extends StatefulWidget { // 🔥 Chuyển thành StatefulWid
   State<TotalExamPage> createState() => _TotalExamPageState();
 }
 
-class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
+class _TotalExamPageState extends State<TotalExamPage> {
+  // 🔥 State Class
 
   final ExamController _examController = ExamController();
 
@@ -48,7 +50,9 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
     final int correctAnswers = widget.correctAnswers;
     final int timeSpentSeconds = widget.timeSpentSeconds;
 
-    final double percentage = totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
+    final double percentage = totalQuestions > 0
+        ? (correctAnswers / totalQuestions) * 100
+        : 0;
     final int score = percentage.round();
 
     try {
@@ -59,10 +63,10 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
         totalQuestions: totalQuestions,
         timeTakenSeconds: timeSpentSeconds,
       );
-      print("Lưu kết quả bài thi thành công vào Firestore!");
+      debugPrint("Lưu kết quả bài thi thành công vào Firestore!");
     } catch (e) {
       // Thường xảy ra nếu người dùng chưa đăng nhập
-      print("LỖI: Không thể lưu kết quả bài thi: $e");
+      debugPrint("LỖI: Không thể lưu kết quả bài thi: $e");
     }
   }
 
@@ -78,7 +82,9 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
     final int totalQuestions = widget.totalQuestions;
     final int correctAnswers = widget.correctAnswers;
     final int wrongAnswers = totalQuestions - correctAnswers;
-    final double percentage = totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
+    final double percentage = totalQuestions > 0
+        ? (correctAnswers / totalQuestions) * 100
+        : 0;
 
     return Scaffold(
       backgroundColor: const Color(0xffD9D9D9),
@@ -124,7 +130,9 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
                           ),
                           box(
                             AppIcons.imgTime,
-                            _formatTime(widget.timeSpentSeconds), // Dùng widget.timeSpentSeconds
+                            _formatTime(
+                              widget.timeSpentSeconds,
+                            ), // Dùng widget.timeSpentSeconds
                             'Thời gian',
                             AppColor.buttomThirdCol,
                           ),
@@ -168,11 +176,17 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
                               Colors.red.shade400,
                             ),
                             SizedBox(height: 15.h),
-                            const Divider(thickness: 0.2, indent: 30, endIndent: 30),
+                            const Divider(
+                              thickness: 0.2,
+                              indent: 30,
+                              endIndent: 30,
+                            ),
                             item(
                               AppIcons.imgStar,
                               'Đánh giá',
-                              percentage >= 80 ? 'Hoàn thành Tốt' : 'Cần cải thiện',
+                              percentage >= 80
+                                  ? 'Hoàn thành Tốt'
+                                  : 'Cần cải thiện',
                               AppColor.buttomThirdCol,
                             ),
                           ],
@@ -189,14 +203,14 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
               child: ElevatedButton(
                 onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => ReviewExamPage(
-                          courseId: widget.courseId,
-                          examId: widget.examId,
-                          userAnswers: widget.userAnswers,
-                        )
-                    )
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReviewExamPage(
+                      courseId: widget.courseId,
+                      examId: widget.examId,
+                      userAnswers: widget.userAnswers,
+                    ),
+                  ),
                 ),
                 // ... (Phần nút giữ nguyên)
                 style: ElevatedButton.styleFrom(
@@ -292,7 +306,10 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
               ),
@@ -305,7 +322,7 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
 
   Widget item(icon, String title, String content, Color color) {
     return Padding(
-      padding:  EdgeInsets.symmetric(horizontal: 30.h, vertical: 10.w),
+      padding: EdgeInsets.symmetric(horizontal: 30.h, vertical: 10.w),
       child: Row(
         children: [
           Container(

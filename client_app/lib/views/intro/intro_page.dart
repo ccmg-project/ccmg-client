@@ -1,7 +1,6 @@
 import 'package:client_app/common/app_button.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class IntroPage extends StatefulWidget {

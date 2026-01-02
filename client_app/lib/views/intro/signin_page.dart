@@ -4,21 +4,20 @@ import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/auth.controller.dart';
 import 'package:client_app/views/intro/forgot_password_email_page.dart';
-import 'package:client_app/views/intro/signup_page.dart'; 
+import 'package:client_app/views/intro/signup_page.dart';
 import 'package:client_app/views/main_screen/main_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
 
-import 'forgot_password_page.dart';
-
-class SigninPage extends StatefulWidget {
+class SigninPage extends ConsumerStatefulWidget {
   const SigninPage({super.key});
 
   @override
-  State<SigninPage> createState() => _SigninPageState();
+  ConsumerState<SigninPage> createState() => _SigninPageState();
 }
 
-class _SigninPageState extends State<SigninPage> {
+class _SigninPageState extends ConsumerState<SigninPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _pwdController = TextEditingController();
@@ -27,8 +26,6 @@ class _SigninPageState extends State<SigninPage> {
   bool _obscure = true;
   bool _loading = false;
   bool _rememberMe = false;
-
-  final _auth = AuthController();
 
   @override
   void dispose() {
@@ -57,20 +54,41 @@ class _SigninPageState extends State<SigninPage> {
 
     setState(() => _loading = true);
     try {
-      await _auth.signIn(
-        email: _emailController.text.trim(),
-        password: _pwdController.text,
-      );
+      await ref
+          .read(authControllerProvider)
+          .signIn(
+            email: _emailController.text.trim(),
+            password: _pwdController.text,
+          );
 
       if (!mounted) return;
-    
-     Navigator.push(context, MaterialPageRoute(builder: (_)=> const MainScreen()));
 
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+      );
     } catch (e) {
       if (!mounted) return;
-      // Hiển thị lỗi từ AuthService (ví dụ: 'Mật khẩu không chính xác.')
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Login failed: ${e.toString().replaceFirst('Exception: ', '')}')));
+
+      String message = 'Login failed';
+      final err = e.toString();
+
+      // Simple error mapping based on the new AuthController exceptions
+      if (err.contains('USER_NOT_FOUND')) {
+        message = 'Không tìm thấy người dùng.';
+      } else if (err.contains('WRONG_PASSWORD')) {
+        message = 'Mật khẩu không đúng.';
+      } else if (err.contains('INVALID_EMAIL')) {
+        message = 'Email không hợp lệ.';
+      } else if (err.contains('AUTH_ERROR')) {
+        message = 'Lỗi xác thực: ${err.split(':').last}';
+      } else {
+        message = err.replaceAll('Exception: ', '');
+      }
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -101,7 +119,10 @@ class _SigninPageState extends State<SigninPage> {
                       cursorColor: AppColor.textpriCol,
                       decoration: _decoration(
                         hint: 'Email',
-                        prefix: const Icon(Iconsax.sms, color: AppColor.textpriCol),
+                        prefix: const Icon(
+                          Iconsax.sms,
+                          color: AppColor.textpriCol,
+                        ),
                       ),
                       validator: _validateEmail,
                     ),
@@ -116,7 +137,10 @@ class _SigninPageState extends State<SigninPage> {
                       obscureText: _obscure,
                       decoration: _decoration(
                         hint: 'Password',
-                        prefix: const Icon(Iconsax.lock, color: AppColor.textpriCol),
+                        prefix: const Icon(
+                          Iconsax.lock,
+                          color: AppColor.textpriCol,
+                        ),
                         suffix: IconButton(
                           onPressed: () => setState(() => _obscure = !_obscure),
                           icon: Icon(
@@ -143,7 +167,7 @@ class _SigninPageState extends State<SigninPage> {
                               padding: EdgeInsets.zero,
                               activeColor: const Color(0xff50B748),
                               value: _rememberMe,
-                              onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                              onChanged: (v) => setState(() => _rememberMe = v),
                             ),
                             const SizedBox(width: 6),
                             const Text(
@@ -159,7 +183,9 @@ class _SigninPageState extends State<SigninPage> {
                         TextButton(
                           onPressed: () {
                             Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(builder: (_) => const ForgotPasswordEmailPage()),
+                              MaterialPageRoute(
+                                builder: (_) => const ForgotPasswordEmailPage(),
+                              ),
                             );
                           },
                           child: const Text(
@@ -181,7 +207,7 @@ class _SigninPageState extends State<SigninPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: AppButton(
                       content: _loading ? 'Please wait...' : 'Sign In',
-                      onPressed:  _onLogin, 
+                      onPressed: _onLogin,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -256,7 +282,10 @@ class _SigninPageState extends State<SigninPage> {
   Widget _iconMethod(String icons, VoidCallback onPressed) {
     return TextButton(
       onPressed: onPressed,
-      style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+      ),
       child: Container(
         width: 50,
         height: 50,
@@ -265,7 +294,7 @@ class _SigninPageState extends State<SigninPage> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(.25),
+              color: Colors.black.withValues(alpha: .25),
               offset: const Offset(0, 1),
               blurRadius: 10,
               spreadRadius: -5,
@@ -291,7 +320,11 @@ class _SigninPageState extends State<SigninPage> {
     );
   }
 
-  InputDecoration _decoration({required String hint, Widget? prefix, Widget? suffix}) {
+  InputDecoration _decoration({
+    required String hint,
+    Widget? prefix,
+    Widget? suffix,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: AppColor.textpriCol),
@@ -311,7 +344,7 @@ class _SigninPageState extends State<SigninPage> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.25),
+            color: Colors.black.withValues(alpha: .25),
             offset: const Offset(0, 1),
             blurRadius: 10,
             spreadRadius: -5,
@@ -322,8 +355,10 @@ class _SigninPageState extends State<SigninPage> {
     );
   }
 
-  OutlineInputBorder _border(Color c) =>
-      OutlineInputBorder(borderSide: BorderSide(color: c), borderRadius: BorderRadius.circular(10));
+  OutlineInputBorder _border(Color c) => OutlineInputBorder(
+    borderSide: BorderSide(color: c),
+    borderRadius: BorderRadius.circular(10),
+  );
 
   Widget _titlePage() {
     return const Column(

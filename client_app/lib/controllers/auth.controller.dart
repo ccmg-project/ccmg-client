@@ -2,10 +2,18 @@ import 'package:client_app/models/user.model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final authControllerProvider = Provider<AuthController>((ref) {
+  return AuthController(FirebaseAuth.instance, FirebaseFirestore.instance);
+});
 
 class AuthController {
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _firebaseAuth;
+  final FirebaseFirestore _firestore;
+
+  AuthController(this._firebaseAuth, this._firestore);
+
   UserModel _mapFirebaseUserToModel(User? user) {
     if (user == null) {
       throw Exception('Firebase User is null after successful operation.');
@@ -30,7 +38,7 @@ class AuthController {
 
       final firebaseUser = userCredential.user;
       if (firebaseUser == null) {
-        throw Exception('Không lấy được thông tin người dùng sau khi đăng ký.');
+        throw Exception('FAIL_TO_GET_USER_INFO');
       }
 
       final uid = firebaseUser.uid;
@@ -43,7 +51,7 @@ class AuthController {
         'userName': userName,
         'phone': phone,
         'gender': gender,
-        'bod': Timestamp.fromDate(bod),      // lưu DateTime thành Timestamp
+        'bod': Timestamp.fromDate(bod), // lưu DateTime thành Timestamp
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -53,22 +61,12 @@ class AuthController {
       // 3. Trả về UserModel tùy chỉnh
       return _mapFirebaseUserToModel(firebaseUser);
     } on FirebaseAuthException catch (e) {
-      String errorMessage;
-      if (e.code == 'weak-password') {
-        errorMessage = 'Mật khẩu quá yếu (cần ít nhất 6 ký tự).';
-      } else if (e.code == 'email-already-in-use') {
-        errorMessage = 'Email này đã được sử dụng.';
-      } else {
-        errorMessage = 'Lỗi đăng ký: ${e.message}';
-      }
-      throw Exception(errorMessage);
+      throw _handleFirebaseAuthError(e);
     } on FirebaseException catch (e) {
-      // Lỗi từ Firestore
       debugPrint('🔥 FIRESTORE ERROR: ${e.code} - ${e.message}');
-      throw Exception('Lỗi lưu dữ liệu vào Firestore: ${e.message}');
-      
+      throw Exception('FIRESTORE_ERROR: ${e.message}');
     } catch (e) {
-      throw Exception('Lỗi không xác định khi đăng ký: ${e.toString()}');
+      throw Exception('UNKNOWN_ERROR: ${e.toString()}');
     }
   }
 
@@ -81,27 +79,37 @@ class AuthController {
         email: email,
         password: password,
       );
-      debugPrint('Đăng nhập thành công: Email $email, UID ${userCredential.user?.uid}');
-    
-      return _mapFirebaseUserToModel(userCredential.user);
+      debugPrint(
+        'Đăng nhập thành công: Email $email, UID ${userCredential.user?.uid}',
+      );
 
+      return _mapFirebaseUserToModel(userCredential.user);
     } on FirebaseAuthException catch (e) {
-      String errorMessage;
-      if (e.code == 'user-not-found') {
-        errorMessage = 'Không tìm thấy người dùng với email này.';
-      } else if (e.code == 'wrong-password') {
-        errorMessage = 'Mật khẩu không chính xác.';
-      } else {
-        errorMessage = 'Lỗi đăng nhập: ${e.message}';
-      }
-      throw Exception(errorMessage);
+      throw _handleFirebaseAuthError(e);
     } catch (e) {
-      throw Exception('Lỗi không xác định khi đăng nhập: ${e.toString()}');
+      throw Exception('UNKNOWN_ERROR: ${e.toString()}');
     }
   }
 
   /// Phương thức Đăng xuất (Sign Out).
-  Future<void> signOut() async { 
+  Future<void> signOut() async {
     await _firebaseAuth.signOut();
+  }
+
+  Exception _handleFirebaseAuthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'weak-password':
+        return Exception('WEAK_PASSWORD'); // Mật khẩu quá yếu
+      case 'email-already-in-use':
+        return Exception('EMAIL_IN_USE'); // Email đã được sử dụng
+      case 'user-not-found':
+        return Exception('USER_NOT_FOUND'); // Không tìm thấy người dùng
+      case 'wrong-password':
+        return Exception('WRONG_PASSWORD'); // Sai mật khẩu
+      case 'invalid-email':
+        return Exception('INVALID_EMAIL'); // Email không hợp lệ
+      default:
+        return Exception('AUTH_ERROR: ${e.message}');
+    }
   }
 }

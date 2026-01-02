@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/legacy.dart';
 import '../models/essay.model.dart';
 
@@ -49,18 +48,28 @@ class EssayController extends StateNotifier<EssayState> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   Future<void> fetchEssays() async {
-
-    print("---------- BẮT ĐẦU FETCH DỮ LIỆU ----------");
+    debugPrint("---------- BẮT ĐẦU FETCH DỮ LIỆU ----------");
     if (state.masterList.isNotEmpty) return;
     state = state.copyWith(isLoading: true);
 
     try {
-      QuerySnapshot snapshot = await _db.collection('essays').orderBy('rawIndex').get();
-      final list = snapshot.docs.map((doc) =>
-          EssayModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id)).toList();
+      QuerySnapshot snapshot = await _db
+          .collection('essays')
+          .orderBy('rawIndex')
+          .get();
+      final list = snapshot.docs
+          .map(
+            (doc) => EssayModel.fromFirestore(
+              doc.data() as Map<String, dynamic>,
+              doc.id,
+            ),
+          )
+          .toList();
 
       debugPrint("Tổng số câu tải về: ${list.length}"); // Dòng này quan trọng
-      debugPrint("Các Group hiện có: ${list.map((e) => e.group).toSet()}"); // Xem có bao nhiêu loại group
+      debugPrint(
+        "Các Group hiện có: ${list.map((e) => e.group).toSet()}",
+      ); // Xem có bao nhiêu loại group
 
       state = state.copyWith(masterList: list, isLoading: false);
       applyFilter(); // Lọc mặc định sau khi tải xong
@@ -75,7 +84,8 @@ class EssayController extends StateNotifier<EssayState> {
 
     final filtered = state.masterList.where((item) {
       final matchesGroup = item.group == grp;
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           item.content.toLowerCase().contains(query) ||
           item.keywords.any((k) => k.toLowerCase().contains(query));
       return matchesGroup && matchesSearch;

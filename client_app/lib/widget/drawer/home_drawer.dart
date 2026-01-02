@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/auth.controller.dart';
 import 'package:client_app/controllers/user.controller.dart';
@@ -5,6 +6,7 @@ import 'package:client_app/views/intro/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconsax/iconsax.dart';
 
 enum DrawerItem { home, flashcard, dictionary, logout }
 
@@ -15,7 +17,6 @@ class HomeDrawer extends ConsumerStatefulWidget {
 
   const HomeDrawer({
     super.key,
-
     required this.loading,
     required this.onClose,
     required this.onItemSelected,
@@ -29,6 +30,8 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
   final _userCtrl = UserController();
   String _displayName = '';
   bool _loading = true;
+  DrawerItem _currentItem = DrawerItem.home; // Track active item
+
   @override
   void initState() {
     super.initState();
@@ -36,14 +39,9 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
   }
 
   Future<void> _load() async {
-    setState(() {
-      _loading = true;
-    });
-
+    setState(() => _loading = true);
     final name = await _userCtrl.getDisplayName();
-
     if (!mounted) return;
-
     setState(() {
       _displayName = (name ?? 'Guest').trim();
       _loading = false;
@@ -54,13 +52,6 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     try {
       await ref.read(authControllerProvider).signOut();
       if (!mounted) return;
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Logged out successfully!')),
-        );
-      }
-
       if (context.mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const SigninPage()),
@@ -77,207 +68,347 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     }
   }
 
+  void _onItemTap(DrawerItem item) {
+    setState(() => _currentItem = item);
+    widget.onItemSelected(item);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final drawerWidth = MediaQuery.of(context).size.width * 0.78;
-    return Container(
-      width: drawerWidth,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColor.buttonprimaryCol.withValues(alpha: 0.95),
-            Colors.white.withValues(alpha: 0.96),
-          ],
-        ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // --- Header ---
-              SizedBox(height: 70.h),
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: MediaQuery.of(context).size.width,
+        decoration: const BoxDecoration(color: Color(0xFFF9FAFC)),
+        child: Stack(
+          children: [
+            // Decorative faded circle top right
+            Positioned(
+              top: -100,
+              right: -50,
+              child: Container(
+                width: 350,
+                height: 350,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColor.buttonprimaryCol.withValues(alpha: 0.03),
+                ),
+              ),
+            ),
 
-              // --- Profile nhỏ ---
-              Row(
+            SafeArea(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 26.r,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      Icons.person,
-                      color: AppColor.buttonprimaryCol,
-                      size: 30,
+                  SizedBox(height: 15.h), // Align with Rotate Button (top:20)
+                  // --- User Profile ---
+                  Padding(
+                    padding: EdgeInsets.only(left: 70.w, right: 20.w),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Avatar with ring
+                        Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColor.buttonprimaryCol.withValues(
+                                alpha: 0.1,
+                              ),
+                              width: 3,
+                            ),
+                          ),
+                          child: CircleAvatar(
+                            radius: 28.r,
+                            backgroundColor: Colors.white,
+                            backgroundImage: const AssetImage(
+                              'assets/images/user_avatar.png',
+                            ), // Placeholder or Initials
+                            child: const Icon(
+                              Iconsax.user,
+                              color: AppColor.buttonprimaryCol,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _loading
+                                    ? '...'
+                                    : _displayName.isEmpty
+                                    ? 'Xin chào'
+                                    : _displayName,
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF2D3142),
+                                  letterSpacing: 0.5,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              SizedBox(height: 6.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColor.buttonprimaryCol.withValues(
+                                    alpha: 0.08,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  "Standard Member",
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    color: AppColor.buttonprimaryCol,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(width: 12.w),
+
+                  SizedBox(height: 40.h),
+
+                  // --- Menu Items ---
                   Expanded(
-                    child: Text(
-                      _loading
-                          ? 'Hi, ...'
-                          : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildMenuItem(
+                            item: DrawerItem.home,
+                            icon: Iconsax
+                                .home_2, // Filled variance looks better active? No, stick to outline
+                            title: "Trang chủ",
+                            isActive: _currentItem == DrawerItem.home,
+                          ),
+                          SizedBox(height: 8.h),
+                          _buildMenuItem(
+                            item: DrawerItem.flashcard,
+                            icon: Iconsax.flash_1,
+                            title: "Flashcards",
+                            isActive: _currentItem == DrawerItem.flashcard,
+                          ),
+                          SizedBox(height: 8.h),
+                          _buildMenuItem(
+                            item: DrawerItem.dictionary,
+                            icon: Iconsax.book_1,
+                            title: "Từ điển",
+                            isActive: _currentItem == DrawerItem.dictionary,
+                          ),
+
+                          const Spacer(),
+
+                          // Settings Link (Secondary)
+                          _buildSecondaryLink(
+                            Iconsax.setting_2,
+                            "Cài đặt & riêng tư",
+                          ),
+                          _buildSecondaryLink(
+                            Iconsax.info_circle,
+                            "Trợ giúp & hỗ trợ",
+                          ),
+                          SizedBox(height: 30.h),
+                        ],
                       ),
-                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+
+                  // --- Bottom Section ---
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(
+                      24.w,
+                      20.h,
+                      24.w,
+                      20.h + MediaQuery.of(context).padding.bottom,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          offset: const Offset(0, -5),
+                          blurRadius: 20,
+                        ),
+                      ],
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(30),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        // Exam Card
+                        Container(
+                          padding: EdgeInsets.all(12.w),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF5F7FA),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40.w,
+                                height: 40.w,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Iconsax.calendar5,
+                                  color: AppColor.buttonprimaryCol,
+                                  size: 20,
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Kỳ thi sắp tới",
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Tháng 12/2024",
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF2D3142),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Logout Button
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton(
+                            onPressed: () {
+                              _handleLogout(context);
+                              widget.onClose();
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: const Color(0xFFFFF2F2),
+                              padding: EdgeInsets.symmetric(vertical: 16.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Iconsax.logout,
+                                  color: Color(0xFFFF4B55),
+                                  size: 20,
+                                ),
+                                SizedBox(width: 8.w),
+                                Text(
+                                  "Đăng xuất",
+                                  style: TextStyle(
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFFF4B55),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-              SizedBox(height: 35.h),
-              Divider(
-                color: Colors.white.withValues(alpha: 0.3),
-                thickness: 0.8,
-              ),
+  Widget _buildMenuItem({
+    required DrawerItem item,
+    required IconData icon,
+    required String title,
+    required bool isActive,
+  }) {
+    final color = isActive
+        ? AppColor.buttonprimaryCol
+        : const Color(0xFF8A94A6);
+    final bg = isActive
+        ? AppColor.buttonprimaryCol.withValues(alpha: 0.08)
+        : Colors.transparent;
+    final fontWeight = isActive ? FontWeight.w700 : FontWeight.w500;
 
-              // --- Mục chức năng chính ---
-              _buildDrawerItem(
-                context,
-                icon: Icons.home_rounded,
-                title: "Trang chủ",
-                subtitle: "Trang chính",
-                gradient: [Colors.greenAccent, Colors.teal],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.home);
-                  // onClose();
-                },
-              ),
-
-              _buildDrawerItem(
-                context,
-                icon: Icons.style_rounded,
-                title: "Flashcard",
-                subtitle: "Ôn tập nhanh",
-                gradient: [Colors.lightBlueAccent, Colors.blueAccent],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.flashcard);
-                  // onClose();
-                },
-              ),
-
-              _buildDrawerItem(
-                context,
-                icon: Icons.menu_book_rounded,
-                title: "Từ điển BĐS",
-                subtitle: "Thuật ngữ quan trọng",
-                gradient: [Colors.greenAccent, Colors.teal],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.dictionary);
-                  // onClose();
-                },
-              ),
-
-              SizedBox(height: 30.h),
-              Divider(color: Colors.black12),
-
-              // --- Thông tin ---
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _onItemTap(item),
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 22.sp),
+              SizedBox(width: 14.w),
               Text(
-                "Thông tin kỳ thi",
+                title,
                 style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
+                  color: isActive
+                      ? const Color(0xFF2D3142)
+                      : const Color(0xFF6E7191),
+                  fontSize: 16.sp,
+                  fontWeight: fontWeight,
                 ),
               ),
-              SizedBox(height: 10.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(18.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_month_outlined,
-                          color: AppColor.buttonprimaryCol,
-                          size: 20.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          "Lịch thi sắp tới",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      "Kỳ thi tháng 12/2024",
-                      style: TextStyle(fontSize: 14.sp),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      "Đăng ký trước 30/11",
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: Colors.red.shade600,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 20.h),
-
-              // --- Logout ---
-              GestureDetector(
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.logout);
-                  widget.onClose();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 50.h,
-                  padding: EdgeInsets.symmetric(
-                    vertical: 14.h,
-                    horizontal: 16.w,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      _handleLogout(context);
-                    },
-                    child: Row(
-                      children: [
-                        const Icon(Icons.logout, color: Colors.red),
-                        SizedBox(width: 10.w),
-                        Text(
-                          "Đăng xuất",
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            color: Colors.red,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+              const Spacer(),
+              if (isActive)
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: AppColor.buttonprimaryCol,
+                    shape: BoxShape.circle,
                   ),
                 ),
-              ),
             ],
           ),
         ),
@@ -285,66 +416,22 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     );
   }
 
-  Widget _buildDrawerItem(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required List<Color> gradient,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildSecondaryLink(IconData icon, String title) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16.r),
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
+      child: Row(
+        children: [
+          Icon(icon, size: 18.sp, color: Colors.grey.shade400),
+          SizedBox(width: 14.w),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: Colors.grey.shade500,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          child: Row(
-            children: [
-              Container(
-                height: 44.w,
-                width: 44.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: gradient),
-                ),
-                child: Icon(icon, color: Colors.white, size: 24.sp),
-              ),
-              SizedBox(width: 14.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16.sp,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: TextStyle(fontSize: 13.sp, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

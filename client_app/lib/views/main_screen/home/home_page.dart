@@ -97,14 +97,9 @@ class _HomePageState extends State<HomePage> {
 
     return Row(
       children: [
-        IconButton(
-          onPressed: widget.onOpenDrawer,
-          icon: Icon(
-            isDrawerOpen ? Icons.close : Icons.menu,
-            color: Colors.black,
-            size: 28,
-          ),
-        ),
+        SizedBox(
+          width: 48.w,
+        ), // Giữ chỗ cho Floating Button (Width Icon + Padding)
         SizedBox(width: 20.w),
         Expanded(
           // ✅ Thêm Expanded để tránh overflow ngang
@@ -192,19 +187,14 @@ class _HomePageState extends State<HomePage> {
                       : Colors.grey,
                 ),
                 child: Center(
-                  child: Flexible(
-                    // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
-                    child: Text(
-                      course.name,
-                      style: TextStyle(
-                        color: selected
-                            ? AppColor.buttomSecondCol
-                            : Colors.grey,
-                        fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
-                      ),
-                      maxLines: 1, // ✅ Giới hạn 1 dòng
-                      overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                  child: Text(
+                    course.name,
+                    style: TextStyle(
+                      color: selected ? AppColor.buttomSecondCol : Colors.grey,
+                      fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
                     ),
+                    maxLines: 1, // ✅ Giới hạn 1 dòng
+                    overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                   ),
                 ),
               );
@@ -281,19 +271,14 @@ class _HomePageState extends State<HomePage> {
                       : Colors.grey,
                 ),
                 child: Center(
-                  child: Flexible(
-                    // ✅ Thêm Flexible để text có thể wrap hoặc ellipsis
-                    child: Text(
-                      topicName, // Hiển thị tên Topic
-                      style: TextStyle(
-                        color: selected
-                            ? AppColor.buttomSecondCol
-                            : Colors.grey,
-                        fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
-                      ),
-                      maxLines: 1, // ✅ Giới hạn 1 dòng
-                      overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                  child: Text(
+                    topicName, // Hiển thị tên Topic
+                    style: TextStyle(
+                      color: selected ? AppColor.buttomSecondCol : Colors.grey,
+                      fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
                     ),
+                    maxLines: 1, // ✅ Giới hạn 1 dòng
+                    overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                   ),
                 ),
               );
@@ -386,18 +371,15 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                       ),
-                      Flexible(
-                        // ✅ Thêm Flexible để text có thể thu nhỏ nếu cần
-                        child: Text(
-                          topicName,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 16.sp, // ✅ Sử dụng .sp
-                          ),
-                          maxLines: 2,
-                          overflow:
-                              TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                      Text(
+                        topicName,
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 16.sp, // ✅ Sử dụng .sp
                         ),
+                        maxLines: 2,
+                        overflow:
+                            TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                       ),
                     ],
                   ),
@@ -440,32 +422,26 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible(
-                // ✅ Thêm Flexible cho text dài
-                child: Text(
-                  'Khóa học ưu đãi hôm nay!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w300,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'Khóa học ưu đãi hôm nay!',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w300,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               SizedBox(height: 8.h),
-              Flexible(
-                // ✅ Thêm Flexible cho text dài
-                child: Text(
-                  'Flutter Developer Pro\nGiảm 50%',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              Text(
+                'Flutter Developer Pro\nGiảm 50%',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.bold,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               const Spacer(),
               ElevatedButton(

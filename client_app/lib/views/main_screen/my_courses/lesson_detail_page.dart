@@ -119,7 +119,9 @@ class LessonDetailPage extends StatelessWidget {
                             width: 70,
                             height: 70,
                             decoration: BoxDecoration(
-                              color: AppColor.buttomSecondCol.withOpacity(0.9),
+                              color: AppColor.buttomSecondCol.withValues(
+                                alpha: 0.9,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -164,15 +166,16 @@ class LessonDetailPage extends StatelessWidget {
               const SizedBox(height: 20),
 
               // Giới thiệu về bài học (Introduction)
-              if (lesson.introduction != null && lesson.introduction!.isNotEmpty) ...[
+              if (lesson.introduction != null &&
+                  lesson.introduction!.isNotEmpty) ...[
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColor.buttomSecondCol.withOpacity(0.1),
+                    color: AppColor.buttomSecondCol.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColor.buttomSecondCol.withOpacity(0.3),
+                      color: AppColor.buttomSecondCol.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -213,17 +216,15 @@ class LessonDetailPage extends StatelessWidget {
               ],
 
               // Mô tả chi tiết (Description)
-              if (lesson.description != null && lesson.description!.isNotEmpty) ...[
+              if (lesson.description != null &&
+                  lesson.description!.isNotEmpty) ...[
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.blue.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.blue.shade200, width: 1),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,10 +269,7 @@ class LessonDetailPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.grey[50],
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.grey.shade200,
-                    width: 1,
-                  ),
+                  border: Border.all(color: Colors.grey.shade200, width: 1),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +311,7 @@ class LessonDetailPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColor.buttomSecondCol.withOpacity(0.1),
+                  color: AppColor.buttomSecondCol.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -345,4 +343,3 @@ class LessonDetailPage extends StatelessWidget {
     );
   }
 }
-

@@ -3,7 +3,7 @@ import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/course.controller.dart';
 import 'package:client_app/controllers/user.controller.dart';
 import 'package:client_app/models/course.model.dart';
-import 'package:client_app/views/main_screen/home/topic_detail_page.dart';
+
 import 'package:client_app/views/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,7 +73,7 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        print('Lỗi tải dữ liệu: $e');
+        debugPrint('Lỗi tải dữ liệu: $e');
       });
     }
   }
@@ -325,7 +325,9 @@ class _HomePageState extends State<HomePage> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: Colors.black,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
                   image: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
                       ? DecorationImage(
                           image: NetworkImage(topic.imageUrl!),
@@ -335,11 +337,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: topic.imageUrl == null || topic.imageUrl!.isEmpty
                     ? const Center(
-                        child: Icon(
-                          Icons.book,
-                          color: Colors.white,
-                          size: 40,
-                        ),
+                        child: Icon(Icons.book, color: Colors.white, size: 40),
                       )
                     : null,
               ),
@@ -581,7 +579,8 @@ class _HomePageState extends State<HomePage> {
                                 courseName: currentCourseName,
                                 topicName:
                                     topicDaLoc.name, // Lấy tên từ Topic đã lọc
-                                topic: topicDaLoc, // Truyền đối tượng Topic đã lọc
+                                topic:
+                                    topicDaLoc, // Truyền đối tượng Topic đã lọc
                                 onTap: () {
                                   // ✅ SỬA LỖI: Sử dụng _selectedCourseIndex thay vì index
                                   final course =

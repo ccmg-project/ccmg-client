@@ -12,15 +12,15 @@ class GeneralSettingsPage extends StatefulWidget {
 
 class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   // Trạng thái cho các cài đặt (Dịch và tùy chỉnh nội dung)
-  bool _specialOffers = true;      // Ưu đãi đặc biệt
-  bool _soundEnabled = true;       // Âm thanh
-  bool _vibrateEnabled = false;    // Rung
+  bool _specialOffers = true; // Ưu đãi đặc biệt
+  bool _soundEnabled = true; // Âm thanh
+  bool _vibrateEnabled = false; // Rung
   bool _generalNotification = true; // Thông báo chung
-  bool _promoDiscount = false;     // Khuyến mãi & Giảm giá
-  bool _paymentOptions = true;     // Tùy chọn Thanh toán (Lưu thẻ)
-  bool _appUpdate = true;          // Cập nhật ứng dụng
+  bool _promoDiscount = false; // Khuyến mãi & Giảm giá
+  bool _paymentOptions = true; // Tùy chọn Thanh toán (Lưu thẻ)
+  bool _appUpdate = true; // Cập nhật ứng dụng
   bool _newServiceAvailable = false; // Dịch vụ mới (Tính năng ôn tập mới)
-  bool _newTipsAvailable = false;  // Mẹo mới (Kiến thức/mẹo ôn tập mới)
+  bool _newTipsAvailable = false; // Mẹo mới (Kiến thức/mẹo ôn tập mới)
 
   // Widget helper cho mỗi mục Switch - Tùy chỉnh để hiện đại hơn
   Widget _buildSwitchTile({
@@ -43,7 +43,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: primaryBlue.withOpacity(0.1),
+                  color: primaryBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: primaryBlue, size: 24),
@@ -64,7 +64,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 child: Switch(
                   value: value,
                   onChanged: onChanged,
-                  activeColor: primaryBlue,
+                  activeThumbColor: primaryBlue,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),

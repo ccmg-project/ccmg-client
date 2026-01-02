@@ -1,7 +1,5 @@
-import 'package:client_app/config/routes/app_navigator.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 
 class TermsConditionPage extends StatelessWidget {
   const TermsConditionPage({super.key});

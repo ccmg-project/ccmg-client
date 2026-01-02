@@ -29,7 +29,10 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
     final state = ref.watch(essayProvider);
     final notifier = ref.read(essayProvider.notifier);
 
-    final progress = notifier.getProgress(widget.essay.id, widget.essay.keywords.length);
+    final progress = notifier.getProgress(
+      widget.essay.id,
+      widget.essay.keywords.length,
+    );
     final isDone = progress == 1.0;
 
     return Scaffold(
@@ -45,7 +48,10 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
         ),
         title: Text(
           "Câu số ${widget.essay.rawIndex}",
-          style: const TextStyle(color: AppColor.textpriCol, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: AppColor.textpriCol,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           Container(
@@ -54,12 +60,14 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
             child: Text(
               "${(progress * 100).toInt()}%",
               style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
-                  color: isDone ? AppColor.buttomSecondCol : AppColor.buttonprimaryCol
+                fontWeight: FontWeight.bold,
+                fontSize: 16.sp,
+                color: isDone
+                    ? AppColor.buttomSecondCol
+                    : AppColor.buttonprimaryCol,
               ),
             ),
-          )
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -72,9 +80,11 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               width: double.infinity,
               padding: EdgeInsets.all(16.w),
               decoration: BoxDecoration(
-                color: AppColor.buttonprimaryCol.withOpacity(0.05),
+                color: AppColor.buttonprimaryCol.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(15.r),
-                border: Border.all(color: AppColor.buttonprimaryCol.withOpacity(0.1)),
+                border: Border.all(
+                  color: AppColor.buttonprimaryCol.withValues(alpha: 0.1),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,10 +117,19 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Mức độ thuộc bài", style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.textpriCol)),
+                const Text(
+                  "Mức độ thuộc bài",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColor.textpriCol,
+                  ),
+                ),
                 Text(
                   isDone ? "Đã thuộc lòng" : "Đang luyện tập",
-                  style: TextStyle(fontSize: 12.sp, color: isDone ? AppColor.buttomSecondCol : Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: isDone ? AppColor.buttomSecondCol : Colors.grey,
+                  ),
                 ),
               ],
             ),
@@ -122,7 +141,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                 minHeight: 10.h,
                 backgroundColor: Colors.grey[100],
                 valueColor: AlwaysStoppedAnimation<Color>(
-                    isDone ? AppColor.buttomSecondCol : AppColor.buttonprimaryCol
+                  isDone ? AppColor.buttomSecondCol : AppColor.buttonprimaryCol,
                 ),
               ),
             ),
@@ -131,7 +150,11 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
             // --- Ô SOẠN THẢO ---
             Text(
               "Bài làm tự luận của bạn",
-              style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.textpriCol, fontSize: 15.sp),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColor.textpriCol,
+                fontSize: 15.sp,
+              ),
             ),
             SizedBox(height: 10.h),
             TextField(
@@ -153,7 +176,9 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15.r),
-                  borderSide: const BorderSide(color: AppColor.buttonprimaryCol),
+                  borderSide: const BorderSide(
+                    color: AppColor.buttonprimaryCol,
+                  ),
                 ),
               ),
             ),
@@ -169,13 +194,20 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                   FocusScope.of(context).unfocus();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _showKeys ? AppColor.textpriCol : AppColor.buttonprimaryCol,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  backgroundColor: _showKeys
+                      ? AppColor.textpriCol
+                      : AppColor.buttonprimaryCol,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
                   elevation: 0,
                 ),
                 child: Text(
                   _showKeys ? "ẨN GỢI Ý ĐÁP ÁN" : "DÒ Ý CHÍNH TRONG BÀI",
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -185,19 +217,27 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               SizedBox(height: 25.h),
               Text(
                 "Tích chọn các ý bạn đã nêu được:",
-                style: TextStyle(fontWeight: FontWeight.bold, color: AppColor.textpriCol, fontSize: 14.sp),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.textpriCol,
+                  fontSize: 14.sp,
+                ),
               ),
               SizedBox(height: 12.h),
               Wrap(
                 spacing: 8.w,
                 runSpacing: 10.h,
                 children: widget.essay.keywords.map((key) {
-                  final isSelected = state.userProgress[widget.essay.id]?.contains(key) ?? false;
+                  final isSelected =
+                      state.userProgress[widget.essay.id]?.contains(key) ??
+                      false;
                   return FilterChip(
                     label: Text(key),
                     labelStyle: TextStyle(
                       color: isSelected ? Colors.white : AppColor.textpriCol,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 13.sp,
                     ),
                     selected: isSelected,
@@ -207,7 +247,10 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     selectedColor: AppColor.buttomSecondCol,
                     checkmarkColor: Colors.white,
                     backgroundColor: Colors.grey[100],
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r), side: BorderSide.none),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                      side: BorderSide.none,
+                    ),
                   );
                 }).toList(),
               ),

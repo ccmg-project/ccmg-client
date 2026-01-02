@@ -60,10 +60,10 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
             final progressMap = {
               for (var doc in progressSnapshot.docs)
                 doc.id: {
-                  'isCompleted': (doc.data() as Map<String, dynamic>).containsKey('isCompleted')
+                  'isCompleted': (doc.data()).containsKey('isCompleted')
                       ? doc['isCompleted']
                       : false,
-                  'isMarked': (doc.data() as Map<String, dynamic>).containsKey('isMarked')
+                  'isMarked': (doc.data()).containsKey('isMarked')
                       ? doc['isMarked']
                       : false,
                 }

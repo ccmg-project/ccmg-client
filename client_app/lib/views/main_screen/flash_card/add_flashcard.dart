@@ -12,17 +12,18 @@ class AddFlashcardSetPage extends StatefulWidget {
   State<AddFlashcardSetPage> createState() => _AddFlashcardSetPageState();
 }
 
-class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerProviderStateMixin {
+class _AddFlashcardSetPageState extends State<AddFlashcardSetPage>
+    with TickerProviderStateMixin {
   final FlashcardService _flashcardService = FlashcardService();
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _subtitleController = TextEditingController();
   String _difficulty = 'Cơ bản';
-  String? _newSetId;
+
   bool _isLoading = false;
 
   // Danh sách thẻ tạm thời cho bộ đề đang tạo
-  List<FlashcardCard> _cards = [];
+  final List<FlashcardCard> _cards = [];
 
   // Confetti controller cho animation success
   late ConfettiController _confettiController;
@@ -30,7 +31,9 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
   }
 
   @override
@@ -46,7 +49,7 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
     if (_formKey.currentState!.validate() && _cards.isNotEmpty) {
       setState(() {
         _isLoading = true;
-        _newSetId = 'LOADING';
+        // _newSetId = 'LOADING';
       });
 
       final newSet = FlashcardSet(
@@ -59,7 +62,7 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
       try {
         final setId = await _flashcardService.addFlashcardSet(newSet);
         setState(() {
-          _newSetId = setId;
+          // _newSetId = setId;
         });
 
         // Sau khi tạo set, thêm các card đã lưu tạm thời
@@ -83,7 +86,9 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
               ),
               backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           );
           // Delay để confetti chạy
@@ -93,7 +98,7 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
       } catch (e) {
         setState(() {
           _isLoading = false;
-          _newSetId = null;
+          // _newSetId = null;
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +112,9 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
               ),
               backgroundColor: Colors.red.shade100,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           );
         }
@@ -121,13 +128,16 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder( // <<< SỬ DỤNG STATEFULBUILDER
+      builder: (context) => StatefulBuilder(
+        // <<< SỬ DỤNG STATEFULBUILDER
         builder: (context, setDialogState) {
           // Hàm kiểm tra tính hợp lệ
           bool isButtonEnabled = question.isNotEmpty && answer.isNotEmpty;
 
           return Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Container(
               padding: const EdgeInsets.all(20),
               constraints: const BoxConstraints(maxWidth: 400),
@@ -151,7 +161,11 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                         SizedBox(width: 12),
                         Text(
                           'Thêm Thẻ Mới',
-                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -161,12 +175,18 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                   TextField(
                     decoration: InputDecoration(
                       labelText: 'Câu hỏi',
-                      prefixIcon: const Icon(Icons.help_outline, color: Colors.blue),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      prefixIcon: const Icon(
+                        Icons.help_outline,
+                        color: Colors.blue,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       filled: true,
                       fillColor: Colors.grey.shade50,
                     ),
-                    onChanged: (value) => setDialogState(() { // <<< GỌI setDialogState()
+                    onChanged: (value) => setDialogState(() {
+                      // <<< GỌI setDialogState()
                       question = value;
                     }),
                     maxLines: 2,
@@ -176,12 +196,18 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                   TextField(
                     decoration: InputDecoration(
                       labelText: 'Trả lời',
-                      prefixIcon: const Icon(Icons.lightbulb_outline, color: Colors.green),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      prefixIcon: const Icon(
+                        Icons.lightbulb_outline,
+                        color: Colors.green,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       filled: true,
                       fillColor: Colors.grey.shade50,
                     ),
-                    onChanged: (value) => setDialogState(() { // <<< GỌI setDialogState()
+                    onChanged: (value) => setDialogState(() {
+                      // <<< GỌI setDialogState()
                       answer = value;
                     }),
                     maxLines: 3,
@@ -195,31 +221,42 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(Icons.close),
                         label: const Text('Hủy'),
-                        style: TextButton.styleFrom(foregroundColor: Colors.grey),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.grey,
+                        ),
                       ),
                       ElevatedButton.icon(
                         // <<< Kiểm tra isButtonEnabled
                         onPressed: isButtonEnabled
                             ? () {
-                          // Thêm thẻ
-                          setState(() {
-                            _cards.add(FlashcardCard(
-                              id: UniqueKey().toString(),
-                              question: question,
-                              answer: answer,
-                            ));
-                          });
-                          Navigator.pop(context);
-                          HapticFeedback.lightImpact();
-                        }
+                                // Thêm thẻ
+                                setState(() {
+                                  _cards.add(
+                                    FlashcardCard(
+                                      id: UniqueKey().toString(),
+                                      question: question,
+                                      answer: answer,
+                                    ),
+                                  );
+                                });
+                                Navigator.pop(context);
+                                HapticFeedback.lightImpact();
+                              }
                             : null, // <<< Đặt là null nếu không hợp lệ
                         icon: const Icon(Icons.add),
                         label: const Text('Thêm'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isButtonEnabled ? Colors.blue.shade600 : Colors.grey, // <<< Cập nhật màu
+                          backgroundColor: isButtonEnabled
+                              ? Colors.blue.shade600
+                              : Colors.grey, // <<< Cập nhật màu
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                     ],
@@ -283,7 +320,7 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blue.shade200.withOpacity(0.3),
+                          color: Colors.blue.shade200.withValues(alpha: 0.3),
                           blurRadius: 10,
                           offset: const Offset(0, 5),
                         ),
@@ -296,7 +333,11 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                         SizedBox(height: 8),
                         Text(
                           'Tạo bộ đề học tập của bạn',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
+                          ),
                         ),
                         Text(
                           'Thêm tiêu đề, mô tả và thẻ để bắt đầu!',
@@ -315,7 +356,8 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                     label: 'Tiêu đề bộ đề',
                     hint: 'VD: Luật Đất đai 2024',
                     icon: Icons.title,
-                    validator: (value) => value!.isEmpty ? 'Vui lòng nhập tiêu đề' : null,
+                    validator: (value) =>
+                        value!.isEmpty ? 'Vui lòng nhập tiêu đề' : null,
                   ),
                   const SizedBox(height: 16),
                   _buildTextField(
@@ -340,7 +382,7 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -354,7 +396,9 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                           children: [
                             Text(
                               'Thẻ Flashcard',
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             Text(
                               '${_cards.length} thẻ đã thêm',
@@ -381,7 +425,8 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: _cards.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final card = _cards[index];
                         return _buildCardPreview(card, index);
@@ -401,7 +446,12 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
               emissionFrequency: 0.05,
               numberOfParticles: 50,
               gravity: 0.1,
-              colors: const [Colors.green, Colors.blue, Colors.pink, Colors.orange],
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+              ],
             ),
           ),
         ],
@@ -410,15 +460,20 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
       floatingActionButton: _isLoading
           ? null
           : FloatingActionButton.extended(
-        onPressed: _cards.isEmpty ? null : _createSet,
-        backgroundColor: Colors.green.shade600,
-        icon: const Icon(Icons.save, color: Colors.white),
-        label: Text(
-          _cards.isEmpty ? 'Thêm ít nhất 1 thẻ' : 'Lưu bộ đề',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
+              onPressed: _cards.isEmpty ? null : _createSet,
+              backgroundColor: Colors.green.shade600,
+              icon: const Icon(Icons.save, color: Colors.white),
+              label: Text(
+                _cards.isEmpty ? 'Thêm ít nhất 1 thẻ' : 'Lưu bộ đề',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
@@ -465,7 +520,10 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
         ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
       validator: validator,
     );
@@ -474,9 +532,21 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
   Widget _buildDifficultySelector() {
     return SegmentedButton<String>(
       segments: const [
-        ButtonSegment(value: 'Dễ', label: Text('Dễ'), icon: Icon(Icons.sentiment_very_satisfied)),
-        ButtonSegment(value: 'Trung bình', label: Text('Trung bình'), icon: Icon(Icons.sentiment_neutral)),
-        ButtonSegment(value: 'Khó', label: Text('Khó'), icon: Icon(Icons.sentiment_dissatisfied)),
+        ButtonSegment(
+          value: 'Dễ',
+          label: Text('Dễ'),
+          icon: Icon(Icons.sentiment_very_satisfied),
+        ),
+        ButtonSegment(
+          value: 'Trung bình',
+          label: Text('Trung bình'),
+          icon: Icon(Icons.sentiment_neutral),
+        ),
+        ButtonSegment(
+          value: 'Khó',
+          label: Text('Khó'),
+          icon: Icon(Icons.sentiment_dissatisfied),
+        ),
       ],
       selected: {_difficulty},
       onSelectionChanged: (Set<String> newSelection) {
@@ -500,11 +570,19 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
       ),
       child: Column(
         children: [
-          Icon(Icons.card_membership_outlined, size: 64, color: Colors.orange.shade400),
+          Icon(
+            Icons.card_membership_outlined,
+            size: 64,
+            color: Colors.orange.shade400,
+          ),
           const SizedBox(height: 16),
           Text(
             'Chưa có thẻ nào',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.orange.shade700),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.orange.shade700,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -529,10 +607,16 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.purple.shade400, Colors.pink.shade400]),
+                gradient: LinearGradient(
+                  colors: [Colors.purple.shade400, Colors.pink.shade400],
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.question_mark, color: Colors.white, size: 28),
+              child: const Icon(
+                Icons.question_mark,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -541,7 +625,10 @@ class _AddFlashcardSetPageState extends State<AddFlashcardSetPage> with TickerPr
                 children: [
                   Text(
                     card.question,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

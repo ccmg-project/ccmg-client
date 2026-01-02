@@ -74,8 +74,10 @@ Future<void> showSuccessDialog(
   if (autoCloseAfter != null) {
     Future.delayed(autoCloseAfter, () {
       // Tránh lỗi nếu đã đóng
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (navigator.canPop()) navigator.pop();
+      if (context.mounted) {
+        final navigator = Navigator.of(context, rootNavigator: true);
+        if (navigator.canPop()) navigator.pop();
+      }
     });
   }
 
@@ -93,8 +95,6 @@ Future<void> showRemoveBottomSheet(
   VoidCallback? onSecondary,
   bool isDismissible = true,
 }) async {
-  final theme = Theme.of(context);
-
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -291,7 +291,7 @@ Future<void> showBackModalExam(BuildContext context) async {
     },
   );
 
-  print("Dialog đã đóng xong.");
+  debugPrint("Dialog đã đóng xong.");
 }
 
 Widget _buildAnswerButton(
@@ -381,10 +381,10 @@ Future<void> showListAnswerBottomSheet(
                       final bool isAnswered = selectedOptionForQuestion != null;
 
                       final Color rowColor = isCurrent
-                          ? Colors.blue.withOpacity(0.1) // Câu hiện tại
+                          ? Colors.blue.withValues(alpha: 0.1) // Câu hiện tại
                           : isAnswered
-                          ? AppColor.primaryBlue.withOpacity(
-                              0.1,
+                          ? AppColor.primaryBlue.withValues(
+                              alpha: 0.1,
                             ) // MÀU CHO CÂU ĐÃ TRẢ LỜI
                           : Colors.transparent;
 
@@ -522,7 +522,7 @@ Future<void> showSuccessModalExam(
     },
   );
 
-  print("Dialog đã đóng xong.");
+  debugPrint("Dialog đã đóng xong.");
 }
 
 Future<void> _openYoutubeApp(String url) async {
@@ -568,7 +568,8 @@ Future<void> showExplanationModal(
                 const SizedBox(height: 8),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => _openYoutubeApp("https://www.youtube.com/@tienkingbds"),
+                    onPressed: () =>
+                        _openYoutubeApp("https://www.youtube.com/@tienkingbds"),
                     icon: const Icon(Icons.open_in_new),
                     label: const Text("Mở trên YouTube"),
                   ),

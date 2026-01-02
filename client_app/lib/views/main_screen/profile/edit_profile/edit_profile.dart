@@ -43,9 +43,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         content: const Text('Cập nhật thành công!'),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.r),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
       ),
     );
     Navigator.pop(context);
@@ -72,7 +70,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   onDateTimeChanged: (val) {
                     setState(() {
                       _birthdateController.text =
-                      '${val.day}/${val.month}/${val.year}';
+                          '${val.day}/${val.month}/${val.year}';
                     });
                   },
                 ),
@@ -80,7 +78,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               CupertinoButton(
                 child: const Text('Xong'),
                 onPressed: () => Navigator.pop(context),
-              )
+              ),
             ],
           ),
         ),
@@ -93,16 +91,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
         lastDate: DateTime.now(),
         builder: (context, child) => Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:
-            const ColorScheme.light(primary: AppColor.primaryBlue),
+            colorScheme: const ColorScheme.light(primary: AppColor.primaryBlue),
           ),
           child: child!,
         ),
       );
       if (date != null) {
         setState(() {
-          _birthdateController.text =
-          '${date.day}/${date.month}/${date.year}';
+          _birthdateController.text = '${date.day}/${date.month}/${date.year}';
         });
       }
     }
@@ -140,7 +136,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Widget _buildBottomSheetContainer(
-      List<Map<String, dynamic>> items, Function(String) onSelect) {
+    List<Map<String, dynamic>> items,
+    Function(String) onSelect,
+  ) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -166,21 +164,23 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
-            ...items.map((item) => _buildBottomSheetTile(
-              item['label'],
-              item['icon'],
-                  () {
+            ...items.map(
+              (item) => _buildBottomSheetTile(item['label'], item['icon'], () {
                 setState(() => onSelect(item['label']));
                 Navigator.pop(context);
-              },
-            )),
+              }),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBottomSheetTile(String label, IconData icon, VoidCallback onTap) {
+  Widget _buildBottomSheetTile(
+    String label,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
     return ListTile(
       contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 4.h),
       leading: Icon(icon, color: AppColor.primaryBlue, size: 24),
@@ -223,7 +223,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -240,33 +240,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
           hintText: hintText,
           prefixIcon: prefixIcon != null
               ? Padding(
-            padding: EdgeInsets.only(
-              left: 20.w,
-              right: 16.w,
-              top: 20.h,
-              bottom: 20.h,
-            ),
-            child: Icon(
-              prefixIcon,
-              color: AppColor.primaryBlue.withOpacity(0.6),
-              size: 20,
-            ),
-          )
+                  padding: EdgeInsets.only(
+                    left: 20.w,
+                    right: 16.w,
+                    top: 20.h,
+                    bottom: 20.h,
+                  ),
+                  child: Icon(
+                    prefixIcon,
+                    color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                    size: 20,
+                  ),
+                )
               : null,
           suffixIcon: suffixIcon != null
               ? Padding(
-            padding: EdgeInsets.only(
-              left: 16.w,
-              right: 20.w,
-              top: 20.h,
-              bottom: 20.h,
-            ),
-            child: Icon(
-              suffixIcon,
-              color: AppColor.primaryBlue.withOpacity(0.6),
-              size: 20,
-            ),
-          )
+                  padding: EdgeInsets.only(
+                    left: 16.w,
+                    right: 20.w,
+                    top: 20.h,
+                    bottom: 20.h,
+                  ),
+                  child: Icon(
+                    suffixIcon,
+                    color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                    size: 20,
+                  ),
+                )
               : null,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16.r),
@@ -279,16 +279,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16.r),
             borderSide: BorderSide(
-              color: AppColor.primaryBlue.withOpacity(0.2),
+              color: AppColor.primaryBlue.withValues(alpha: 0.2),
               width: 1,
             ),
           ),
           filled: true,
           fillColor: Colors.white,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 0,
-            vertical: 20.h,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 0, vertical: 20.h),
           isDense: true,
         ),
       ),
@@ -311,7 +308,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         material: (_, __) => MaterialAppBarData(
           backgroundColor: Colors.white,
           elevation: 2,
-          shadowColor: Colors.black.withOpacity(0.05),
+          shadowColor: Colors.black.withValues(alpha: 0.05),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF64748B)),
             onPressed: () => Navigator.pop(context),
@@ -348,13 +345,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               shape: BoxShape.circle,
                               gradient: LinearGradient(
                                 colors: [
-                                  AppColor.primaryBlue.withOpacity(0.1),
-                                  AppColor.primaryBlue.withOpacity(0.05),
+                                  AppColor.primaryBlue.withValues(alpha: 0.1),
+                                  AppColor.primaryBlue.withValues(alpha: 0.05),
                                 ],
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.08),
+                                  color: Colors.black.withValues(alpha: 0.08),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -365,8 +362,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               backgroundColor: Colors.white,
                               child: CircleAvatar(
                                 radius: 50.r,
-                                backgroundColor:
-                                AppColor.primaryBlue.withOpacity(0.1),
+                                backgroundColor: AppColor.primaryBlue
+                                    .withValues(alpha: 0.1),
                                 child: const Text(
                                   'B',
                                   style: TextStyle(
@@ -426,7 +423,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   hintText: 'Họ và Tên đầy đủ',
                   prefixIcon: Icons.person_outline,
                   validator: (v) =>
-                  v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
+                      v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
                 ),
                 SizedBox(height: 16.h),
                 _buildCustomTextField(
@@ -453,8 +450,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     if (value == null || value.isEmpty) {
                       return 'Vui lòng nhập email';
                     }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                        .hasMatch(value)) {
+                    if (!RegExp(
+                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                    ).hasMatch(value)) {
                       return 'Email không hợp lệ';
                     }
                     return null;
@@ -507,5 +505,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       ),
     );
   }
-// Các hàm helper khác (_buildCustomTextField, _selectDate, etc.) giữ nguyên
+
+  // Các hàm helper khác (_buildCustomTextField, _selectDate, etc.) giữ nguyên
 }

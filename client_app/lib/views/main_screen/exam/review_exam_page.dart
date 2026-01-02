@@ -1,14 +1,13 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/main_screen/main_screen.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/providers/remote_config_provider.dart';
-
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
@@ -27,7 +26,6 @@ class ReviewExamPage extends ConsumerStatefulWidget {
 }
 
 class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
-
   final ExamController _examController = ExamController();
 
   int _currentQuestionIndex = 0;
@@ -69,13 +67,23 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator(color: AppColor.buttonprimaryCol)),
+            body: Center(
+              child: CircularProgressIndicator(
+                color: AppColor.buttonprimaryCol,
+              ),
+            ),
           );
         }
 
-        if (snapshot.hasError || snapshot.data == null || snapshot.data!.isEmpty) {
+        if (snapshot.hasError ||
+            snapshot.data == null ||
+            snapshot.data!.isEmpty) {
           return const Scaffold(
-            body: Center(child: Text("Lỗi tải kết quả bài thi hoặc không tìm thấy câu hỏi.")),
+            body: Center(
+              child: Text(
+                "Lỗi tải kết quả bài thi hoặc không tìm thấy câu hỏi.",
+              ),
+            ),
           );
         }
 
@@ -113,28 +121,28 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     // Đáp án người dùng đã chọn cho câu hiện tại (là Key Dài hoặc null)
     final String? selectedFullKey = widget.userAnswers[currentQuestionKey];
 
-    final String? youtubeUrl =
-    firestoreOptionsMap['youtubeUrl'] as String?;
+    final String? youtubeUrl = firestoreOptionsMap['youtubeUrl'] as String?;
 
     // Tìm Đáp án Đúng (Key Dài có value là true)
     final String correctFullKey = firestoreOptionsMap.keys.firstWhere(
-        (key) => firestoreOptionsMap[key] == true && firestoreOptionsMap[key] is bool,
+      (key) =>
+          firestoreOptionsMap[key] == true && firestoreOptionsMap[key] is bool,
       orElse: () => '', // Trả về rỗng nếu không có đáp án đúng
     );
 
-    final String questionExplanaion = (firestoreOptionsMap['explanation'] as String?)
-      ?? "Không có giải thích chi tiết cho câu hỏi này.";
+    final String questionExplanaion =
+        (firestoreOptionsMap['explanation'] as String?) ??
+        "Không có giải thích chi tiết cho câu hỏi này.";
 
     // Danh sách các Key Dài của đáp án để hiển thị
-    final List<String> optionFullKeys = firestoreOptionsMap.keys
-      .cast<String>()
-      .where((key) => key != 'explanation' && key != 'youtubeUrl')
-      .toList()
-      ..sort();
+    final List<String> optionFullKeys =
+        firestoreOptionsMap.keys
+            .cast<String>()
+            .where((key) => key != 'explanation' && key != 'youtubeUrl')
+            .toList()
+          ..sort();
 
     // Lấy link từ Remote Config (đã fetchAndActivate từ trước đó)
-    final String tiktokUrl = FirebaseRemoteConfig.instance.getString('tiktok_video_url');
-    final String youtubeUrlFromConfig = FirebaseRemoteConfig.instance.getString('youtube_url');
 
     return Scaffold(
       backgroundColor: const Color(0xffD9D9D9),
@@ -148,7 +156,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (_) => const MainScreen()),
-                      (Route<dynamic> route) => false,
+                  (Route<dynamic> route) => false,
                 ),
               },
               icon: Image.asset(AppIcons.imgBack),
@@ -167,7 +175,6 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
             const Spacer(),
             InkWell(
               onTap: () {
-
                 final remoteConfig = ref.read(remoteConfigProvider);
 
                 if (!remoteConfig.showAd || remoteConfig.videoUrl.isEmpty) {
@@ -181,9 +188,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
                 showTikTokAd(
                   context,
-                  remoteConfig.videoUrl,   // mp4
-                  remoteConfig.openUrl,    // link TikTok
-                      () {
+                  remoteConfig.videoUrl, // mp4
+                  remoteConfig.openUrl, // link TikTok
+                  () {
                     showExplanationModal(
                       context,
                       questionExplanaion,
@@ -260,12 +267,13 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                         final String answerContent = fullKey;
 
                         return _buildReviewAnswerBox(
-                          fullKey: fullKey, // Truyền Key Dài làm giá trị so sánh
+                          fullKey:
+                              fullKey, // Truyền Key Dài làm giá trị so sánh
                           answer: answerContent,
                           selectedFullKey: selectedFullKey, // Key Dài đã chọn
-                          correctFullKey: correctFullKey,   // Key Dài đáp án đúng
+                          correctFullKey: correctFullKey, // Key Dài đáp án đúng
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 ),
@@ -285,26 +293,38 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               // Nút Lùi
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex > 0 ? AppColor.primaryBlue : Colors.grey,
+                  color: _currentQuestionIndex > 0
+                      ? AppColor.primaryBlue
+                      : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex > 0 ? _goToPreviousQuestion : null,
-                  icon: const Icon(Icons.arrow_back, size: 20, color: Colors.white),
+                  onPressed: _currentQuestionIndex > 0
+                      ? _goToPreviousQuestion
+                      : null,
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               ElevatedButton(
                 onPressed: () {
                   // Chuẩn bị trạng thái trả lời để truyền vào bottom sheet
-                  final List<String?> answerStates = _questionKeys.map((key) => widget.userAnswers[key]).toList();
+                  final List<String?> answerStates = _questionKeys
+                      .map((key) => widget.userAnswers[key])
+                      .toList();
 
                   showListAnswerBottomSheet(
-                      context,
-                      _questionKeys.length,
-                      widget.userAnswers.keys.where((k) => widget.userAnswers[k] != null).length,
-                      _currentQuestionIndex,
-                      answerStates,
-                          (index) => {}
+                    context,
+                    _questionKeys.length,
+                    widget.userAnswers.keys
+                        .where((k) => widget.userAnswers[k] != null)
+                        .length,
+                    _currentQuestionIndex,
+                    answerStates,
+                    (index) => {},
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -321,12 +341,20 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               // Nút Tiến
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex < _questionKeys.length - 1 ? AppColor.primaryBlue : Colors.grey,
+                  color: _currentQuestionIndex < _questionKeys.length - 1
+                      ? AppColor.primaryBlue
+                      : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex < _questionKeys.length - 1 ? _goToNextQuestion : null,
-                  icon: const Icon(Icons.arrow_forward, size: 20, color: Colors.white),
+                  onPressed: _currentQuestionIndex < _questionKeys.length - 1
+                      ? _goToNextQuestion
+                      : null,
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -336,14 +364,12 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     );
   }
 
-
   Widget _buildReviewAnswerBox({
-    required String fullKey,       // Key Dài: "A. Tính..."
-    required String answer,        // Nội dung đáp án (chính là fullKey)
+    required String fullKey, // Key Dài: "A. Tính..."
+    required String answer, // Nội dung đáp án (chính là fullKey)
     required String? selectedFullKey, // Key Dài người dùng đã chọn
-    required String correctFullKey,   // Key Dài đáp án đúng
+    required String correctFullKey, // Key Dài đáp án đúng
   }) {
-
     final bool isUserSelected = selectedFullKey == fullKey;
     final bool isCorrectAnswer = correctFullKey == fullKey;
 
@@ -371,10 +397,16 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           color: containerColor,
           borderRadius: BorderRadius.circular(20),
           border: isCorrectAnswer
-              ? Border.all(color: Colors.green, width: 2) // Viền xanh cho đáp án đúng
+              ? Border.all(
+                  color: Colors.green,
+                  width: 2,
+                ) // Viền xanh cho đáp án đúng
               : (isUserSelected
-              ? Border.all(color: Colors.red, width: 2) // Viền đỏ cho đáp án sai
-              : null),
+                    ? Border.all(
+                        color: Colors.red,
+                        width: 2,
+                      ) // Viền đỏ cho đáp án sai
+                    : null),
           boxShadow: const [
             BoxShadow(
               blurRadius: 8,
@@ -385,7 +417,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(15.0.h), // Tăng padding để bù trừ cho vòng tròn đã xóa
+          padding: EdgeInsets.all(
+            15.0.h,
+          ), // Tăng padding để bù trừ cho vòng tròn đã xóa
           child: Row(
             children: [
               Expanded(

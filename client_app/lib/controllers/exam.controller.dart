@@ -2,6 +2,7 @@ import 'package:client_app/models/exam.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:flutter/foundation.dart';
 import '../models/exam_history.model.dart';
 
 class ExamController {
@@ -9,8 +10,8 @@ class ExamController {
   final FirebaseAuth _auth;
 
   ExamController({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _db = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   // 🔥 Lấy User ID hiện tại một cách an toàn
   String? get currentUserId => _auth.currentUser?.uid;
@@ -51,7 +52,7 @@ class ExamController {
     };
 
     await _historyCol.add(resultData);
-    print("Kết quả bài thi cho user $uid, exam $examId đã được lưu.");
+    debugPrint("Kết quả bài thi cho user $uid, exam $examId đã được lưu.");
   }
 
   // --- HÀM MỚI: LẤY LỊCH SỬ BÀI LÀM CỦA MỘT USER CHO MỘT BÀI THI CỤ THỂ (Dạng Stream) ---
@@ -67,9 +68,13 @@ class ExamController {
         .where('examId', isEqualTo: examId)
         .orderBy('submissionTime', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-        .map((doc) => ExamHistory.fromMap(doc.id, doc.data()!)) // Cần đảm bảo ExamHistory.fromMap đã có
-        .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (doc) => ExamHistory.fromMap(doc.id, doc.data()),
+              ) // Cần đảm bảo ExamHistory.fromMap đã có
+              .toList(),
+        );
   }
 
   Future<Map<String, dynamic>?> getExamQuestions({
@@ -81,21 +86,20 @@ class ExamController {
       final snapshot = await examDocRef.get();
 
       if (!snapshot.exists) {
-        print("Exam ID $examId không tồn tại trong Course $courseId.");
+        debugPrint("Exam ID $examId không tồn tại trong Course $courseId.");
         return null;
       }
-      
-      final data = snapshot.data();
-      
-      if (data != null && data['questions'] is Map) {
-         return Map<String, dynamic>.from(data['questions']);
-      }
-      
-      print("Trường 'questions' không tồn tại hoặc không phải là Map.");
-      return null;
 
+      final data = snapshot.data();
+
+      if (data != null && data['questions'] is Map) {
+        return Map<String, dynamic>.from(data['questions']);
+      }
+
+      debugPrint("Trường 'questions' không tồn tại hoặc không phải là Map.");
+      return null;
     } catch (e) {
-      print("Lỗi khi lấy câu hỏi bài thi: $e");
+      debugPrint("Lỗi khi lấy câu hỏi bài thi: $e");
       return null;
     }
   }
@@ -105,73 +109,69 @@ class ExamController {
       final examsRef = _getExamsCol(courseId);
       final snapshot = await examsRef.get();
 
-      return snapshot.docs
-          .map((doc) => Exam.fromFirestore(doc))
-          .toList();
+      return snapshot.docs.map((doc) => Exam.fromFirestore(doc)).toList();
     } catch (e) {
-      print("Lỗi khi lấy danh sách bài thi: $e");
+      debugPrint("Lỗi khi lấy danh sách bài thi: $e");
       return [];
     }
   }
+
   Future<bool> hasExamsInCourse(String courseId) async {
     try {
       // Giới hạn kết quả là 1 để tối ưu hóa hiệu suất
       final snapshot = await _getExamsCol(courseId).limit(1).get();
       return snapshot.docs.isNotEmpty;
     } catch (e) {
-      print("Lỗi kiểm tra bài thi: $e");
+      debugPrint("Lỗi kiểm tra bài thi: $e");
       return false;
     }
   }
+
   Future<String?> getFirstExamName(String courseId) async {
-     try {
-         // Lấy Document Exam đầu tiên
-         final snapshot = await _getExamsCol(courseId)
-             .limit(1)
-             .get();
-             
-         if (snapshot.docs.isNotEmpty) {
-             final data = snapshot.docs.first.data();
-             final examName = data['name'];
-             
-             if (examName is String) {
-                 return examName;
-             }
-             return null; 
-         }
-         return null;
-     } catch (e) {
-         print("Lỗi khi lấy tên bài thi đầu tiên: $e");
-         return null;
-     }
+    try {
+      // Lấy Document Exam đầu tiên
+      final snapshot = await _getExamsCol(courseId).limit(1).get();
+
+      if (snapshot.docs.isNotEmpty) {
+        final data = snapshot.docs.first.data();
+        final examName = data['name'];
+
+        if (examName is String) {
+          return examName;
+        }
+        return null;
+      }
+      return null;
+    } catch (e) {
+      debugPrint("Lỗi khi lấy tên bài thi đầu tiên: $e");
+      return null;
+    }
   }
 
-Future<List<String>> getAllExamNames(String courseId) async {
+  Future<List<String>> getAllExamNames(String courseId) async {
     try {
       // Lấy tất cả Document trong Subcollection 'exams'
-      final snapshot = await _getExamsCol(courseId)
-          .get(); 
-          
-      if (snapshot.docs.isEmpty) {
-          return []; // Trả về danh sách rỗng nếu không có bài thi nào
-      }
-      
-      final List<String> examNames = [];
-      
-      for (var doc in snapshot.docs) {
-          final data = doc.data();
-          final examName = data['name'];
-          
-          // Chỉ thêm vào danh sách nếu trường 'name' tồn tại và là String
-          if (examName is String && examName.isNotEmpty) {
-              examNames.add(examName);
-          }
-      }
-      
-      return examNames; 
+      final snapshot = await _getExamsCol(courseId).get();
 
+      if (snapshot.docs.isEmpty) {
+        return []; // Trả về danh sách rỗng nếu không có bài thi nào
+      }
+
+      final List<String> examNames = [];
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final examName = data['name'];
+
+        // Chỉ thêm vào danh sách nếu trường 'name' tồn tại và là String
+        if (examName is String && examName.isNotEmpty) {
+          examNames.add(examName);
+        }
+      }
+
+      return examNames;
     } catch (e) {
-      print("Lỗi khi lấy tất cả tên bài thi: $e");
+      debugPrint("Lỗi khi lấy tất cả tên bài thi: $e");
       return [];
     }
   }
@@ -185,15 +185,14 @@ Future<List<String>> getAllExamNames(String courseId) async {
       final snapshot = await examDocRef.get();
 
       if (!snapshot.exists || snapshot.data() == null) {
-        print("Exam ID $examId không tồn tại trong Course $courseId.");
+        debugPrint("Exam ID $examId không tồn tại trong Course $courseId.");
         return null;
       }
 
       // Ép kiểu snapshot về DocumentSnapshot<Map<String, dynamic>>
-      return Exam.fromFirestore(snapshot as DocumentSnapshot<Map<String, dynamic>>);
-
+      return Exam.fromFirestore(snapshot);
     } catch (e) {
-      print("Lỗi khi lấy chi tiết bài thi: $e");
+      debugPrint("Lỗi khi lấy chi tiết bài thi: $e");
       return null;
     }
   }

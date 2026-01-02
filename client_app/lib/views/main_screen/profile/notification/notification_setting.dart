@@ -52,7 +52,7 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
         trailing: Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: primaryColor,
+          activeThumbColor: primaryColor,
         ),
         onTap: () => onChanged(!value),
       ),

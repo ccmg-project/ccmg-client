@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 
 // Định nghĩa màu xanh dương chung
@@ -16,21 +17,9 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
 
   // Danh sách ngôn ngữ
   final List<Map<String, dynamic>> _languages = [
-    {
-      'icon': Icons.language,
-      'title': 'Tiếng Việt',
-      'code': 'vi',
-    },
-    {
-      'icon': Icons.language,
-      'title': 'English',
-      'code': 'en',
-    },
-    {
-      'icon': Icons.language,
-      'title': 'English',
-      'code': 'en',
-    },
+    {'icon': Icons.language, 'title': 'Tiếng Việt', 'code': 'vi'},
+    {'icon': Icons.language, 'title': 'English', 'code': 'en'},
+    {'icon': Icons.language, 'title': 'English', 'code': 'en'},
     // Có thể thêm nhiều ngôn ngữ hơn nếu cần
   ];
 
@@ -56,7 +45,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: primaryBlue.withOpacity(0.1),
+                  color: primaryBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: primaryBlue, size: 24),
@@ -134,7 +123,7 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
               onChanged: (value) => setState(() => _selectedLanguage = value),
               index: index,
             );
-          }).toList(),
+          }),
         ],
       ),
     );

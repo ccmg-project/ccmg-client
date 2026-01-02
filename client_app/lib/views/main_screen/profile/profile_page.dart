@@ -21,7 +21,10 @@ class ProfilePage extends StatelessWidget {
     return Scaffold(
       body: StreamBuilder<DocumentSnapshot>(
         stream: uid != null
-            ? FirebaseFirestore.instance.collection('users').doc(uid).snapshots()
+            ? FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(uid)
+                  .snapshots()
             : null,
         builder: (context, snapshot) {
           // Default data while loading or if error
@@ -29,12 +32,14 @@ class ProfilePage extends StatelessWidget {
           String email = user?.email ?? '';
           String initial = '';
 
-          if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+          if (snapshot.hasData &&
+              snapshot.data != null &&
+              snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>;
             userName = data['userName'] ?? 'User';
             email = data['email'] ?? email;
           }
-          
+
           if (userName.isNotEmpty) {
             initial = userName[0].toUpperCase();
           }
@@ -44,7 +49,7 @@ class ProfilePage extends StatelessWidget {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 20.r,
                   offset: const Offset(0, 10),
                 ),
@@ -72,7 +77,7 @@ class ProfilePage extends StatelessWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.black.withValues(alpha: 0.1),
                             blurRadius: 8.r,
                             offset: const Offset(0, 4),
                           ),
@@ -111,7 +116,7 @@ class ProfilePage extends StatelessWidget {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
+                                  color: Colors.black.withValues(alpha: 0.2),
                                   blurRadius: 8.r,
                                   offset: const Offset(0, 4),
                                 ),
@@ -160,13 +165,10 @@ class ProfilePage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: Colors.grey.shade200,
-                      width: 1,
-                    ),
+                    border: Border.all(color: Colors.grey.shade200, width: 1),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 12.r,
                         offset: const Offset(0, 4),
                       ),
@@ -221,43 +223,54 @@ class ProfilePage extends StatelessWidget {
                           _buildProfileTile(
                             Icons.settings_outlined,
                             'Cài đặt',
-                            onTap: (){
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => const GeneralSettingsPage(),)
-                                );
-                            }
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const GeneralSettingsPage(),
+                                ),
+                              );
+                            },
                           ),
                           _buildProfileTile(
                             Icons.notifications_none,
                             'Thông báo',
-                            onTap: (){
+                            onTap: () {
                               Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => const NotificationSettingPage(),)
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const NotificationSettingPage(),
+                                ),
                               );
-                            }
+                            },
                           ),
                           _buildProfileTile(
                             Icons.security_outlined,
                             'Bảo mật',
-                            onTap: (){
+                            onTap: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (context) => SecurityPage(),
+                                MaterialPageRoute(
+                                  builder: (context) => SecurityPage(),
                                 ),
                               );
-                            }
+                            },
                           ),
                           _buildProfileTile(
                             Icons.language_outlined,
                             'Ngôn ngữ',
                             trailing: 'Tiếng Việt (VN)',
-                            onTap: (){
+                            onTap: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (context) => const LanguageSettingsPage(),));
-                            }
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const LanguageSettingsPage(),
+                                ),
+                              );
+                            },
                           ),
                           _buildProfileTile(
                             Icons.remove_red_eye_outlined,
@@ -271,7 +284,8 @@ class ProfilePage extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   // SỬA DỤNG TRANG MỚI
-                                  builder: (context) => const TermsConditionPage(),
+                                  builder: (context) =>
+                                      const TermsConditionPage(),
                                 ),
                               );
                             },
@@ -306,11 +320,11 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildProfileTile(
-      IconData icon,
-      String title, {
-        String? trailing,
-        VoidCallback? onTap,
-      }) {
+    IconData icon,
+    String title, {
+    String? trailing,
+    VoidCallback? onTap,
+  }) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 4.w),
       child: ListTile(

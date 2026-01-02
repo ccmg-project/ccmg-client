@@ -3,7 +3,7 @@ import 'package:client_app/views/main_screen/exam/exam_page.dart';
 import 'package:client_app/views/main_screen/home/home_container.dart';
 import 'package:client_app/views/main_screen/my_courses/my_courses_page.dart';
 import 'package:client_app/views/main_screen/profile/profile_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_svg/svg.dart';
@@ -18,11 +18,12 @@ class MainScreen extends StatefulWidget {
 }
 
 final GlobalKey homeContainerKey = GlobalKey();
+
 class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    // _checkFirebaseConnection(); 
+    // _checkFirebaseConnection();
   }
 
   // void _checkFirebaseConnection() {
@@ -66,16 +67,6 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
-  Future<bool> _onWillPop() async {
-    // Nếu không ở tab đầu, bấm back sẽ đưa về tab đầu
-    if (_currentIndex != 0) {
-      setState(() => _currentIndex = 0);
-      return false;
-    }
-    // Ở tab đầu thì cho pop (thoát màn hình)
-    return true;
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -86,8 +77,14 @@ class _MainScreenState extends State<MainScreen> {
       ),
       child: GestureDetector(
         onTap: _dismissKeyboard,
-        child: WillPopScope(
-          onWillPop: _onWillPop,
+        child: PopScope(
+          canPop: _currentIndex == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            if (_currentIndex != 0) {
+              setState(() => _currentIndex = 0);
+            }
+          },
           child: Scaffold(
             backgroundColor: Colors.white,
             body: PageStorage(
@@ -120,7 +117,6 @@ class _MainScreenState extends State<MainScreen> {
                     t.svgPath,
                     width: 24,
                     height: 24,
-                    color: Colors.black,
                     colorFilter: const ColorFilter.mode(
                       Colors.grey,
                       BlendMode.srcIn,
@@ -130,7 +126,6 @@ class _MainScreenState extends State<MainScreen> {
                     t.svgPath,
                     width: 24,
                     height: 24,
-                    color: Colors.black,
                     colorFilter: const ColorFilter.mode(
                       Color(0xFF2196F3),
                       BlendMode.srcIn,
@@ -143,7 +138,8 @@ class _MainScreenState extends State<MainScreen> {
                 if (i == _currentIndex) {
                   if (i == 0 && homeContainerKey.currentState != null) {
                     // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
-                    (homeContainerKey.currentState as dynamic)?.closeDrawerIfOpen();
+                    (homeContainerKey.currentState as dynamic)
+                        ?.closeDrawerIfOpen();
                   }
                   return;
                 }
@@ -151,7 +147,8 @@ class _MainScreenState extends State<MainScreen> {
 
                 if (homeContainerKey.currentState != null) {
                   // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
-                  (homeContainerKey.currentState as dynamic)?.closeDrawerIfOpen();
+                  (homeContainerKey.currentState as dynamic)
+                      ?.closeDrawerIfOpen();
                 }
                 setState(() => _currentIndex = i);
               },

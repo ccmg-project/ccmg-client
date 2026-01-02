@@ -123,23 +123,28 @@ class HelpCenterPage extends StatelessWidget {
     final faqs = [
       {
         "title": "Làm thế nào để tải tài liệu ôn thi về máy?",
-        "content": "Hiện tại, ứng dụng chỉ cho phép ôn tập trực tuyến để đảm bảo tính cập nhật của nội dung.",
+        "content":
+            "Hiện tại, ứng dụng chỉ cho phép ôn tập trực tuyến để đảm bảo tính cập nhật của nội dung.",
       },
       {
         "title": "Nội dung ôn thi có được cập nhật không?",
-        "content": "Có. Đội ngũ chúng tôi liên tục theo dõi các thay đổi trong Luật Kinh doanh Bất động sản mới nhất.",
+        "content":
+            "Có. Đội ngũ chúng tôi liên tục theo dõi các thay đổi trong Luật Kinh doanh Bất động sản mới nhất.",
       },
       {
         "title": "Tôi quên mật khẩu, phải làm sao?",
-        "content": "Vui lòng sử dụng tính năng 'Quên mật khẩu' trên màn hình đăng nhập.",
+        "content":
+            "Vui lòng sử dụng tính năng 'Quên mật khẩu' trên màn hình đăng nhập.",
       },
     ];
 
     return Column(
-      children: faqs.map((faq) => _buildFaqItem(
-        title: faq["title"]!,
-        content: faq["content"]!,
-      )).toList(),
+      children: faqs
+          .map(
+            (faq) =>
+                _buildFaqItem(title: faq["title"]!, content: faq["content"]!),
+          )
+          .toList(),
     );
   }
 
@@ -211,14 +216,18 @@ class HelpCenterPage extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(20.w),
         child: Column(
-          children: contacts.map((contact) => Padding(
-            padding: EdgeInsets.only(bottom: 16.h),
-            child: _buildContactInfo(
-              icon: contact["icon"] as IconData,
-              label: contact["label"] as String,
-              value: contact["value"] as String,
-            ),
-          )).toList(),
+          children: contacts
+              .map(
+                (contact) => Padding(
+                  padding: EdgeInsets.only(bottom: 16.h),
+                  child: _buildContactInfo(
+                    icon: contact["icon"] as IconData,
+                    label: contact["label"] as String,
+                    value: contact["value"] as String,
+                  ),
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -235,7 +244,7 @@ class HelpCenterPage extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(8.w),
           decoration: BoxDecoration(
-            color: AppColor.primaryBlue.withOpacity(0.1),
+            color: AppColor.primaryBlue.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8.r),
           ),
           child: Icon(icon, color: AppColor.primaryBlue, size: 24.sp),

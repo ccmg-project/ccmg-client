@@ -23,18 +23,18 @@ class InsideExamPage extends StatefulWidget {
 }
 
 class _InsideExamPageState extends State<InsideExamPage> {
-
   final ExamController _examController = ExamController();
 
   int _currentQuestionIndex = 0;
 
-  Map<String, String?> _userAnswers = {};
+  final Map<String, String?> _userAnswers = {};
 
   // Dữ liệu đã tải từ Firestore
   late Future<Exam?> _examDetailsFuture;
   Exam? _examDetails;
 
-  Map<String, dynamic> _rawQuestionsData = {}; // Map câu hỏi (lấy từ _examDetails.questions)
+  Map<String, dynamic> _rawQuestionsData =
+      {}; // Map câu hỏi (lấy từ _examDetails.questions)
   List<String> _questionKeys = [];
 
   Timer? _timer;
@@ -96,8 +96,8 @@ class _InsideExamPageState extends State<InsideExamPage> {
           _rawQuestionsData[questionKey] as Map<String, dynamic>? ?? {};
 
       final String correctAnswerLabel = firestoreOptions.keys.firstWhere(
-              (key) => firestoreOptions[key] == true,
-          orElse: () => ''
+        (key) => firestoreOptions[key] == true,
+        orElse: () => '',
       );
 
       if (selectedAnswer != null && selectedAnswer == correctAnswerLabel) {
@@ -109,7 +109,6 @@ class _InsideExamPageState extends State<InsideExamPage> {
     final int secondsSpent = timeElapsed.inSeconds;
 
     final String actualExamName = _examDetails?.name ?? "Bài thi";
-    final int actualDuration = _examDetails?.durationMinutes ?? 0;
 
     // Điều hướng sang TotalExamPage
     Navigator.pushReplacement(
@@ -153,13 +152,21 @@ class _InsideExamPageState extends State<InsideExamPage> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator(color: AppColor.buttonprimaryCol)),
+            body: Center(
+              child: CircularProgressIndicator(
+                color: AppColor.buttonprimaryCol,
+              ),
+            ),
           );
         }
 
-        if (snapshot.hasError || snapshot.data == null || snapshot.data!.questions.isEmpty) {
+        if (snapshot.hasError ||
+            snapshot.data == null ||
+            snapshot.data!.questions.isEmpty) {
           return const Scaffold(
-            body: Center(child: Text("Lỗi tải bài thi hoặc bài thi không có câu hỏi.")),
+            body: Center(
+              child: Text("Lỗi tải bài thi hoặc bài thi không có câu hỏi."),
+            ),
           );
         }
 
@@ -168,11 +175,14 @@ class _InsideExamPageState extends State<InsideExamPage> {
           _examDetails = snapshot.data;
 
           if (_examDetails == null || _examDetails!.questions.isEmpty) {
-            return const Scaffold(body: Center(child: Text("Bài thi không có câu hỏi.")));
+            return const Scaffold(
+              body: Center(child: Text("Bài thi không có câu hỏi.")),
+            );
           }
 
           // Lấy tất cả các Key
-          _rawQuestionsData = _examDetails!.questions; // Lấy Map câu hỏi từ đối tượng Exam
+          _rawQuestionsData =
+              _examDetails!.questions; // Lấy Map câu hỏi từ đối tượng Exam
           _questionKeys = _rawQuestionsData.keys.toList();
 
           _questionKeys.sort((a, b) {
@@ -214,11 +224,12 @@ class _InsideExamPageState extends State<InsideExamPage> {
     final String? selectedLabel = _userAnswers[currentQuestionKey];
 
     // Danh sách các Label đáp án để hiển thị (A, B, C, D)
-    final List<String> optionLabels = currentOptionsMap.keys
-      .cast<String>()
-      .where((key) => key != 'explanation' && key != 'youtubeUrl')
-      .toList()
-      ..sort();
+    final List<String> optionLabels =
+        currentOptionsMap.keys
+            .cast<String>()
+            .where((key) => key != 'explanation' && key != 'youtubeUrl')
+            .toList()
+          ..sort();
 
     return Scaffold(
       backgroundColor: const Color(0xffD9D9D9),
@@ -319,11 +330,11 @@ class _InsideExamPageState extends State<InsideExamPage> {
                       SizedBox(height: 20),
 
                       ...optionLabels.map((label) {
-
-                        final String fullKey = currentOptionsMap.keys.firstWhere(
-                          (key) => key.startsWith(label),
-                          orElse: () => label
-                        );
+                        final String fullKey = currentOptionsMap.keys
+                            .firstWhere(
+                              (key) => key.startsWith(label),
+                              orElse: () => label,
+                            );
 
                         final String answerContent = fullKey;
 
@@ -333,7 +344,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
                           selectedLabel,
                           currentQuestionKey,
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 ),
@@ -353,12 +364,20 @@ class _InsideExamPageState extends State<InsideExamPage> {
               // Nút Lùi
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex > 0 ? AppColor.primaryBlue : Colors.grey,
+                  color: _currentQuestionIndex > 0
+                      ? AppColor.primaryBlue
+                      : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex > 0 ? _goToPreviousQuestion : null,
-                  icon: const Icon(Icons.arrow_back, size: 20, color: Colors.white),
+                  onPressed: _currentQuestionIndex > 0
+                      ? _goToPreviousQuestion
+                      : null,
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               ElevatedButton(
@@ -369,17 +388,19 @@ class _InsideExamPageState extends State<InsideExamPage> {
                   }).toList();
 
                   showListAnswerBottomSheet(
-                      context,
-                      _questionKeys.length, // Tổng số câu
-                      _userAnswers.keys.where((k) => _userAnswers[k] != null).length, // Số câu đã trả lời
-                      _currentQuestionIndex, // Truyền index câu hiện tại
-                      answerStates, // truyền vào trạng thái đã sắp xếp
+                    context,
+                    _questionKeys.length, // Tổng số câu
+                    _userAnswers.keys
+                        .where((k) => _userAnswers[k] != null)
+                        .length, // Số câu đã trả lời
+                    _currentQuestionIndex, // Truyền index câu hiện tại
+                    answerStates, // truyền vào trạng thái đã sắp xếp
 
-                          (newIndex) {
-                        setState(() {
-                          _currentQuestionIndex = newIndex; // Cập nhật Index
-                        });
-                      }
+                    (newIndex) {
+                      setState(() {
+                        _currentQuestionIndex = newIndex; // Cập nhật Index
+                      });
+                    },
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -396,12 +417,20 @@ class _InsideExamPageState extends State<InsideExamPage> {
               // Nút Tiến
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex < _questionKeys.length - 1 ? AppColor.primaryBlue : Colors.grey,
+                  color: _currentQuestionIndex < _questionKeys.length - 1
+                      ? AppColor.primaryBlue
+                      : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex < _questionKeys.length - 1 ? _goToNextQuestion : null,
-                  icon: const Icon(Icons.arrow_forward, size: 20, color: Colors.white),
+                  onPressed: _currentQuestionIndex < _questionKeys.length - 1
+                      ? _goToNextQuestion
+                      : null,
+                  icon: const Icon(
+                    Icons.arrow_forward,
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -412,12 +441,11 @@ class _InsideExamPageState extends State<InsideExamPage> {
   }
 
   Widget _buildAnswerBox(
-      String fullKey, // "A", "B", "C", "D"
-      String answer, // Nội dung đáp án (tạm thời Hardcode)
-      String? selectedFullKey, // Label đang được chọn (từ _userAnswers)
-      String questionKey, // Key câu hỏi hiện tại
-      ) {
-
+    String fullKey, // "A", "B", "C", "D"
+    String answer, // Nội dung đáp án (tạm thời Hardcode)
+    String? selectedFullKey, // Label đang được chọn (từ _userAnswers)
+    String questionKey, // Key câu hỏi hiện tại
+  ) {
     final bool isSelected = selectedFullKey == fullKey;
 
     final containerColor = isSelected

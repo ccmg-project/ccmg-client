@@ -10,11 +10,10 @@ import 'package:flutter_svg/svg.dart';
 class AllExamPage extends StatefulWidget {
   final String courseId;
 
-  const AllExamPage({super.key,  required this.courseId, });
+  const AllExamPage({super.key, required this.courseId});
 
   @override
   State<AllExamPage> createState() => _AllExamPageState();
-
 }
 
 class _AllExamPageState extends State<AllExamPage> {
@@ -26,6 +25,7 @@ class _AllExamPageState extends State<AllExamPage> {
     super.initState();
     _loadExams();
   }
+
   Future<void> _loadExams() async {
     try {
       // ✅ Sử dụng courseId để tải tất cả Exams
@@ -43,10 +43,10 @@ class _AllExamPageState extends State<AllExamPage> {
           _isLoading = false;
         });
       }
-      print("Lỗi tải danh sách bài thi: $e");
+      debugPrint("Lỗi tải danh sách bài thi: $e");
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -63,7 +63,6 @@ class _AllExamPageState extends State<AllExamPage> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              
             ],
           ),
         ),
@@ -74,26 +73,22 @@ class _AllExamPageState extends State<AllExamPage> {
           child: Column(
             children: [
               SizedBox(height: 20),
-             _isLoading
+              _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _examList.isEmpty
-                      ? const Center(child: Text('Khóa học này chưa có bộ đề nào.'))                      
-                      : Expanded( 
-                          child: ListView.builder(
-                            itemCount: _examList.length,
-                            itemBuilder: (context, index) {
-                              final exam = _examList[index];
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 12.0),
-                                child: tagLesson(
-                                  exam.name, 
-                                  examId: exam.id,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-              
+                  ? const Center(child: Text('Khóa học này chưa có bộ đề nào.'))
+                  : Expanded(
+                      child: ListView.builder(
+                        itemCount: _examList.length,
+                        itemBuilder: (context, index) {
+                          final exam = _examList[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12.0),
+                            child: tagLesson(exam.name, examId: exam.id),
+                          );
+                        },
+                      ),
+                    ),
             ],
           ),
         ),
@@ -105,17 +100,16 @@ class _AllExamPageState extends State<AllExamPage> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-         borderRadius: const BorderRadius.all(Radius.circular(20)),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
         onTap: () => Navigator.push(
-          context, 
+          context,
           MaterialPageRoute(
             builder: (_) => DetailExamPage(
-              examId: examId, 
+              examId: examId,
               examName: examName,
               courseId: widget.courseId,
-
-            )
-          )
+            ),
+          ),
         ),
         child: SizedBox(
           width: double.infinity,

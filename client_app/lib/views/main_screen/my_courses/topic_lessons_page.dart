@@ -48,33 +48,33 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
       // print('📱 Course Name: ${widget.courseName}');
       // print('📱 Course ID: ${widget.courseId}');
       // print('═══════════════════════════════════════════════════════');
-      
+
       final lessons = await _courseCtrl.getLessonsByTopic(
         courseId: widget.courseId,
         topicId: widget.topic.id,
       );
-      
+
       if (!mounted) {
-        print('⚠️ Widget không còn mounted, bỏ qua setState');
+        debugPrint('⚠️ Widget không còn mounted, bỏ qua setState');
         return;
       }
-      
-      print('UI: Nhận được ${lessons.length} bài học từ controller');
-      
+
+      debugPrint('UI: Nhận được ${lessons.length} bài học từ controller');
+
       setState(() {
         _lessons = lessons;
         _loading = false;
       });
-      
+
       // print('📱 UI: Đã cập nhật state với ${_lessons.length} bài học');
       // print('═══════════════════════════════════════════════════════');
-    } catch (e, stackTrace) {
+    } catch (e) {
       // print('═══════════════════════════════════════════════════════');
       // print('❌ UI: LỖI KHI TẢI LESSONS');
       // print('❌ Error: $e');
       // print('📚 Stack trace: $stackTrace');
       // print('═══════════════════════════════════════════════════════');
-      
+
       if (!mounted) return;
       setState(() {
         _error = e.toString();
@@ -89,7 +89,7 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
     // print('📱 ChapterLessonsPage - Topic description: "${widget.topic.description}"');
     // print('📱 ChapterLessonsPage - Description isEmpty: ${widget.topic.description.isEmpty}');
     // print('📱 ChapterLessonsPage - Description length: ${widget.topic.description.length}');
-    
+
     return Scaffold(
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
@@ -138,18 +138,18 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppColor.buttomSecondCol.withOpacity(0.1),
-                        AppColor.buttomSecondCol.withOpacity(0.05),
+                        AppColor.buttomSecondCol.withValues(alpha: 0.1),
+                        AppColor.buttomSecondCol.withValues(alpha: 0.05),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColor.buttomSecondCol.withOpacity(0.3),
+                      color: AppColor.buttomSecondCol.withValues(alpha: 0.3),
                       width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.buttomSecondCol.withOpacity(0.1),
+                        color: AppColor.buttomSecondCol.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -163,7 +163,9 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColor.buttomSecondCol.withOpacity(0.2),
+                              color: AppColor.buttomSecondCol.withValues(
+                                alpha: 0.2,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -219,9 +221,7 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
               ),
               const SizedBox(height: 16),
               // Danh sách bài học
-              Expanded(
-                child: _buildLessonsList(),
-              ),
+              Expanded(child: _buildLessonsList()),
             ],
           ),
         ),
@@ -239,10 +239,7 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'Lỗi: $_error',
-              style: const TextStyle(color: Colors.red),
-            ),
+            Text('Lỗi: $_error', style: const TextStyle(color: Colors.red)),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadLessons,
@@ -308,12 +305,12 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColor.buttomSecondCol.withOpacity(0.2),
+            color: AppColor.buttomSecondCol.withValues(alpha: 0.2),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -380,14 +377,10 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
               ),
             ),
             // Icon mũi tên
-            Icon(
-              Icons.chevron_right,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.chevron_right, color: Colors.grey[400]),
           ],
         ),
       ),
     );
   }
 }
-

@@ -7,7 +7,6 @@ import '../../../models/dictionary.model.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 
 class DictionaryPage extends StatefulWidget {
-
   final VoidCallback? onBackToHome;
 
   const DictionaryPage({super.key, this.onBackToHome});
@@ -41,7 +40,6 @@ class _DictionaryPageState extends State<DictionaryPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -80,7 +78,10 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     ),
                     filled: true,
                     fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
@@ -112,29 +113,33 @@ class _DictionaryPageState extends State<DictionaryPage> {
       body: _terms.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              itemCount: _terms
-                  .where((item) => item.term
-                  .toLowerCase()
-                  .contains(_search.toLowerCase()))
-                  .length,
-              itemBuilder: (context, index) {
-                final filtered = _terms
-                    .where((item) => item.term
-                    .toLowerCase()
-                    .contains(_search.toLowerCase()))
-                    .toList();
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    itemCount: _terms
+                        .where(
+                          (item) => item.term.toLowerCase().contains(
+                            _search.toLowerCase(),
+                          ),
+                        )
+                        .length,
+                    itemBuilder: (context, index) {
+                      final filtered = _terms
+                          .where(
+                            (item) => item.term.toLowerCase().contains(
+                              _search.toLowerCase(),
+                            ),
+                          )
+                          .toList();
 
-                final term = filtered[index];
-                return _buildTermCard(term);
-              },
+                      final term = filtered[index];
+                      return _buildTermCard(term);
+                    },
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -147,13 +152,10 @@ class _DictionaryPageState extends State<DictionaryPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.blueAccent,
-            width: 1.2,
-          ),
+          border: Border.all(color: Colors.blueAccent, width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 1,
               blurRadius: 4,
               offset: const Offset(0, 2),
@@ -178,10 +180,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
                   const SizedBox(height: 4),
                   Text(
                     term.definition,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                      height: 1.4,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade600, height: 1.4),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),

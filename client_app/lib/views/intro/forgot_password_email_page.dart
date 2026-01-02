@@ -1,6 +1,5 @@
 import 'package:client_app/config/routes/app_navigator.dart';
 import 'package:client_app/config/themes/app_color.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:client_app/common/app_button.dart';
 import 'package:iconsax/iconsax.dart';
@@ -17,7 +16,8 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
   final TextEditingController _emailController = TextEditingController();
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
 
-  @override void dispose() {
+  @override
+  void dispose() {
     // TODO: implement dispose
     _emailController.dispose();
     super.dispose();
@@ -26,12 +26,9 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
   void _handleContinue() {
     if (_formkey.currentState!.validate()) {
       String email = _emailController.text;
-      print('Email to send code: $email');
+      debugPrint('Email to send code: $email');
 
-      AppNavigator.push(
-        context,
-        const ForgotPasswordPage()
-      );
+      AppNavigator.push(context, const ForgotPasswordPage());
     }
   }
 
@@ -61,7 +58,7 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -102,11 +99,11 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
         Text(
           'Nhập email của bạn cần thay đổi mật khẩu để nhận mã xác thực.',
           style: TextStyle(
-            color: AppColor.textpriCol.withOpacity(0.7),
+            color: AppColor.textpriCol.withValues(alpha: 0.7),
             fontWeight: FontWeight.w500,
             fontSize: 14,
           ),
-        )
+        ),
       ],
     );
   }
@@ -115,11 +112,11 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
     return TextFormField(
       controller: _emailController,
       keyboardType: TextInputType.emailAddress,
-      validator: (value){
+      validator: (value) {
         if (value == null || value.isEmpty) {
           return 'Please enter your email.';
         }
-        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)){
+        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
           return 'Please enter a valid email address.';
         }
         return null;
@@ -132,27 +129,27 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
       decoration: InputDecoration(
         labelText: 'Email',
         hintText: 'e.g., example@email.com',
-        labelStyle: TextStyle(color: AppColor.textpriCol.withOpacity(0.8)),
+        labelStyle: TextStyle(
+          color: AppColor.textpriCol.withValues(alpha: 0.8),
+        ),
         prefixIcon: Icon(Iconsax.sms, color: AppColor.buttonprimaryCol),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(
-            color: AppColor.textpriCol.withOpacity(0.3),
+            color: AppColor.textpriCol.withValues(alpha: 0.3),
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(
-            color: AppColor.textpriCol.withOpacity(0.3),
+            color: AppColor.textpriCol.withValues(alpha: 0.3),
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(
-            color: AppColor.buttonprimaryCol, width: 2
-          ),
+          borderSide: BorderSide(color: AppColor.buttonprimaryCol, width: 2),
         ),
-      )
+      ),
     );
   }
 }

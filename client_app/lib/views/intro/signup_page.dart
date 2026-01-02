@@ -2,7 +2,6 @@ import 'package:apptomate_custom_checkbox/apptomate_custom_checkbox.dart';
 import 'package:client_app/common/app_button.dart';
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
-import 'package:client_app/controllers/auth.controller.dart';
 
 import 'package:client_app/views/intro/fill_profile_page.dart'; // Import trang Profile mới
 import 'package:client_app/views/intro/signin_page.dart';
@@ -22,7 +21,6 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _pwdController = TextEditingController();
   final TextEditingController _confirmPwdController = TextEditingController();
 
-  final _auth = AuthController();
   bool _agree = false;
   bool _obscure = true;
   bool _loading = false;
@@ -63,13 +61,13 @@ class _SignupPageState extends State<SignupPage> {
       );
       return;
     }
-    
+
     // 🔥 BƯỚC 1: CHUYỂN HƯỚNG SANG TRANG PROFILE VỚI DỮ LIỆU EMAIL/PASSWORD
     setState(() => _loading = true);
-    
+
     // Gửi dữ liệu email và password sang trang FillProfilePage
     if (!mounted) return;
-    
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FillProfilePage(
@@ -78,7 +76,7 @@ class _SignupPageState extends State<SignupPage> {
         ),
       ),
     );
-    
+
     // Đặt loading lại sau khi chuyển trang (Nếu không, loading sẽ bị lỗi sau khi quay lại)
     setState(() => _loading = false);
   }
@@ -131,7 +129,7 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
-  // (Các widget _moveOnSignIn, _methodSignUp, _iconMethod, _optSignUp, _checkBoxConfirm, 
+  // (Các widget _moveOnSignIn, _methodSignUp, _iconMethod, _optSignUp, _checkBoxConfirm,
   // _textFieldPwd, _textFieldEmail, _inputWrapper, _border, _titlePage giữ nguyên như code cũ của bạn)
 
   Widget _moveOnSignIn() {
@@ -198,7 +196,7 @@ class _SignupPageState extends State<SignupPage> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(.25),
+              color: Colors.black.withValues(alpha: .25),
               offset: const Offset(0, 1),
               blurRadius: 10,
               spreadRadius: -5,
@@ -231,7 +229,7 @@ class _SignupPageState extends State<SignupPage> {
           padding: EdgeInsets.zero,
           activeColor: const Color(0xff50B748),
           value: _agree,
-          onChanged: (value) => setState(() => _agree = value ?? false),
+          onChanged: (value) => setState(() => _agree = value),
         ),
         const SizedBox(width: 8),
         const Expanded(
@@ -328,7 +326,7 @@ class _SignupPageState extends State<SignupPage> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.25),
+            color: Colors.black.withValues(alpha: .25),
             offset: const Offset(0, 1),
             blurRadius: 10,
             spreadRadius: -5,

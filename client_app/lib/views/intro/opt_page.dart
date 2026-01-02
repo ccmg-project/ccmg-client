@@ -140,7 +140,7 @@ class OptPage extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              'Continue with ${method}',
+              'Continue with $method',
               style: TextStyle(
                 color: AppColor.textpriCol,
                 fontWeight: FontWeight.w700,

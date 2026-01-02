@@ -5,8 +5,10 @@ import '../../../../common/app_button.dart'; // Giả định AppButton nằm �
 const Color primaryBlue = Color(0xFF1877F2);
 
 class SecurityPage extends StatefulWidget {
+  const SecurityPage({super.key});
+
   @override
-  _SecurityPageState createState() => _SecurityPageState();
+  State<SecurityPage> createState() => _SecurityPageState();
 }
 
 class _SecurityPageState extends State<SecurityPage> {
@@ -43,7 +45,7 @@ class _SecurityPageState extends State<SecurityPage> {
           children: [
             // MARK: - Switch List (Giữ nguyên)
             SwitchListTile(
-              activeColor: primaryBlue,
+              activeThumbColor: primaryBlue,
               title: const Text("Ghi nhớ tôi"),
               value: ghiNhoToi,
               onChanged: (val) {
@@ -53,7 +55,7 @@ class _SecurityPageState extends State<SecurityPage> {
               },
             ),
             SwitchListTile(
-              activeColor: primaryBlue,
+              activeThumbColor: primaryBlue,
               title: const Text("Nhận dạng sinh trắc"),
               value: nhanDangSinhTrac,
               onChanged: _onBiometricToggle,
@@ -63,7 +65,7 @@ class _SecurityPageState extends State<SecurityPage> {
               Column(
                 children: [
                   SwitchListTile(
-                    activeColor: primaryBlue,
+                    activeThumbColor: primaryBlue,
                     title: const Text("Face ID"),
                     value: faceID,
                     onChanged: (val) {
@@ -73,7 +75,7 @@ class _SecurityPageState extends State<SecurityPage> {
                     },
                   ),
                   SwitchListTile(
-                    activeColor: primaryBlue,
+                    activeThumbColor: primaryBlue,
                     title: const Text("Nhận dạng vân tay"),
                     value: vanTayID,
                     onChanged: (val) {
@@ -127,7 +129,7 @@ class _SecurityPageState extends State<SecurityPage> {
               child: AppButton(
                 content: "Đổi mật khẩu",
                 onPressed: () {
-                  print("Đổi mật khẩu đã được nhấn qua AppButton");
+                  debugPrint("Đổi mật khẩu đã được nhấn qua AppButton");
                 },
               ),
             ),

@@ -5,10 +5,11 @@ import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/auth.controller.dart';
 import 'package:client_app/views/intro/signin_page.dart'; // Import trang Signin
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:intl/intl.dart'; 
+import 'package:intl/intl.dart';
 
-class FillProfilePage extends StatefulWidget {
+class FillProfilePage extends ConsumerStatefulWidget {
   final String email;
   final String password;
 
@@ -19,19 +20,18 @@ class FillProfilePage extends StatefulWidget {
   });
 
   @override
-  State<FillProfilePage> createState() => _FillProfilePageState();
+  ConsumerState<FillProfilePage> createState() => _FillProfilePageState();
 }
 
-class _FillProfilePageState extends State<FillProfilePage> {
+class _FillProfilePageState extends ConsumerState<FillProfilePage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
 
   DateTime? _selectedDate; // Ngày sinh
   String? _selectedGender; // Giới tính
-  final List<String> _genders = ['Male', 'Female', 'Other']; 
+  final List<String> _genders = ['Male', 'Female', 'Other'];
 
-  final _auth = AuthController();
   bool _loading = false;
 
   @override
@@ -46,18 +46,20 @@ class _FillProfilePageState extends State<FillProfilePage> {
     if (v == null || v.trim().isEmpty) return 'Full name is required';
     return null;
   }
-  
+
   String? _validatePhone(String? v) {
     if (v == null || v.trim().isEmpty) return 'Phone is required';
     if (v.trim().length < 8) return 'Invalid phone number';
     return null;
   }
-  
+
   // ---- DATE PICKER HANDLER ----
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? DateTime.now().subtract(const Duration(days: 365 * 18)),
+      initialDate:
+          _selectedDate ??
+          DateTime.now().subtract(const Duration(days: 365 * 18)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
     );
@@ -85,20 +87,23 @@ class _FillProfilePageState extends State<FillProfilePage> {
       );
       return;
     }
-    
+
     if (!formOk) return;
 
     setState(() => _loading = true);
     try {
       // 🔥 BƯỚC 2: GỌI HÀM REGISTER CUỐI CÙNG ĐỂ TẠO TÀI KHOẢN VÀ LƯU PROFILE
-      await _auth.register(
-        email: widget.email,
-        password: widget.password,
-        userName: _nameController.text.trim(),
-        bod: _selectedDate!, 
-        gender: _selectedGender!,
-        phone: _phoneController.text.trim(), // Thêm trường phone vào UserModel và hàm register
-      );
+      await ref
+          .read(authControllerProvider)
+          .register(
+            email: widget.email,
+            password: widget.password,
+            userName: _nameController.text.trim(),
+            bod: _selectedDate!,
+            gender: _selectedGender!,
+            phone: _phoneController.text
+                .trim(), // Thêm trường phone vào UserModel và hàm register
+          );
 
       if (!mounted) return;
 
@@ -106,22 +111,25 @@ class _FillProfilePageState extends State<FillProfilePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Account created successfully!')),
       );
-      
-      // Chuyển hướng về màn hình đăng nhập 
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const SigninPage()),
-      );
 
+      // Chuyển hướng về màn hình đăng nhập
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const SigninPage()));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Registration failed: ${e.toString().replaceFirst('Exception: ', '')}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Registration failed: ${e.toString().replaceFirst('Exception: ', '')}',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
-  
+
   // --- BUILD METHOD ---
 
   @override
@@ -162,26 +170,28 @@ class _FillProfilePageState extends State<FillProfilePage> {
                   const SizedBox(height: 12),
                   _editAvt(),
                   const SizedBox(height: 24),
-                  
+
                   _textFieldFullName(context), // Tên người dùng (userName)
                   const SizedBox(height: 16),
-                  
+
                   _dateOfBirthField(context), // Ngày sinh (bod)
                   const SizedBox(height: 16),
 
                   _textFieldEmail(context), // Email (Hiển thị)
                   const SizedBox(height: 16),
-                  
+
                   _textFieldPhoneNum(context), // Số điện thoại (phone)
                   const SizedBox(height: 16),
 
                   _genderDropdown(), // Giới tính (gender)
                   const SizedBox(height: 30),
-                  
+
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 25),
                     child: AppButton(
-                      content: _loading ? 'Processing...' : 'Complete Registration',
+                      content: _loading
+                          ? 'Processing...'
+                          : 'Complete Registration',
                       onPressed: _onFinishSignup,
                     ),
                   ),
@@ -197,7 +207,11 @@ class _FillProfilePageState extends State<FillProfilePage> {
 
   // --- WIDGETS INPUT & STYLE ---
 
-  InputDecoration _inputDecoration({required String hint, Widget? prefix, Widget? suffix}) {
+  InputDecoration _inputDecoration({
+    required String hint,
+    Widget? prefix,
+    Widget? suffix,
+  }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: AppColor.textpriCol),
@@ -211,9 +225,12 @@ class _FillProfilePageState extends State<FillProfilePage> {
       contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
     );
   }
-  
+
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderSide: BorderSide(color: color, width: color == AppColor.buttonprimaryCol ? 1.5 : 0),
+    borderSide: BorderSide(
+      color: color,
+      width: color == AppColor.buttonprimaryCol ? 1.5 : 0,
+    ),
     borderRadius: BorderRadius.circular(10),
   );
 
@@ -224,7 +241,7 @@ class _FillProfilePageState extends State<FillProfilePage> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.25),
+            color: Colors.black.withValues(alpha: .25),
             offset: const Offset(0, 1),
             blurRadius: 10,
             spreadRadius: -5,
@@ -254,14 +271,12 @@ class _FillProfilePageState extends State<FillProfilePage> {
     return _inputWrapper(
       child: TextFormField(
         initialValue: widget.email,
-        readOnly: true, 
+        readOnly: true,
         cursorColor: AppColor.textpriCol,
         decoration: _inputDecoration(
           hint: 'Email',
           prefix: const Icon(Iconsax.sms, color: AppColor.textpriCol),
-        ).copyWith(
-          hintText: widget.email,
-        ),
+        ).copyWith(hintText: widget.email),
       ),
     );
   }
@@ -287,22 +302,24 @@ class _FillProfilePageState extends State<FillProfilePage> {
         onTap: _loading ? null : () => _selectDate(context),
         child: InputDecorator(
           decoration: _inputDecoration(
-            hint: _selectedDate == null 
-                  ? 'Date of Birth' 
-                  : DateFormat('dd/MM/yyyy').format(_selectedDate!),
+            hint: _selectedDate == null
+                ? 'Date of Birth'
+                : DateFormat('dd/MM/yyyy').format(_selectedDate!),
             prefix: const Icon(Iconsax.calendar, color: AppColor.textpriCol),
-          ).copyWith(
-            enabled: true,
-          ),
-           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.0), // Padding cho Text để khớp với TextFormField
+          ).copyWith(enabled: true),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 2.0,
+            ), // Padding cho Text để khớp với TextFormField
             child: Text(
               _selectedDate == null
                   ? 'Date of Birth' // Nếu chưa chọn, hiển thị lại placeholder
                   : DateFormat('dd/MM/yyyy').format(_selectedDate!),
               style: TextStyle(
                 // Đổi màu nếu là placeholder (chưa chọn)
-                color: _selectedDate == null ? AppColor.textpriCol.withOpacity(0.6) : AppColor.textpriCol,
+                color: _selectedDate == null
+                    ? AppColor.textpriCol.withValues(alpha: 0.6)
+                    : AppColor.textpriCol,
                 fontSize: 16, // Đảm bảo kích thước chữ phù hợp
               ),
             ),
@@ -311,37 +328,58 @@ class _FillProfilePageState extends State<FillProfilePage> {
       ),
     );
   }
-  
+
   Widget _genderDropdown() {
     return _inputWrapper(
       child: DropdownButtonFormField<String>(
-        value: _selectedGender,
-        hint: const Text('Gender', style: TextStyle(color: AppColor.textpriCol)),
-        decoration: _inputDecoration(
-          hint: 'Gender',
-          prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
-          suffix: const Icon(Iconsax.arrow_down_1, color: AppColor.textpriCol, size: 20),
-        ).copyWith(
-          suffixIcon: const Padding(
-            padding: EdgeInsets.only(right: 12.0),
-            child: Icon(Iconsax.arrow_down_1, color: AppColor.textpriCol, size: 20),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        initialValue: _selectedGender,
+        hint: const Text(
+          'Gender',
+          style: TextStyle(color: AppColor.textpriCol),
         ),
+        decoration:
+            _inputDecoration(
+              hint: 'Gender',
+              prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
+              suffix: const Icon(
+                Iconsax.arrow_down_1,
+                color: AppColor.textpriCol,
+                size: 20,
+              ),
+            ).copyWith(
+              suffixIcon: const Padding(
+                padding: EdgeInsets.only(right: 12.0),
+                child: Icon(
+                  Iconsax.arrow_down_1,
+                  color: AppColor.textpriCol,
+                  size: 20,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 14,
+                horizontal: 12,
+              ),
+            ),
         isExpanded: true,
         items: _genders.map((String value) {
           return DropdownMenuItem<String>(
             value: value,
-            child: Text(value, style: const TextStyle(color: AppColor.textpriCol)),
+            child: Text(
+              value,
+              style: const TextStyle(color: AppColor.textpriCol),
+            ),
           );
         }).toList(),
-        onChanged: _loading ? null : (String? newValue) {
-          setState(() {
-            _selectedGender = newValue;
-          });
-        },
+        onChanged: _loading
+            ? null
+            : (String? newValue) {
+                setState(() {
+                  _selectedGender = newValue;
+                });
+              },
         validator: (value) => value == null ? 'Please select gender' : null,
-        icon: const SizedBox.shrink(), // Tắt icon mặc định của DropdownButtonFormField
+        icon:
+            const SizedBox.shrink(), // Tắt icon mặc định của DropdownButtonFormField
       ),
     );
   }
@@ -378,7 +416,7 @@ class _FillProfilePageState extends State<FillProfilePage> {
                   shape: BoxShape.circle,
                   color: AppColor.buttomSecondCol,
                 ),
-                child: const Icon(Iconsax.edit, size: 16, color: Colors.white,),
+                child: const Icon(Iconsax.edit, size: 16, color: Colors.white),
               ),
             ),
           ],

@@ -1,18 +1,1 @@
-Analyzing client_app...                                         
-
-   info - Don't invoke 'print' in production code - lib\controllers\essay.controller.dart:52:5 - avoid_print
-   info - Don't invoke 'print' in production code - lib\controllers\exam.controller.dart:146:7 - avoid_print
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\intro\fill_profile_page.dart:321:43 - deprecated_member_use
-   info - Don't invoke 'print' in production code - lib\views\intro\forgot_password_email_page.dart:29:7 - avoid_print
-   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\intro\signin_page.dart:347:33 - deprecated_member_use
-   info - Don't invoke 'print' in production code - lib\views\main_screen\exam\all_exam_page.dart:46:7 - avoid_print
-   info - The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\views\main_screen\exam\total_exam_page.dart:4:8 - unnecessary_import
-warning - The value of the field '_newSetId' isn't used - lib\views\main_screen\flash_card\add_flashcard.dart:22:11 - unused_field
-warning - The declaration '_getTitle' isn't referenced - lib\views\main_screen\home\home_container.dart:97:10 - unused_element
-   info - 'scale' is deprecated and shouldn't be used. Use scaleByVector3, scaleByVector4, or scaleByDouble instead - lib\views\main_screen\home\home_container.dart:144:14 - deprecated_member_use
-warning - Unused import: 'package:firebase_auth/firebase_auth.dart' - lib\views\main_screen\main_screen.dart:6:8 - unused_import
-warning - The stack trace variable 'stackTrace' isn't used and can be removed - lib\views\main_screen\my_courses\topic_lessons_page.dart:71:17 - unused_catch_stack
-   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\views\main_screen\profile\language\language.dart:65:17 - deprecated_member_use
-   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\views\main_screen\profile\language\language.dart:66:17 - deprecated_member_use
-   info - Don't invoke 'print' in production code - lib\widget\modal\show_modal.dart:294:3 - avoid_print
 

@@ -56,6 +56,7 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
         correctCount: correctAnswers,
         totalQuestions: totalQuestions,
         timeTakenSeconds: timeSpentSeconds,
+        userAnswers: widget.userAnswers,
       );
       print("Lưu kết quả bài thi thành công vào Firestore!");
     } catch (e) {
@@ -193,6 +194,7 @@ class _TotalExamPageState extends State<TotalExamPage> { // 🔥 State Class
                           courseId: widget.courseId,
                           examId: widget.examId,
                           userAnswers: widget.userAnswers,
+                          examName: widget.examName,
                         )
                     )
                 ),

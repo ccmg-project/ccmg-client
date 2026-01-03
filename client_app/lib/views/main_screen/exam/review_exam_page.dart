@@ -1,8 +1,8 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
+import 'package:client_app/models/exam_history.model.dart';
 import 'package:client_app/models/listquestion.model.dart'; // Đảm bảo import model này
 import 'package:client_app/views/main_screen/main_screen.dart';
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,6 +13,10 @@ import 'package:client_app/providers/remote_config_provider.dart';
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
   final String examId;
+
+  final ExamHistory? history;
+  final String examName;
+
   // userAnswers lưu: { "question_id": "index_chuỗi" } ví dụ {"id1": "0"}
   final Map<String, String?> userAnswers;
 
@@ -21,6 +25,8 @@ class ReviewExamPage extends ConsumerStatefulWidget {
     required this.courseId,
     required this.examId,
     required this.userAnswers,
+    this.history,
+    required this.examName
   });
 
   @override
@@ -96,6 +102,37 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     );
   }
 
+  Widget _buildNotSelectedWarning(int? userSelectedIndex) {
+    // Nếu người dùng không chọn (null), hiển thị thông báo
+    if (userSelectedIndex == null) {
+      return Container(
+        width: double.infinity,
+        margin: EdgeInsets.symmetric(vertical: 10.h),
+        padding: EdgeInsets.all(12.h),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.orange.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange.shade700, size: 20),
+            SizedBox(width: 10.w),
+            Text(
+              "Bạn chưa chọn đáp án cho câu hỏi này.",
+              style: TextStyle(
+                color: Colors.orange.shade800,
+                fontWeight: FontWeight.w600,
+                fontSize: 14.sp,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink(); // Nếu đã chọn thì không hiện gì cả
+  }
+
   Widget _buildReviewContent(BuildContext context) {
     if (_questions.isEmpty) return const SizedBox();
 
@@ -162,8 +199,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Câu số ${_currentQuestionIndex + 1}:", style: const TextStyle(color: AppColor.primaryBlue, fontSize: 17)),
-                      const SizedBox(height: 20),
+                      _buildNotSelectedWarning(userSelectedIndex),
+
                       // GIỮ NGUYÊN UI BOX CÂU HỎI
                       Container(
                         constraints: BoxConstraints(minHeight: 150.h),
@@ -172,7 +209,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
-                          boxShadow: const [BoxShadow(blurRadius: 8, color: Colors.black38, offset: Offset(0, 8))],
+                          boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38, offset: Offset(0, 8), spreadRadius: 0)],
                           border: const Border(left: BorderSide(color: AppColor.buttonprimaryCol, width: 6)),
                         ),
                         child: Text(currentQuestion.content, style: TextStyle(fontSize: 18.sp)),

@@ -129,6 +129,7 @@ class ExamController {
     required int correctCount,
     required int totalQuestions,
     required int timeTakenSeconds,
+    required Map<String, String?> userAnswers,
   }) async {
     final uid = currentUserId;
     if (uid == null) {
@@ -146,9 +147,22 @@ class ExamController {
       'totalQuestions': totalQuestions,
       'timeTakenSeconds': timeTakenSeconds,
       'submissionTime': FieldValue.serverTimestamp(),
+      'userAnswers': userAnswers,
     };
 
     await _historyCol.add(data);
+  }
+
+  Stream<List<ExamHistory>> getAllExamHistoryStream() {
+    final uid = currentUserId;
+    if (uid == null) return const Stream.empty();
+
+    return _historyCol
+        .where('userId', isEqualTo: uid)
+        .snapshots()
+        .map((snap) => snap.docs
+        .map((d) => ExamHistory.fromMap(d.id, d.data()))
+        .toList());
   }
 
   Stream<List<ExamHistory>> getExamHistoryStream({

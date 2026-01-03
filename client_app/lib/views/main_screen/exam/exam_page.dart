@@ -8,6 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../../controllers/exam.controller.dart';
+import '../../../models/exam_history.model.dart';
+
 class ExamPage extends StatefulWidget {
   const ExamPage({super.key});
 
@@ -16,6 +19,7 @@ class ExamPage extends StatefulWidget {
 }
 
 class _ExamPageState extends State<ExamPage> {
+  final _examCtrl = ExamController();
   final _userCtrl = UserController();
   final _courseCtrl = CourseController();
   String _displayName = '';
@@ -87,29 +91,29 @@ class _ExamPageState extends State<ExamPage> {
                 : _coursesWithExams.isEmpty
                 ? const Center(child: Text('Không có khóa học nào có bài thi.'))
                 : ListView.builder( 
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _coursesWithExams.length,
-                            itemBuilder: (context, index) {
-                              final course = _coursesWithExams[index];
-                              return Padding(
-                                padding: EdgeInsets.only(right: 12),
-                                child: SizedBox(
-                                  width: 250,
-                                  child: tagLesson(
-                                    course.name, 
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => AllExamPage(courseId: course.id), 
-                                        ),
-                                      );
-                                    },
-                                  ),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _coursesWithExams.length,
+                    itemBuilder: (context, index) {
+                      final course = _coursesWithExams[index];
+                      return Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: SizedBox(
+                          width: 250,
+                          child: tagLesson(
+                            course.name,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => AllExamPage(courseId: course.id),
                                 ),
                               );
                             },
                           ),
+                        ),
+                      );
+                    },
+                  ),
                 
                 // Row(
                 //   children: [
@@ -169,26 +173,57 @@ class _ExamPageState extends State<ExamPage> {
                         ),
                       ),
                       SizedBox(height: 40),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          boxView(
-                            AppColor.buttonprimaryCol,
-                            AppVector.iconDone,
-                            "Bài tập\nĐã làm",
-                          ),
-                          boxView(
-                            AppColor.buttomSecondCol,
-                            AppVector.iconQuestion,
-                            "Câu hỏi\nĐã làm",
-                          ),
-                          boxView(
-                            AppColor.buttomThirdCol,
-                            AppVector.iconOclock,
-                            "Thời gian\n  Đã làm",
-                            size: 30,
-                          ),
-                        ],
+                      StreamBuilder<List<ExamHistory>>(
+                        stream: _examCtrl.getAllExamHistoryStream(),
+                        builder: (context, snapshot) {
+                          // Nếu chưa có dữ liệu hoặc đang tải
+                          final historyList = snapshot.data ?? [];
+
+                          // Lọc theo tuần
+                          final now = DateTime.now();
+                          // Tìm ngày đầu tuần (Thứ 2). Lưu ý: weekday trong Dart là 1 (Thứ 2) đến 7 (Chủ nhật)
+                          final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+                          final beginningOfToday = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+
+                          // Lọc danh sách chỉ lấy các bài làm từ đầu tuần tới giờ
+                          final weeklyHistory = historyList.where((item) {
+                            return item.submissionTime.isAfter(beginningOfToday);
+                          }).toList();
+
+                          // Tổng số bài đã làm (số lượng bản ghi history)
+                          int totalExams = historyList.length;
+
+                          // Tổng số câu hỏi đã làm (sum của totalQuestions)
+                          int totalQuestions = historyList.fold(0, (sum, item) => sum + item.correctCount);
+
+                          // Tổng thời gian làm bài (đổi từ giây sang phút)
+                          int totalMinutes = historyList.fold(0, (sum, item) => sum + item.timeTakenSeconds) ~/ 60;
+
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              boxView(
+                                AppColor.buttonprimaryCol,
+                                AppVector.iconDone,
+                                "Bài tập\nĐã làm",
+                                value: totalExams.toString(),
+                              ),
+                              boxView(
+                                AppColor.buttomSecondCol,
+                                AppVector.iconQuestion,
+                                "Câu hỏi\nLàm đúng",
+                                value: totalQuestions.toString(),
+                              ),
+                              boxView(
+                                AppColor.buttomThirdCol,
+                                AppVector.iconOclock,
+                                "Thời gian\nPhút làm",
+                                value: totalMinutes.toString(),
+                                size: 30,
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -201,23 +236,30 @@ class _ExamPageState extends State<ExamPage> {
     );
   }
 
-  Widget boxView(Color? color, String icon, String text, {double? size}) {
+  Widget boxView(Color? color, String icon, String text, {double? size, String value = "0"}) {
     return Container(
-      width: 100,
-      height: 150,
+      width: 105, // Tăng nhẹ độ rộng để tránh tràn chữ
+      height: 155,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18.0),
+        padding: const EdgeInsets.symmetric(vertical: 18.0, horizontal: 8.0),
         child: Column(
           children: [
             SvgPicture.asset(icon, width: size ?? 24, height: size ?? 24),
-            SizedBox(height: 10),
-            Text("0"),
-            SizedBox(height: 10),
-            Text(text),
+            const SizedBox(height: 10),
+            Text(
+                value,
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)
+            ),
+            const SizedBox(height: 5),
+            Text(
+                text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70, fontSize: 12)
+            ),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
+import 'package:client_app/views/main_screen/exam/examhistory_page.dart';
 import 'package:client_app/views/main_screen/exam/inside_exam_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -189,11 +190,25 @@ class _DetailExamPageState extends State<DetailExamPage> {
                                     final last = historySnapshot.data!.first;
                                     historyText = "Lần cuối: ${last.submissionTime.day}/${last.submissionTime.month}";
                                   }
-                                  return item(
-                                    AppIcons.imgReview,
-                                    'Lịch sử làm bài',
-                                    historyText,
-                                    AppColor.purple,
+                                  return GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ExamHistoryPage(
+                                            examId: widget.examId,
+                                            examName: widget.examName,
+                                            courseId: widget.courseId,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    child: item(
+                                      AppIcons.imgReview,
+                                      'Lịch sử làm bài',
+                                      historyText,
+                                      AppColor.purple,
+                                    ),
                                   );
                                 }
                             ),

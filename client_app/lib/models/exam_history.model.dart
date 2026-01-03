@@ -9,6 +9,7 @@ class ExamHistory {
   final int correctCount;
   final int totalQuestions;
   final int timeTakenSeconds;
+  final Map<String, String?> userAnswers;
 
   ExamHistory({
     required this.id,
@@ -19,6 +20,7 @@ class ExamHistory {
     required this.correctCount,
     required this.totalQuestions,
     required this.timeTakenSeconds,
+    required this.userAnswers,
   });
 
   Map<String, dynamic> toMap() {
@@ -29,6 +31,7 @@ class ExamHistory {
       'correctCount': correctCount,
       'totalQuestions': totalQuestions,
       'timeTakenSeconds': timeTakenSeconds,
+      'userAnswers': userAnswers,
     };
   }
 
@@ -42,6 +45,7 @@ class ExamHistory {
       correctCount: (data['correctCount'] as num? ?? 0).toInt(),
       totalQuestions: (data['totalQuestions'] as num? ?? 0).toInt(),
       timeTakenSeconds: (data['timeTakenSeconds'] as num? ?? 0).toInt(),
+      userAnswers: Map<String, String?>.from(data['userAnswers'] ?? {}), // Lấy từ DB
     );
   }
 }

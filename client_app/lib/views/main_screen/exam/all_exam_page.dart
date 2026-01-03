@@ -28,11 +28,11 @@ class _AllExamPageState extends State<AllExamPage> {
   }
   Future<void> _loadExams() async {
     try {
-      print("DEBUG: Đang tải exams cho CourseID: ${widget.courseId}");
+      // print("DEBUG: Đang tải exams cho CourseID: ${widget.courseId}");
 
       final exams = await _examCtrl.getExamsByCourse(widget.courseId);
 
-      print("DEBUG: Số lượng exam tìm thấy: ${exams.length}");
+      // print("DEBUG: Số lượng exam tìm thấy: ${exams.length}");
 
       if (mounted) {
         setState(() {

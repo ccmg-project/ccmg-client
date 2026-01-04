@@ -43,7 +43,7 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _drawerWidth = MediaQuery.of(context).size.width * 0.75;
+    _drawerWidth = MediaQuery.of(context).size.width;
   }
 
   @override
@@ -124,10 +124,10 @@ class _HomeContainerState extends State<HomeContainer>
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          transform: Matrix4.diagonal3Values(
-            _drawerOpen ? 0.95 : 1.0,
-            _drawerOpen ? 0.95 : 1.0,
-            1.0,
+          transform: Matrix4.translationValues(
+            _drawerOpen ? _drawerWidth : 0,
+            0,
+            0,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),

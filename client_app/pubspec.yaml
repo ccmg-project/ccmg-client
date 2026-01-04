@@ -59,6 +59,7 @@ flutter:
   assets:
     # - assets/fonts
     - assets/icons/
+    - assets/logo/
     # - assets/images
     # - assets/vector
   #   - images/a_dot_ham.jpeg

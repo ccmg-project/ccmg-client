@@ -3,12 +3,14 @@ import 'package:client_app/views/main_screen/home/flashcard.dart';
 import 'package:client_app/views/main_screen/home/home_page.dart';
 import 'package:client_app/views/main_screen/home/dictionary.dart';
 import 'package:flutter/material.dart';
-import '../../../widget/drawer/home_drawer.dart';
+import 'package:client_app/widget/drawer/home_drawer.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 typedef ToggleDrawerCallback = void Function();
 
 class HomeContainer extends StatefulWidget {
-  const HomeContainer({super.key});
+  final void Function(bool isOpen)? onDrawerStatusChanged;
+  const HomeContainer({super.key, this.onDrawerStatusChanged});
 
   @override
   State<HomeContainer> createState() => _HomeContainerState();
@@ -19,6 +21,8 @@ class _HomeContainerState extends State<HomeContainer>
   int _selectedPage = 0;
   bool _drawerOpen = false;
   late AnimationController _drawerIconController;
+  late Animation<Offset> _drawerSlideAnimation;
+  late Animation<double> _barrierFadeAnimation;
   double _drawerWidth = 0;
 
   // *** THAY ĐỔI: Bỏ const và khai báo List<Widget> trong initState/build thay vì khai báo hằng
@@ -30,6 +34,26 @@ class _HomeContainerState extends State<HomeContainer>
     _drawerIconController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 300),
+    );
+
+    _drawerSlideAnimation =
+        Tween<Offset>(
+          begin: const Offset(0, -1), // Bắt đầu từ bên trên màn hình
+          end: Offset.zero, // Kết thúc tại vị trí gốc
+        ).animate(
+          CurvedAnimation(
+            parent: _drawerIconController,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        );
+
+    _barrierFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _drawerIconController,
+        curve: Curves.fastOutSlowIn,
+      ),
     );
   }
 
@@ -43,7 +67,7 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _drawerWidth = MediaQuery.of(context).size.width;
+    _drawerWidth = MediaQuery.of(context).size.width * 0.75;
   }
 
   @override
@@ -58,6 +82,7 @@ class _HomeContainerState extends State<HomeContainer>
       setState(() {
         _drawerOpen = false;
       });
+      widget.onDrawerStatusChanged?.call(false);
       _drawerIconController.reverse();
     }
   }
@@ -65,6 +90,7 @@ class _HomeContainerState extends State<HomeContainer>
   void _toggleDrawer() {
     setState(() {
       _drawerOpen = !_drawerOpen;
+      widget.onDrawerStatusChanged?.call(_drawerOpen);
       if (_drawerOpen) {
         _drawerIconController.forward();
       } else {
@@ -76,6 +102,7 @@ class _HomeContainerState extends State<HomeContainer>
   void _onDrawerItemSelected(DrawerItem item) async {
     // Đóng Drawer trước
     setState(() => _drawerOpen = false);
+    widget.onDrawerStatusChanged?.call(false);
     await _drawerIconController.reverse();
 
     // Sau khi Drawer đóng xong mới đổi trang
@@ -124,10 +151,10 @@ class _HomeContainerState extends State<HomeContainer>
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          transform: Matrix4.translationValues(
-            _drawerOpen ? _drawerWidth : 0,
-            0,
-            0,
+          transform: Matrix4.diagonal3Values(
+            _drawerOpen ? 0.95 : 1.0,
+            _drawerOpen ? 0.95 : 1.0,
+            1.0,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
@@ -203,20 +230,65 @@ class _HomeContainerState extends State<HomeContainer>
                 ),
               ),
 
-              if (_drawerOpen)
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: _toggleDrawer,
-                    behavior: HitTestBehavior.opaque,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
-                      child: Container(
-                        color: Colors.black.withValues(alpha: 0.1),
+        // 2. Barrier (Lớp phủ tối) - Hiện khi Drawer mở
+        if (_drawerOpen || _drawerIconController.isAnimating)
+          Positioned.fill(
+            child: FadeTransition(
+              opacity: _barrierFadeAnimation,
+              child: GestureDetector(
+                onTap: _toggleDrawer,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  color: Colors.black54,
+                ), // Màu tối bán trong suốt
+              ),
+            ),
+          ),
+
+        // 3. Drawer (Top Layer) - Slide từ trên xuống
+        if (_drawerOpen || _drawerIconController.isAnimating)
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _drawerWidth,
+            child: SlideTransition(
+              position: _drawerSlideAnimation,
+              child: HomeDrawer(
+                loading: false,
+                onClose: _toggleDrawer,
+                onItemSelected: _onDrawerItemSelected,
+              ),
+            ),
+          ),
+        // 4. Floating Menu Button (Top-Left)
+        Positioned(
+          top: 0,
+          left: 0,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 20.w,
+                top: 20.h,
+              ), // Căn chỉnh vị trí
+              child: AnimatedBuilder(
+                animation: _drawerIconController,
+                builder: (context, child) {
+                  return Transform.rotate(
+                    angle: _drawerIconController.value * 1.5708, // 90 độ (pi/2)
+                    child: IconButton(
+                      onPressed: _toggleDrawer,
+                      icon: Icon(
+                        Icons.menu,
+                        size: 28,
+                        color:
+                            Colors.black87, // Luôn màu tối vì cả 2 nền đêu sáng
                       ),
                     ),
-                  ),
-                ),
-            ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ],

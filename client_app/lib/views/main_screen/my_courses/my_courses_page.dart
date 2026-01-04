@@ -97,15 +97,15 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'My Courses',
+              'Khóa học của tôi',
               style: TextStyle(
                 color: Colors.black,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const Spacer(),
             IconButton(
               onPressed: () {
                 // TODO: Search nếu cần
@@ -239,7 +239,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
-         Navigator.push(
+        Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => TopicLessonsPage(
@@ -264,7 +264,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   borderRadius: BorderRadius.horizontal(
                     left: Radius.circular(20),
                   ),
-                   image: topic.imageUrl != null
+                  image: topic.imageUrl != null
                       ? DecorationImage(
                           image: NetworkImage(topic.imageUrl!),
                           fit: BoxFit.cover,
@@ -273,13 +273,9 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 ),
                 child: topic.imageUrl == null
                     ? const Center(
-                        child: Icon(
-                          Icons.book,
-                          color: Colors.white,
-                          size: 40,
-                        ),
+                        child: Icon(Icons.book, color: Colors.white, size: 40),
                       )
-                    : null
+                    : null,
               ),
             ),
 
@@ -338,7 +334,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                       Spacer(),
                       Text(
                         "Ấn vào để xem chi tiếc",
-                        style: TextStyle(color: Colors.grey, fontSize: 12, fontStyle: FontStyle.italic),
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                     ],
                   ),

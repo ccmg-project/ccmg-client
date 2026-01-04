@@ -100,6 +100,7 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               widget.topic.name,

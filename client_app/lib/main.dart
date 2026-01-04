@@ -1,7 +1,7 @@
 import 'package:client_app/config/remote_config.dart';
 import 'package:client_app/config/themes/app_theme.dart';
 import 'package:client_app/providers/remote_config_provider.dart';
-import 'package:client_app/views/intro/signup_page.dart';
+import 'package:client_app/views/intro/signin_page.dart';
 import 'package:client_app/views/main_screen/main_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -37,7 +37,6 @@ void main() async {
     ),
   );
 }
-
 
 class ClientApp extends StatelessWidget {
   const ClientApp({super.key});
@@ -85,7 +84,7 @@ class AuthChecker extends StatelessWidget {
         if (snapshot.hasData) {
           return const MainScreen();
         } else {
-          return const SignupPage();
+          return const SigninPage();
         }
       },
     );

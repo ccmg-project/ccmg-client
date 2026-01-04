@@ -229,6 +229,9 @@ class _HomeContainerState extends State<HomeContainer>
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
 
         // 2. Barrier (Lớp phủ tối) - Hiện khi Drawer mở
         if (_drawerOpen || _drawerIconController.isAnimating)

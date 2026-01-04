@@ -122,159 +122,234 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ],
-              ),
 
-              SizedBox(height: 35.h),
-              Divider(
-                color: Colors.white.withValues(alpha: 0.3),
-                thickness: 0.8,
-              ),
-
-              // --- Mục chức năng chính ---
-              _buildDrawerItem(
-                context,
-                icon: Icons.home_rounded,
-                title: "Trang chủ",
-                subtitle: "Trang chính",
-                gradient: [Colors.greenAccent, Colors.teal],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.home);
-                  // onClose();
-                },
-              ),
-
-              _buildDrawerItem(
-                context,
-                icon: Icons.style_rounded,
-                title: "Flashcard",
-                subtitle: "Ôn tập nhanh",
-                gradient: [Colors.lightBlueAccent, Colors.blueAccent],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.flashcard);
-                  // onClose();
-                },
-              ),
-
-              _buildDrawerItem(
-                context,
-                icon: Icons.menu_book_rounded,
-                title: "Từ điển BĐS",
-                subtitle: "Thuật ngữ quan trọng",
-                gradient: [Colors.greenAccent, Colors.teal],
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.dictionary);
-                  // onClose();
-                },
-              ),
-
-              SizedBox(height: 30.h),
-              Divider(color: Colors.black12),
-
-              // --- Thông tin ---
-              Text(
-                "Thông tin kỳ thi",
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black54,
-                ),
-              ),
-              SizedBox(height: 10.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(18.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_month_outlined,
-                          color: AppColor.buttonprimaryCol,
-                          size: 20.sp,
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          "Lịch thi sắp tới",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      "Kỳ thi tháng 12/2024",
-                      style: TextStyle(fontSize: 14.sp),
-                    ),
-                    SizedBox(height: 3.h),
-                    Text(
-                      "Đăng ký trước 30/11",
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: Colors.red.shade600,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 20.h),
-
-              // --- Logout ---
-              GestureDetector(
-                onTap: () {
-                  widget.onItemSelected(DrawerItem.logout);
-                  widget.onClose();
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 50.h,
-                  padding: EdgeInsets.symmetric(
-                    vertical: 14.h,
-                    horizontal: 16.w,
+                  SizedBox(height: 35.h),
+                  Divider(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    thickness: 0.8,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: InkWell(
+
+                  // --- Mục chức năng chính ---
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.home_rounded,
+                    title: "Trang chủ",
+                    subtitle: "Trang chính",
+                    gradient: [Colors.greenAccent, Colors.teal],
                     onTap: () {
-                      _handleLogout(context);
+                      widget.onItemSelected(DrawerItem.home);
+                      // onClose();
                     },
-                    child: Row(
+                  ),
+
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.style_rounded,
+                    title: "Flashcard",
+                    subtitle: "Ôn tập nhanh",
+                    gradient: [Colors.lightBlueAccent, Colors.blueAccent],
+                    onTap: () {
+                      widget.onItemSelected(DrawerItem.flashcard);
+                      // onClose();
+                    },
+                  ),
+
+                  _buildDrawerItem(
+                    context,
+                    icon: Icons.menu_book_rounded,
+                    title: "Từ điển BĐS",
+                    subtitle: "Thuật ngữ quan trọng",
+                    gradient: [Colors.greenAccent, Colors.teal],
+                    onTap: () {
+                      widget.onItemSelected(DrawerItem.dictionary);
+                      // onClose();
+                    },
+                  ),
+
+                  SizedBox(height: 30.h),
+                  Divider(color: Colors.black12),
+
+                  // --- Thông tin ---
+                  Text(
+                    "Thông tin kỳ thi",
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  SizedBox(height: 10.h),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(18.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.logout, color: Colors.red),
-                        SizedBox(width: 10.w),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_month_outlined,
+                              color: AppColor.buttonprimaryCol,
+                              size: 20.sp,
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              "Lịch thi sắp tới",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
                         Text(
-                          "Đăng xuất",
+                          "Kỳ thi tháng 12/2024",
+                          style: TextStyle(fontSize: 14.sp),
+                        ),
+                        SizedBox(height: 3.h),
+                        Text(
+                          "Đăng ký trước 30/11",
                           style: TextStyle(
-                            fontSize: 15.sp,
-                            color: Colors.red,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 13.sp,
+                            color: Colors.red.shade600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  // --- Logout ---
+                  GestureDetector(
+                    onTap: () {
+                      widget.onItemSelected(DrawerItem.logout);
+                      widget.onClose();
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 50.h,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 14.h,
+                        horizontal: 16.w,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          _handleLogout(context);
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(Icons.logout, color: Colors.red),
+                            SizedBox(width: 10.w),
+                            Text(
+                              "Đăng xuất",
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                color: Colors.red,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Color> gradient,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16.r),
+        child: Container(
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: gradient,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22.sp),
+              ),
+              SizedBox(width: 16.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 14.sp,
+                color: Colors.grey.shade400,
+              ),
+            ],
+          ),
         ),
       ),
     );

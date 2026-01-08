@@ -1,5 +1,7 @@
+import 'package:client_app/models/user.model.dart';
 import 'package:client_app/views/main_screen/profile/edit_profile/edit_profile.dart';
 import 'package:client_app/views/main_screen/profile/language/language.dart';
+import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/main_screen/profile/notification/notification_setting.dart';
 import 'package:client_app/views/main_screen/profile/setting/setting.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -32,12 +34,22 @@ class ProfilePage extends StatelessWidget {
           String email = user?.email ?? '';
           String initial = '';
 
+          UserModel? userModel;
           if (snapshot.hasData &&
               snapshot.data != null &&
               snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>;
-            userName = data['userName'] ?? 'User';
-            email = data['email'] ?? email;
+            if (uid != null) {
+              data['uid'] = uid;
+            }
+            try {
+              userModel = UserModel.fromFirestore(data);
+              userName = userModel!.userName;
+              email = userModel!.email;
+            } catch (e) {
+              userName = data['userName'] ?? 'User';
+              email = data['email'] ?? email;
+            }
           }
 
           if (userName.isNotEmpty) {
@@ -58,37 +70,36 @@ class ProfilePage extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                // Header với ảnh đại diện nửa nổi
+                // Header với ảnh đại diện hiện đại hơn
                 Stack(
                   alignment: Alignment.bottomCenter,
                   clipBehavior: Clip.none,
                   children: [
+                    // Background Header
                     Container(
-                      height: 160.h,
+                      height: 140.h,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            const Color(0xFF667EEA),
-                            const Color(0xFF764BA2),
-                          ],
+                        color:
+                            AppColor.buttonprimaryCol, // Dùng màu chung của App
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(30),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 8.r,
-                            offset: const Offset(0, 4),
+                            color: AppColor.buttonprimaryCol.withOpacity(0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
                           ),
                         ],
                       ),
-                      child: Align(
-                        alignment: Alignment(0, -0.3),
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 50.h),
                         child: Text(
                           "Hồ sơ cá nhân",
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 20.sp,
+                            fontSize: 22.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -96,7 +107,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
 
-                    // Ảnh đại diện nửa trong nửa ngoài
+                    // Avatar
                     Positioned(
                       bottom: -50.h,
                       child: Stack(
@@ -106,49 +117,38 @@ class ProfilePage extends StatelessWidget {
                             padding: EdgeInsets.all(4.w),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  const Color(0xFF667EEA),
-                                  const Color(0xFF764BA2),
-                                ],
-                              ),
+                              color: Colors.white,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  blurRadius: 8.r,
-                                  offset: const Offset(0, 4),
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 5),
                                 ),
                               ],
                             ),
                             child: CircleAvatar(
-                              radius: 48,
-                              backgroundColor: Colors.white,
+                              radius: 50.r,
+                              backgroundColor: const Color(0xFFF0F4FC),
                               child: Text(
                                 initial,
                                 style: TextStyle(
-                                  fontSize: 32.sp,
-                                  color: Color(0xFF667EEA),
+                                  fontSize: 36.sp,
+                                  color: AppColor.buttonprimaryCol,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                           ),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: Container(
-                              padding: EdgeInsets.all(6.w),
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.camera_alt_outlined,
-                                color: Color(0xFF667EEA),
-                                size: 18,
-                              ),
+                          Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: const BoxDecoration(
+                              color: AppColor.buttomSecondCol,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.camera_alt,
+                              color: Colors.white,
+                              size: 18,
                             ),
                           ),
                         ],
@@ -215,7 +215,8 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const EditProfilePage(),
+                                  builder: (context) =>
+                                      EditProfilePage(user: userModel),
                                 ),
                               );
                             },
@@ -272,10 +273,10 @@ class ProfilePage extends StatelessWidget {
                               );
                             },
                           ),
-                          _buildProfileTile(
-                            Icons.remove_red_eye_outlined,
-                            'Chế độ tối',
-                          ),
+                          // _buildProfileTile(
+                          //   Icons.remove_red_eye_outlined,
+                          //   'Chế độ tối',
+                          // ),
                           _buildProfileTile(
                             Icons.receipt_long_outlined,
                             'Điều khoản & Điều kiện',

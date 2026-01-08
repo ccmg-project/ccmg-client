@@ -4,7 +4,6 @@ import 'package:client_app/views/main_screen/home/home_page.dart';
 import 'package:client_app/views/main_screen/home/dictionary.dart';
 import 'package:flutter/material.dart';
 import 'package:client_app/widget/drawer/home_drawer.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 typedef ToggleDrawerCallback = void Function();
 
@@ -31,11 +30,18 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void initState() {
     super.initState();
-    _drawerIconController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-      reverseDuration: const Duration(milliseconds: 300),
-    );
+    _drawerIconController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 300),
+          reverseDuration: const Duration(milliseconds: 300),
+        )..addStatusListener((status) {
+          // Rebuild khi animation kết thúc để loại bỏ Barrier khỏi cây widget
+          if (status == AnimationStatus.dismissed ||
+              status == AnimationStatus.completed) {
+            setState(() {});
+          }
+        });
 
     _drawerSlideAnimation =
         Tween<Offset>(
@@ -67,7 +73,7 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _drawerWidth = MediaQuery.of(context).size.width * 0.75;
+    _drawerWidth = MediaQuery.of(context).size.width; // Full screen width
   }
 
   @override
@@ -151,11 +157,7 @@ class _HomeContainerState extends State<HomeContainer>
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          transform: Matrix4.diagonal3Values(
-            _drawerOpen ? 0.95 : 1.0,
-            _drawerOpen ? 0.95 : 1.0,
-            1.0,
-          ),
+          transform: Matrix4.diagonal3Values(1.0, 1.0, 1.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
             boxShadow: _drawerOpen
@@ -264,36 +266,6 @@ class _HomeContainerState extends State<HomeContainer>
               ),
             ),
           ),
-        // 4. Floating Menu Button (Top-Left)
-        Positioned(
-          top: 0,
-          left: 0,
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 20.w,
-                top: 20.h,
-              ), // Căn chỉnh vị trí
-              child: AnimatedBuilder(
-                animation: _drawerIconController,
-                builder: (context, child) {
-                  return Transform.rotate(
-                    angle: _drawerIconController.value * 1.5708, // 90 độ (pi/2)
-                    child: IconButton(
-                      onPressed: _toggleDrawer,
-                      icon: Icon(
-                        Icons.menu,
-                        size: 28,
-                        color:
-                            Colors.black87, // Luôn màu tối vì cả 2 nền đêu sáng
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }

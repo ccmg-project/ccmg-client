@@ -99,33 +99,55 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
             SafeArea(
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 26.r,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      Icons.person,
-                      color: AppColor.buttonprimaryCol,
-                      size: 30,
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 20.h,
                     ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Text(
-                      _loading
-                          ? 'Hi, ...'
-                          : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 26.r,
+                          backgroundColor: Colors.white,
+                          child: Icon(
+                            Icons.person,
+                            color: AppColor.buttonprimaryCol,
+                            size: 30,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Text(
+                            _loading
+                                ? 'Hi, ...'
+                                : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: widget.onClose,
+                          icon: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                            ),
+                            child: const Icon(Icons.close, color: Colors.black),
+                          ),
+                        ),
+                        SizedBox(width: 16.w),
+                      ],
                     ),
                   ),
 
                   SizedBox(height: 35.h),
                   Divider(
-                    color: Colors.white.withValues(alpha: 0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     thickness: 0.8,
                   ),
 
@@ -165,74 +187,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                       // onClose();
                     },
                   ),
-
-                  SizedBox(height: 30.h),
-                  Divider(color: Colors.black12),
-
-                  // --- Thông tin ---
-                  Text(
-                    "Thông tin kỳ thi",
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black54,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(18.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month_outlined,
-                              color: AppColor.buttonprimaryCol,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 8.w),
-                            Text(
-                              "Lịch thi sắp tới",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8.h),
-                        Text(
-                          "Kỳ thi tháng 12/2024",
-                          style: TextStyle(fontSize: 14.sp),
-                        ),
-                        SizedBox(height: 3.h),
-                        Text(
-                          "Đăng ký trước 30/11",
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: Colors.red.shade600,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
                   SizedBox(height: 20.h),
-
                   // --- Logout ---
                   GestureDetector(
                     onTap: () {

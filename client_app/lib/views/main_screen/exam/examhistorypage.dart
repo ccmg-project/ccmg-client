@@ -170,8 +170,6 @@ class ExamHistoryPage extends StatelessWidget {
             color: AppColor.buttonprimaryCol,
           ),
           onPressed: () {
-            // TODO: Điều hướng đến trang ReviewExamPage với kết quả lịch sử
-            // Điều này yêu cầu lưu trữ chi tiết answers/choices cho từng lần làm bài
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(

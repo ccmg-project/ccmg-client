@@ -58,17 +58,25 @@ class _ExamPageState extends State<ExamPage> {
         ),
 
         backgroundColor: Colors.transparent,
-        toolbarHeight: 100,
-        title: Align(
-          alignment: Alignment.centerLeft,
+        toolbarHeight: 80,
+        automaticallyImplyLeading: false,
+        title: Padding(
+          padding: const EdgeInsets.only(top: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: TextStyle(color: Colors.black)),
-              SizedBox(height: 10),
               Text(
-                'What Would you like to learn Today?\nSearch Below.',
-                style: TextStyle(fontSize: 13, color: Colors.black45),
+                title,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                ),
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                'Chọn khóa học để kiểm tra',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
             ],
           ),
@@ -83,34 +91,37 @@ class _ExamPageState extends State<ExamPage> {
               Flexible(
                 flex: 1,
                 child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _coursesWithExams.isEmpty
-                ? const Center(child: Text('Không có khóa học nào có bài thi.'))
-                : ListView.builder( 
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _coursesWithExams.length,
-                            itemBuilder: (context, index) {
-                              final course = _coursesWithExams[index];
-                              return Padding(
-                                padding: EdgeInsets.only(right: 12),
-                                child: SizedBox(
-                                  width: 250,
-                                  child: tagLesson(
-                                    course.name, 
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => AllExamPage(courseId: course.id), 
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                
+                    ? const Center(child: CircularProgressIndicator())
+                    : _coursesWithExams.isEmpty
+                    ? const Center(
+                        child: Text('Không có khóa học nào có bài thi.'),
+                      )
+                    : ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _coursesWithExams.length,
+                        itemBuilder: (context, index) {
+                          final course = _coursesWithExams[index];
+                          return Padding(
+                            padding: EdgeInsets.only(right: 12),
+                            child: SizedBox(
+                              width: 250,
+                              child: tagLesson(
+                                course.name,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          AllExamPage(courseId: course.id),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
                 // Row(
                 //   children: [
                 //     SizedBox(
@@ -150,9 +161,6 @@ class _ExamPageState extends State<ExamPage> {
                 //     ),
                 //   ],
                 // ),
-              
-              
-              
               ),
               Flexible(
                 // flex: 1,
@@ -203,81 +211,150 @@ class _ExamPageState extends State<ExamPage> {
 
   Widget boxView(Color? color, String icon, String text, {double? size}) {
     return Container(
-      width: 100,
-      height: 150,
+      width: 105,
+      height: 140,
       decoration: BoxDecoration(
-        color: color,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(18.0),
-        child: Column(
-          children: [
-            SvgPicture.asset(icon, width: size ?? 24, height: size ?? 24),
-            SizedBox(height: 10),
-            Text("0"),
-            SizedBox(height: 10),
-            Text(text),
-          ],
-        ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color?.withOpacity(0.1) ?? Colors.grey.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: SvgPicture.asset(
+              icon,
+              width: 24,
+              height: 24,
+              colorFilter: ColorFilter.mode(
+                color ?? Colors.black,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "0",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color ?? Colors.black,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.grey,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget tagLesson(String courses, {VoidCallback? onTap}) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque, // tăng vùng chạm
-      onTap: onTap,
-      child: Column(
-        children: [
-          Flexible(
-            flex: 1,
-            child: Container(
-              height: 100,
-              decoration: BoxDecoration(
+    return Container(
+      width: 260,
+      margin: const EdgeInsets.only(bottom: 10), // For shadow
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          children: [
+            // Image Placeholder (Black Top)
+            Container(
+              height: 120,
+              width: double.infinity,
+              decoration: const BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
-            ),
-          ),
-          Flexible(
-            flex: 2,
-            child: Container(
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(20),
+              child: const Center(
+                child: Icon(
+                  Icons.class_outlined,
+                  color: Colors.white,
+                  size: 40,
                 ),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          courses,
-                          style: TextStyle(
-                            color: AppColor.buttomThirdCol,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Spacer(),
-                        IconButton(
-                          onPressed: () {},
-                          icon: SvgPicture.asset(AppVector.iconTag),
-                        ),
-                      ],
+            ),
+
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "BÀI KIỂM TRA",
+                    style: TextStyle(
+                      color: AppColor.buttonprimaryCol,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
                     ),
-                    SizedBox(height: 5),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          courses,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Arrow Icon Container
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColor.buttomSecondCol.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: AppColor.buttomSecondCol,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

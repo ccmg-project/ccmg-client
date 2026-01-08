@@ -18,7 +18,6 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
 
   @override
   void dispose() {
-    // TODO: implement dispose
     _emailController.dispose();
     super.dispose();
   }
@@ -34,7 +33,6 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,

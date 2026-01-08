@@ -19,7 +19,6 @@ class _LanguageSettingsPageState extends State<LanguageSettingsPage> {
   final List<Map<String, dynamic>> _languages = [
     {'icon': Icons.language, 'title': 'Tiếng Việt', 'code': 'vi'},
     {'icon': Icons.language, 'title': 'English', 'code': 'en'},
-    {'icon': Icons.language, 'title': 'English', 'code': 'en'},
     // Có thể thêm nhiều ngôn ngữ hơn nếu cần
   ];
 

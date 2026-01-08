@@ -31,34 +31,30 @@ class _EssayPageState extends ConsumerState<EssayPage> {
       appBar: AppBar(
         title: Text(
           "Ôn thi Tự luận",
-          style: TextStyle(
-            color: AppColor.textpriCol,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.white,
+        elevation: 0,
+        automaticallyImplyLeading: false, // Tắt mặc định
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(115.h),
+          preferredSize: Size.fromHeight(120.h),
           child: Column(
             children: [
-              // --- THANH TÌM KIẾM ---
+              // --- THANH TÌM KIẾM --- //
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => notifier.applyFilter(search: val),
-                  style: const TextStyle(color: AppColor.textpriCol),
+                  style: const TextStyle(color: Colors.black),
                   decoration: InputDecoration(
-                    hintText: "Tìm danh mục hoặc nội dung...",
-                    hintStyle: TextStyle(color: Colors.grey, fontSize: 14.sp),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppColor.buttonprimaryCol,
+                    hintText: "Tìm kiếm bài tự luận...",
+                    hintStyle: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 14.sp,
                     ),
+                    prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear, color: Colors.grey),
@@ -70,14 +66,18 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                           )
                         : null,
                     filled: true,
-                    fillColor: Colors.grey[100],
+                    fillColor: Colors.white,
                     contentPadding: EdgeInsets.symmetric(
-                      vertical: 0,
+                      vertical: 12.h,
                       horizontal: 16.w,
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: BorderSide.none,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30.r),
+                      borderSide: BorderSide(color: Colors.grey.shade200),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30.r),
+                      borderSide: BorderSide(color: AppColor.buttonprimaryCol),
                     ),
                   ),
                 ),
@@ -240,29 +240,24 @@ class _EssayPageState extends ConsumerState<EssayPage> {
   Widget _tabButton(String group, String currentGroup) {
     bool isSelected = currentGroup == group;
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
         onTap: () {
           ref.read(essayProvider.notifier).applyFilter(group: group);
           _searchController.clear();
         },
         child: Container(
+          margin: EdgeInsets.symmetric(horizontal: 5.w),
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(vertical: 14.h),
+          padding: EdgeInsets.symmetric(vertical: 12.h),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: isSelected
-                    ? AppColor.buttonprimaryCol
-                    : Colors.transparent,
-                width: 3,
-              ),
-            ),
+            color: isSelected ? AppColor.buttonprimaryCol : Colors.grey[100],
+            borderRadius: BorderRadius.circular(30.r),
           ),
           child: Text(
             group,
             style: TextStyle(
-              color: isSelected ? AppColor.buttonprimaryCol : Colors.grey,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              color: isSelected ? Colors.white : Colors.grey[600],
+              fontWeight: FontWeight.bold,
               fontSize: 14.sp,
             ),
           ),

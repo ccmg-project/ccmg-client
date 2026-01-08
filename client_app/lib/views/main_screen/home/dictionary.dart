@@ -68,7 +68,6 @@ class _DictionaryPageState extends State<DictionaryPage> {
                     hintText: "Tìm thuật ngữ…",
                     prefixIcon: IconButton(
                       onPressed: () {
-                        // TODO: Search nếu cần
                       },
                       icon: SvgPicture.asset(
                         AppVector.iconSearch,

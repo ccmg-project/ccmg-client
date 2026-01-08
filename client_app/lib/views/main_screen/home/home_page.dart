@@ -5,6 +5,7 @@ import 'package:client_app/controllers/user.controller.dart';
 import 'package:client_app/models/course.model.dart';
 
 import 'package:client_app/views/main_screen/my_courses/topic_lessons_page.dart';
+import 'package:client_app/widget/home/announcement_ticker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -15,7 +16,6 @@ class HomePage extends StatefulWidget {
   final void Function()? onOpenDrawer;
 
   const HomePage({super.key, this.onOpenDrawer});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -97,9 +97,6 @@ class _HomePageState extends State<HomePage> {
 
     return Row(
       children: [
-        SizedBox(
-          width: 48.w,
-        ), // Giữ chỗ cho Floating Button (Width Icon + Padding)
         SizedBox(width: 20.w),
         Expanded(
           // ✅ Thêm Expanded để tránh overflow ngang
@@ -108,19 +105,27 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(color: Colors.black),
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
                 maxLines: 1, // ✅ Giới hạn dòng
                 overflow: TextOverflow.ellipsis, // ✅ Thêm ellipsis nếu quá dài
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 5.h),
               Text(
                 'Hôm nay bạn muốn học gì?',
-                style: TextStyle(fontSize: 13.sp, color: Colors.black45),
+                style: TextStyle(fontSize: 13.sp, color: Colors.black54),
                 maxLines: 1, // ✅ Giới hạn dòng
                 overflow: TextOverflow.ellipsis, // ✅ Thêm ellipsis nếu quá dài
               ),
             ],
           ),
+        ),
+        IconButton(
+          onPressed: widget.onOpenDrawer,
+          icon: const Icon(Icons.menu, color: Colors.black),
         ),
       ],
     );
@@ -146,56 +151,52 @@ class _HomePageState extends State<HomePage> {
               "Khóa học",
               style: TextStyle(
                 color: Colors.black,
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Spacer(),
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                'Xem tất cả',
-                style: TextStyle(color: AppColor.buttonprimaryCol),
+                fontSize: 16.sp,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 40
-              .h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
+          height: 40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _danhSachKhoaHoc.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, __) => const SizedBox(width: 20),
             itemBuilder: (context, i) {
               final selected = i == _selectedCourseIndex;
               final course = _danhSachKhoaHoc[i];
 
-              return TextButton(
-                onPressed: () {
+              return GestureDetector(
+                onTap: () {
                   setState(() {
                     _selectedCourseIndex = i;
                   });
                   _taiChuDeTheoKhoaHoc(course.id);
                 },
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  minimumSize: const Size(0, 40),
-                  foregroundColor: selected
-                      ? AppColor.buttomSecondCol
-                      : Colors.grey,
-                ),
-                child: Center(
-                  child: Text(
-                    course.name,
-                    style: TextStyle(
-                      color: selected ? AppColor.buttomSecondCol : Colors.grey,
-                      fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
+                child: Column(
+                  children: [
+                    Text(
+                      course.name,
+                      style: TextStyle(
+                        color: selected
+                            ? AppColor.buttonprimaryCol
+                            : Colors.grey,
+                        fontSize: 15.sp,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
                     ),
-                    maxLines: 1, // ✅ Giới hạn 1 dòng
-                    overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
-                  ),
+                    if (selected)
+                      Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        height: 3,
+                        width: 40, // Width của line indicator
+                        color: AppColor.buttonprimaryCol,
+                      ),
+                  ],
                 ),
               );
             },
@@ -235,8 +236,8 @@ class _HomePageState extends State<HomePage> {
               "Chủ đề",
               style: TextStyle(
                 color: Colors.black,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
             ),
             const Spacer(),
@@ -261,24 +262,29 @@ class _HomePageState extends State<HomePage> {
               final selected = i == _selectedTopicIndex;
               final topicName = tenChuDeDuyNhat[i]; // Tên Chủ đề duy nhất
 
-              return TextButton(
-                onPressed: () => setState(() => _selectedTopicIndex = i),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  minimumSize: const Size(0, 40),
-                  foregroundColor: selected
-                      ? AppColor.buttomSecondCol
-                      : Colors.grey,
-                ),
-                child: Center(
-                  child: Text(
-                    topicName, // Hiển thị tên Topic
-                    style: TextStyle(
-                      color: selected ? AppColor.buttomSecondCol : Colors.grey,
-                      fontSize: 15.sp, // ✅ Sử dụng .sp để scale theo screen
+              return GestureDetector(
+                onTap: () => setState(() => _selectedTopicIndex = i),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? const Color(0xFFD6E4FF)
+                        : Colors.transparent, // Màu xanh nhạt khi chọn
+                    borderRadius: BorderRadius.circular(20),
+                    // border: Border.all(color: selected ? Colors.blue : Colors.transparent)
+                  ),
+                  child: Center(
+                    child: Text(
+                      topicName,
+                      style: TextStyle(
+                        color: selected ? const Color(0xFF21409A) : Colors.grey,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                    maxLines: 1, // ✅ Giới hạn 1 dòng
-                    overflow: TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
                   ),
                 ),
               );
@@ -295,100 +301,206 @@ class _HomePageState extends State<HomePage> {
     required Topic topic,
     required void Function() onTap,
   }) {
-    return SizedBox(
-      height: 250.h,
-      width: 250.w,
+    return Container(
+      width: 280.w, // Tăng width để chứa đủ nội dung
+      margin: const EdgeInsets.only(
+        bottom: 10,
+      ), // Margin bottom để tránh bóng bị cắt
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            offset: const Offset(0, 4),
+            blurRadius: 10,
+          ),
+        ],
+      ),
       child: GestureDetector(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ... (Phần hình ảnh)
-            Flexible(
-              flex: 2,
+            // IMAGE
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(15),
+              ),
               child: Container(
+                height: 140.h,
                 width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(20),
-                  ),
-                  image: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
-                      ? DecorationImage(
-                          image: NetworkImage(topic.imageUrl!),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: topic.imageUrl == null || topic.imageUrl!.isEmpty
-                    ? const Center(
-                        child: Icon(Icons.book, color: Colors.white, size: 40),
+                color: Colors.black,
+                child: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
+                    ? Image.network(
+                        topic.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Center(
+                              child: Icon(
+                                Icons.broken_image,
+                                color: Colors.white,
+                              ),
+                            ),
                       )
-                    : null,
+                    : const Center(
+                        child: Icon(Icons.book, color: Colors.white, size: 40),
+                      ),
               ),
             ),
 
-            Flexible(
-              flex: 1,
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(20),
+            // CONTENT
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    courseName.toUpperCase(), // "KIẾN THỨC CƠ SỞ"
+                    style: TextStyle(
+                      color: const Color(0xFFFF6B00), // Màu cam
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 4),
+                  Text(
+                    topicName,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // PROGRESS BAR + BUTTON
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            courseName,
-                            style: TextStyle(
-                              color: AppColor.buttomThirdCol,
-                              fontSize:
-                                  14.sp, // ✅ Sử dụng .sp và giảm nhẹ nếu cần
-                            ),
-                            maxLines: 1, // ✅ Giới hạn dòng
-                            overflow:
-                                TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () => {},
-                            icon: SvgPicture.asset(
-                              AppVector.iconTag,
-                              height: 15,
-                              width: 15,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.black,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        topicName,
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16.sp, // ✅ Sử dụng .sp
+                      TextButton(
+                        onPressed: onTap,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 0),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        maxLines: 2,
-                        overflow:
-                            TextOverflow.ellipsis, // ✅ Ellipsis nếu quá dài
+                        child: Text(
+                          "Học ngay",
+                          style: TextStyle(
+                            color: AppColor.buttonprimaryCol,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.sp,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAvatarCircle(Color color) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+    );
+  }
+
+  Widget _buildContinueLearning(Topic? topic) {
+    if (topic == null) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Tiếp tục học",
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 15),
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD6E4FF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.play_circle_fill,
+                  color: AppColor.buttonprimaryCol,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      topic.name,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.sp,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: 0.45, // Mock value
+                      backgroundColor: Colors.grey[200],
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        const Color(0xFF00C853),
+                      ),
+                      minHeight: 5,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                "45%",
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -519,6 +631,8 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start, // Căn chỉnh trái
                 children: [
+                  const AnnouncementTicker(), // Thanh thông báo
+                  SizedBox(height: 10.h),
                   _buildFeatureBanner(),
 
                   const SizedBox(height: 10),
@@ -530,10 +644,16 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 20),
 
                   // HIỂN THỊ DANH SÁCH THẺ ĐÃ LỌC
+                  // HIỂN THỊ DANH SÁCH THẺ ĐÃ LỌC
                   if (chuDeDaLoc.isEmpty && !_loading)
-                    const Text(
-                      'Không có nội dung cho chủ đề đã chọn.',
-                      style: TextStyle(color: Colors.grey),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: Text(
+                          'Không có nội dung cho chủ đề đã chọn.',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
                     ),
 
                   if (chuDeDaLoc.isNotEmpty)
@@ -541,24 +661,27 @@ class _HomePageState extends State<HomePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(
-                          height: 250.h,
+                          height: 290.h, // Tăng chiều cao để chứa hết Card mới
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
-                            itemCount:
-                                chuDeDaLoc.length, // ✅ Dùng danh sách ĐÃ LỌC
+                            itemCount: chuDeDaLoc.length,
                             separatorBuilder: (context, index) =>
-                                SizedBox(width: 20.w),
+                                SizedBox(width: 15.w),
+                            padding: const EdgeInsets.only(
+                              bottom: 10,
+                              left: 2,
+                              right: 2,
+                            ), // Padding cho shadow không bị cắt
                             itemBuilder: (context, index) {
                               final topicDaLoc = chuDeDaLoc[index];
 
+                              // Lấy courseName tương ứng nếu cần chính xác hơn thì phải query từ ID,
+                              // nhưng ở đây tạm dùng currentCourseName đã có logic ở trên
                               return _buildCourseCard(
                                 courseName: currentCourseName,
-                                topicName:
-                                    topicDaLoc.name, // Lấy tên từ Topic đã lọc
-                                topic:
-                                    topicDaLoc, // Truyền đối tượng Topic đã lọc
+                                topicName: topicDaLoc.name,
+                                topic: topicDaLoc,
                                 onTap: () {
-                                  // ✅ SỬA LỖI: Sử dụng _selectedCourseIndex thay vì index
                                   final course =
                                       _danhSachKhoaHoc[_selectedCourseIndex];
                                   Navigator.of(context).push(
@@ -577,6 +700,16 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
+
+                  const SizedBox(height: 20),
+
+                  // NEW: Continue Learning Section
+                  if (_tatCaChuDeHienTai.isNotEmpty)
+                    _buildContinueLearning(
+                      _tatCaChuDeHienTai.first,
+                    ), // Show first topic as example
+
+                  const SizedBox(height: 40), // Bottom spacer
                 ],
               ),
             ),

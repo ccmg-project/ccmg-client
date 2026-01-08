@@ -5,6 +5,7 @@ import 'package:client_app/models/lesson.model.dart';
 import 'package:client_app/views/main_screen/my_courses/lesson_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TopicLessonsPage extends StatefulWidget {
   final String courseId;
@@ -284,102 +285,108 @@ class _TopicLessonsPageState extends State<TopicLessonsPage> {
   }
 
   Widget _lessonCard(Lesson lesson, int lessonNumber) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () {
-        // Navigate sang màn hình chi tiết bài học
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => LessonDetailPage(
-              courseId: widget.courseId,
-              courseName: widget.courseName,
-              topic: widget.topic,
-              lesson: lesson,
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15.r),
+        border: Border.all(color: Colors.grey[200]!),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
           ),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColor.buttomSecondCol.withValues(alpha: 0.2),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Số thứ tự bài học
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColor.buttomSecondCol,
-                shape: BoxShape.circle,
+        ],
+      ),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => LessonDetailPage(
+                courseId: widget.courseId,
+                courseName: widget.courseName,
+                topic: widget.topic,
+                lesson: lesson,
               ),
-              child: Center(
-                child: Text(
-                  '$lessonNumber',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(15.r),
+        child: Padding(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColor.buttonprimaryCol.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      "Bài $lessonNumber",
+                      style: TextStyle(
+                        color: AppColor.buttonprimaryCol,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      lesson.name,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: AppColor.textpriCol.withOpacity(0.7),
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  // Icon video frame
+                  if (lesson.videoUrl != null)
+                    Icon(
+                      Icons.play_circle_fill,
+                      color: AppColor.buttomSecondCol,
+                      size: 20.sp,
+                    ),
+                ],
+              ),
+              SizedBox(height: 10.h),
+              Text(
+                lesson.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  color: AppColor.textpriCol,
+                  height: 1.4,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              // Thanh tiến độ giả lập (để giống Essay)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4.r),
+                child: LinearProgressIndicator(
+                  value: 0, // Chưa có progress
+                  minHeight: 4.h,
+                  backgroundColor: Colors.grey[100],
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColor.buttonprimaryCol,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            // Tên bài học
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    lesson.name,
-                    style: TextStyle(
-                      color: AppColor.buttomThirdCol,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (lesson.videoUrl != null) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.play_circle_outline,
-                          size: 16,
-                          color: Colors.grey[600],
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Có video',
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            // Icon mũi tên
-            Icon(Icons.chevron_right, color: Colors.grey[400]),
-          ],
+            ],
+          ),
         ),
       ),
     );

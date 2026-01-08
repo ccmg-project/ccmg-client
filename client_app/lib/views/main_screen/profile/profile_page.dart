@@ -1,3 +1,4 @@
+import 'package:client_app/models/user.model.dart';
 import 'package:client_app/views/main_screen/profile/edit_profile/edit_profile.dart';
 import 'package:client_app/views/main_screen/profile/language/language.dart';
 import 'package:client_app/config/themes/app_color.dart';
@@ -33,12 +34,22 @@ class ProfilePage extends StatelessWidget {
           String email = user?.email ?? '';
           String initial = '';
 
+          UserModel? userModel;
           if (snapshot.hasData &&
               snapshot.data != null &&
               snapshot.data!.exists) {
             final data = snapshot.data!.data() as Map<String, dynamic>;
-            userName = data['userName'] ?? 'User';
-            email = data['email'] ?? email;
+            if (uid != null) {
+              data['uid'] = uid;
+            }
+            try {
+              userModel = UserModel.fromFirestore(data);
+              userName = userModel!.userName;
+              email = userModel!.email;
+            } catch (e) {
+              userName = data['userName'] ?? 'User';
+              email = data['email'] ?? email;
+            }
           }
 
           if (userName.isNotEmpty) {
@@ -204,7 +215,8 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const EditProfilePage(),
+                                  builder: (context) =>
+                                      EditProfilePage(user: userModel),
                                 ),
                               );
                             },
@@ -261,10 +273,10 @@ class ProfilePage extends StatelessWidget {
                               );
                             },
                           ),
-                          _buildProfileTile(
-                            Icons.remove_red_eye_outlined,
-                            'Chế độ tối',
-                          ),
+                          // _buildProfileTile(
+                          //   Icons.remove_red_eye_outlined,
+                          //   'Chế độ tối',
+                          // ),
                           _buildProfileTile(
                             Icons.receipt_long_outlined,
                             'Điều khoản & Điều kiện',

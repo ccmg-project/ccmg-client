@@ -167,9 +167,10 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: selected
-                  ? const Color(0xFFD6E4FF) // Xanh nhạt giống Home Page
-                  : Colors.transparent,
+              color:
+                  selected
+                      ? const Color(0xFFD6E4FF) // Xanh nhạt giống Home Page
+                      : Colors.transparent,
               borderRadius: BorderRadius.circular(20),
               border: selected ? null : Border.all(color: Colors.grey.shade300),
             ),
@@ -253,11 +254,12 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TopicLessonsPage(
-                courseId: course.id,
-                courseName: course.name,
-                topic: topic,
-              ),
+              builder:
+                  (context) => TopicLessonsPage(
+                    courseId: course.id,
+                    courseName: course.name,
+                    topic: topic,
+                  ),
             ),
           );
         },
@@ -274,21 +276,26 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 height: 160,
                 width: double.infinity,
                 color: Colors.black,
-                child: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
-                    ? Image.network(
-                        topic.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Center(
-                              child: Icon(
-                                Icons.broken_image,
-                                color: Colors.white,
+                child:
+                    topic.imageUrl != null && topic.imageUrl!.isNotEmpty
+                        ? Image.network(
+                          topic.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (context, error, stackTrace) => const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                      )
-                    : const Center(
-                        child: Icon(Icons.book, color: Colors.white, size: 50),
-                      ),
+                        )
+                        : const Center(
+                          child: Icon(
+                            Icons.book,
+                            color: Colors.white,
+                            size: 50,
+                          ),
+                        ),
               ),
             ),
 
@@ -335,11 +342,12 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => TopicLessonsPage(
-                                courseId: course.id,
-                                courseName: course.name,
-                                topic: topic,
-                              ),
+                              builder:
+                                  (context) => TopicLessonsPage(
+                                    courseId: course.id,
+                                    courseName: course.name,
+                                    topic: topic,
+                                  ),
                             ),
                           );
                         },

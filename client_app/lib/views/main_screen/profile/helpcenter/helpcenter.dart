@@ -139,12 +139,15 @@ class HelpCenterPage extends StatelessWidget {
     ];
 
     return Column(
-      children: faqs
-          .map(
-            (faq) =>
-                _buildFaqItem(title: faq["title"]!, content: faq["content"]!),
-          )
-          .toList(),
+      children:
+          faqs
+              .map(
+                (faq) => _buildFaqItem(
+                  title: faq["title"]!,
+                  content: faq["content"]!,
+                ),
+              )
+              .toList(),
     );
   }
 
@@ -216,18 +219,19 @@ class HelpCenterPage extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(20.w),
         child: Column(
-          children: contacts
-              .map(
-                (contact) => Padding(
-                  padding: EdgeInsets.only(bottom: 16.h),
-                  child: _buildContactInfo(
-                    icon: contact["icon"] as IconData,
-                    label: contact["label"] as String,
-                    value: contact["value"] as String,
-                  ),
-                ),
-              )
-              .toList(),
+          children:
+              contacts
+                  .map(
+                    (contact) => Padding(
+                      padding: EdgeInsets.only(bottom: 16.h),
+                      child: _buildContactInfo(
+                        icon: contact["icon"] as IconData,
+                        label: contact["label"] as String,
+                        value: contact["value"] as String,
+                      ),
+                    ),
+                  )
+                  .toList(),
         ),
       ),
     );

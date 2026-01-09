@@ -70,53 +70,55 @@ class _TopicDetailPageState extends State<TopicDetailPage> {
         backgroundColor: Colors.blueAccent,
       ),
       body: SafeArea(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _docEntries.isEmpty
-            ? const Center(
-                child: Text("Không có nội dung chi tiết cho chủ đề này."),
-              )
-            : Container(
-                decoration: BoxDecoration(color: Color(0xffE2E6EA)),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16.0),
-                  itemCount: _docEntries.length,
-                  itemBuilder: (context, index) {
-                    final entry = _docEntries[index];
-                    final title = entry.key;
-                    final content = entry.value?.toString() ?? "Nội dung trống";
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+        child:
+            _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _docEntries.isEmpty
+                ? const Center(
+                  child: Text("Không có nội dung chi tiết cho chủ đề này."),
+                )
+                : Container(
+                  decoration: BoxDecoration(color: Color(0xffE2E6EA)),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(16.0),
+                    itemCount: _docEntries.length,
+                    itemBuilder: (context, index) {
+                      final entry = _docEntries[index];
+                      final title = entry.key;
+                      final content =
+                          entry.value?.toString() ?? "Nội dung trống";
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                content,
-                                style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 16,
+                                const SizedBox(height: 10),
+                                Text(
+                                  content,
+                                  style: TextStyle(
+                                    color: Colors.black54,
+                                    fontSize: 16,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
       ),
     );
   }

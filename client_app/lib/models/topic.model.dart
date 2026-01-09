@@ -2,14 +2,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Topic {
-  final String id;          
+  final String id;
   final String name;
   final String description; // Mô tả về những gì sẽ học được trong topic này
   final String? imageUrl; // URL hình ảnh cho topic (nếu có)
-  final Map<String, dynamic> doc; 
+  final Map<String, dynamic> doc;
 
-  final DateTime? createdAt; 
-  final String? courseId;    
+  final DateTime? createdAt;
+  final String? courseId;
 
   Topic({
     required this.id,
@@ -26,7 +26,7 @@ class Topic {
       id: '',
       name: name,
       description: description,
-      doc: const {}, 
+      doc: const {},
       createdAt: DateTime.now(),
     );
   }
@@ -45,10 +45,9 @@ class Topic {
     } else {
       created = null;
     }
-    
-    final Map<String, dynamic> rawDoc = data['doc'] is Map
-        ? Map<String, dynamic>.from(data['doc'])
-        : {};
+
+    final Map<String, dynamic> rawDoc =
+        data['doc'] is Map ? Map<String, dynamic>.from(data['doc']) : {};
 
     // Parse description với debug logging
     final descriptionValue = data['description'];
@@ -59,18 +58,18 @@ class Topic {
       name: (data['topicName'] ?? '').toString(),
       description: description,
       imageUrl: data['imageUrl']?.toString(),
-      doc: rawDoc, 
+      doc: rawDoc,
       createdAt: created,
       courseId: courseId,
     );
   }
 
-  Map<String, dynamic> toJson({bool includeCreatedAt = true}) {  
+  Map<String, dynamic> toJson({bool includeCreatedAt = true}) {
     return {
       'topicName': name,
       'description': description,
       if (imageUrl != null) 'imageUrl': imageUrl,
-      'doc': doc, 
+      'doc': doc,
       if (includeCreatedAt && createdAt != null)
         'createdAt': Timestamp.fromDate(createdAt!),
     };
@@ -81,7 +80,7 @@ class Topic {
     String? name,
     String? description,
     String? imageUrl,
-    Map<String, dynamic>? doc, 
+    Map<String, dynamic>? doc,
     DateTime? createdAt,
     String? courseId,
   }) {

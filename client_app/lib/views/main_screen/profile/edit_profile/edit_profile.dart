@@ -197,36 +197,38 @@ class _EditProfilePageState extends State<EditProfilePage> {
         style: const TextStyle(color: Color(0xFF1E293B), fontSize: 16),
         decoration: InputDecoration(
           hintText: hintText,
-          prefixIcon: prefixIcon != null
-              ? Padding(
-                  padding: EdgeInsets.only(
-                    left: 20.w,
-                    right: 16.w,
-                    top: 20.h,
-                    bottom: 20.h,
-                  ),
-                  child: Icon(
-                    prefixIcon,
-                    color: AppColor.primaryBlue.withValues(alpha: 0.6),
-                    size: 20,
-                  ),
-                )
-              : null,
-          suffixIcon: suffixIcon != null
-              ? Padding(
-                  padding: EdgeInsets.only(
-                    left: 16.w,
-                    right: 20.w,
-                    top: 20.h,
-                    bottom: 20.h,
-                  ),
-                  child: Icon(
-                    suffixIcon,
-                    color: AppColor.primaryBlue.withValues(alpha: 0.6),
-                    size: 20,
-                  ),
-                )
-              : null,
+          prefixIcon:
+              prefixIcon != null
+                  ? Padding(
+                    padding: EdgeInsets.only(
+                      left: 20.w,
+                      right: 16.w,
+                      top: 20.h,
+                      bottom: 20.h,
+                    ),
+                    child: Icon(
+                      prefixIcon,
+                      color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                      size: 20,
+                    ),
+                  )
+                  : null,
+          suffixIcon:
+              suffixIcon != null
+                  ? Padding(
+                    padding: EdgeInsets.only(
+                      left: 16.w,
+                      right: 20.w,
+                      top: 20.h,
+                      bottom: 20.h,
+                    ),
+                    child: Icon(
+                      suffixIcon,
+                      color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                      size: 20,
+                    ),
+                  )
+                  : null,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16.r),
             borderSide: BorderSide.none,
@@ -273,17 +275,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       final updatedUser = UserModel(
         uid: _uid!,
-        userName: _nameController.text.isEmpty && _originalUser != null
-            ? _originalUser!.userName
-            : _nameController.text,
-        email: _emailController
-            .text, // Email thường không cho sửa, nhưng API đang cho phép
-        nickname: _nicknameController.text.isEmpty && _originalUser != null
-            ? _originalUser!.nickname
-            : _nicknameController.text,
-        phoneNumber: _phoneController.text.isEmpty && _originalUser != null
-            ? _originalUser!.phoneNumber
-            : _phoneController.text,
+        userName:
+            _nameController.text.isEmpty && _originalUser != null
+                ? _originalUser!.userName
+                : _nameController.text,
+        email:
+            _emailController
+                .text, // Email thường không cho sửa, nhưng API đang cho phép
+        nickname:
+            _nicknameController.text.isEmpty && _originalUser != null
+                ? _originalUser!.nickname
+                : _nicknameController.text,
+        phoneNumber:
+            _phoneController.text.isEmpty && _originalUser != null
+                ? _originalUser!.phoneNumber
+                : _phoneController.text,
         gender: _genderController.text,
         occupation: _occupationController.text,
         bod: bod,
@@ -322,33 +328,34 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (Platform.isIOS) {
       showCupertinoModalPopup(
         context: context,
-        builder: (_) => Container(
-          height: 250,
-          color: Colors.white,
-          child: Column(
-            children: [
-              SizedBox(
-                height: 200,
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.date,
-                  initialDateTime: DateTime.now(),
-                  maximumDate: DateTime.now(),
-                  minimumDate: DateTime(1900),
-                  onDateTimeChanged: (val) {
-                    setState(() {
-                      _birthdateController.text =
-                          '${val.day}/${val.month}/${val.year}';
-                    });
-                  },
-                ),
+        builder:
+            (_) => Container(
+              height: 250,
+              color: Colors.white,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 200,
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.date,
+                      initialDateTime: DateTime.now(),
+                      maximumDate: DateTime.now(),
+                      minimumDate: DateTime(1900),
+                      onDateTimeChanged: (val) {
+                        setState(() {
+                          _birthdateController.text =
+                              '${val.day}/${val.month}/${val.year}';
+                        });
+                      },
+                    ),
+                  ),
+                  CupertinoButton(
+                    child: const Text('Xong'),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
               ),
-              CupertinoButton(
-                child: const Text('Xong'),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        ),
+            ),
       );
     } else {
       final date = await showDatePicker(
@@ -356,12 +363,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
         initialDate: DateTime.now(),
         firstDate: DateTime(1900),
         lastDate: DateTime.now(),
-        builder: (context, child) => Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(primary: AppColor.primaryBlue),
-          ),
-          child: child!,
-        ),
+        builder:
+            (context, child) => Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: const ColorScheme.light(
+                  primary: AppColor.primaryBlue,
+                ),
+              ),
+              child: child!,
+            ),
       );
       if (date != null) {
         setState(() {
@@ -376,11 +386,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => _buildBottomSheetContainer([
-        {'label': 'Nam', 'icon': Icons.male},
-        {'label': 'Nữ', 'icon': Icons.female},
-        {'label': 'Khác', 'icon': Icons.transgender},
-      ], (label) => _genderController.text = label),
+      builder:
+          (context) => _buildBottomSheetContainer([
+            {'label': 'Nam', 'icon': Icons.male},
+            {'label': 'Nữ', 'icon': Icons.female},
+            {'label': 'Khác', 'icon': Icons.transgender},
+          ], (label) => _genderController.text = label),
     );
   }
 
@@ -390,13 +401,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       // Cần chỉnh lại nội dung cho phù hợp với Bất động sản
-      builder: (context) => _buildBottomSheetContainer([
-        {'label': 'Môi giới BĐS', 'icon': Icons.apartment_outlined},
-        {'label': 'Đầu tư BĐS', 'icon': Icons.account_balance_wallet_outlined},
-        {'label': 'Thẩm định viên', 'icon': Icons.grading_outlined},
-        {'label': 'Pháp lý BĐS', 'icon': Icons.gavel_outlined},
-        {'label': 'Khác', 'icon': Icons.more_horiz},
-      ], (label) => _occupationController.text = label),
+      builder:
+          (context) => _buildBottomSheetContainer([
+            {'label': 'Môi giới BĐS', 'icon': Icons.apartment_outlined},
+            {
+              'label': 'Đầu tư BĐS',
+              'icon': Icons.account_balance_wallet_outlined,
+            },
+            {'label': 'Thẩm định viên', 'icon': Icons.grading_outlined},
+            {'label': 'Pháp lý BĐS', 'icon': Icons.gavel_outlined},
+            {'label': 'Khác', 'icon': Icons.more_horiz},
+          ], (label) => _occupationController.text = label),
     );
   }
 
@@ -484,22 +499,27 @@ class _EditProfilePageState extends State<EditProfilePage> {
             fontSize: 18,
           ),
         ),
-        material: (_, __) => MaterialAppBarData(
-          backgroundColor: Colors.white,
-          elevation: 2,
-          shadowColor: Colors.black.withValues(alpha: 0.05),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF64748B)),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-        cupertino: (_, __) => CupertinoNavigationBarData(
-          backgroundColor: Colors.white,
-          leading: CupertinoNavigationBarBackButton(
-            color: const Color(0xFF64748B),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
+        material:
+            (_, __) => MaterialAppBarData(
+              backgroundColor: Colors.white,
+              elevation: 2,
+              shadowColor: Colors.black.withValues(alpha: 0.05),
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Color(0xFF64748B),
+                ),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+        cupertino:
+            (_, __) => CupertinoNavigationBarData(
+              backgroundColor: Colors.white,
+              leading: CupertinoNavigationBarBackButton(
+                color: const Color(0xFF64748B),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
       ),
       body: SafeArea(
         child: Form(
@@ -546,10 +566,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                   _nameController.text.isNotEmpty
                                       ? _nameController.text[0].toUpperCase()
                                       : (_originalUser?.userName.isNotEmpty ==
-                                                true
-                                            ? _originalUser!.userName[0]
-                                                  .toUpperCase()
-                                            : 'U'),
+                                              true
+                                          ? _originalUser!.userName[0]
+                                              .toUpperCase()
+                                          : 'U'),
                                   style: const TextStyle(
                                     fontSize: 40,
                                     fontWeight: FontWeight.bold,
@@ -607,8 +627,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   focusNode: _nameFocus,
                   hintText: _originalUser?.userName ?? 'Họ và Tên đầy đủ',
                   prefixIcon: Icons.person_outline,
-                  validator: (v) =>
-                      v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
+                  validator:
+                      (v) => v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
                 ),
                 // SizedBox(height: 16.h),
                 // _buildCustomTextField(
@@ -679,13 +699,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   child: AppButton(
                     content: "Cập nhật",
                     isLoading: _isLoading,
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            if (_formKey.currentState!.validate()) {
-                              _updateProfile();
-                            }
-                          },
+                    onPressed:
+                        _isLoading
+                            ? null
+                            : () {
+                              if (_formKey.currentState!.validate()) {
+                                _updateProfile();
+                              }
+                            },
                   ),
                 ),
                 SizedBox(height: 40.h),

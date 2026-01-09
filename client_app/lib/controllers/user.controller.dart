@@ -1,8 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-
 import 'package:client_app/models/user.model.dart';
+
+class AppUser {
+  final String userId;
+  final String? userName;
+  final String? email;
+
+  AppUser({required this.userId, this.userName, this.email});
+
+  factory AppUser.fromFirestore(Map<String, dynamic> data, String userId) {
+    return AppUser(
+      userId: userId,
+      // Ưu tiên displayName, nếu không có thì dùng userName
+      userName: (data['displayName'] ?? data['userName']) as String?,
+      email: data['email'] as String?,
+    );
+  }
+}
 
 class UserController {
   static final UserController _instance = UserController._internal();

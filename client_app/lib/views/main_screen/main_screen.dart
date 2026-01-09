@@ -3,7 +3,7 @@ import 'package:client_app/views/main_screen/exam/exam_page.dart';
 import 'package:client_app/views/main_screen/home/home_container.dart';
 import 'package:client_app/views/main_screen/my_courses/my_courses_page.dart';
 import 'package:client_app/views/main_screen/profile/profile_page.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_svg/svg.dart';
@@ -90,70 +90,71 @@ class _MainScreenState extends State<MainScreen> {
               bucket: _bucket,
               child: IndexedStack(index: _currentIndex, children: _pages),
             ),
-            bottomNavigationBar: _isDrawerOpen
-                ? null // Ẩn BottomNavigationBar khi Drawer mở
-                : BottomNavigationBar(
-                    backgroundColor: Colors.white,
-                    elevation: 8,
-                    currentIndex: _currentIndex,
-                    selectedItemColor: const Color(0xFF2196F3),
-                    unselectedItemColor: Colors.grey,
-                    selectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 11,
-                    ),
-                    type: BottomNavigationBarType.fixed,
-                    showSelectedLabels: true,
-                    showUnselectedLabels: true,
-                    selectedFontSize: 11,
-                    unselectedFontSize: 11,
-                    items: List.generate(_tabs.length, (i) {
-                      final t = _tabs[i];
-                      return BottomNavigationBarItem(
-                        icon: SvgPicture.asset(
-                          t.svgPath,
-                          width: 24,
-                          height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.grey,
-                            BlendMode.srcIn,
+            bottomNavigationBar:
+                _isDrawerOpen
+                    ? null // Ẩn BottomNavigationBar khi Drawer mở
+                    : BottomNavigationBar(
+                      backgroundColor: Colors.white,
+                      elevation: 8,
+                      currentIndex: _currentIndex,
+                      selectedItemColor: const Color(0xFF2196F3),
+                      unselectedItemColor: Colors.grey,
+                      selectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 11,
+                      ),
+                      type: BottomNavigationBarType.fixed,
+                      showSelectedLabels: true,
+                      showUnselectedLabels: true,
+                      selectedFontSize: 11,
+                      unselectedFontSize: 11,
+                      items: List.generate(_tabs.length, (i) {
+                        final t = _tabs[i];
+                        return BottomNavigationBarItem(
+                          icon: SvgPicture.asset(
+                            t.svgPath,
+                            width: 24,
+                            height: 24,
+                            colorFilter: const ColorFilter.mode(
+                              Colors.grey,
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ),
-                        activeIcon: SvgPicture.asset(
-                          t.svgPath,
-                          width: 24,
-                          height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFF2196F3),
-                            BlendMode.srcIn,
+                          activeIcon: SvgPicture.asset(
+                            t.svgPath,
+                            width: 24,
+                            height: 24,
+                            colorFilter: const ColorFilter.mode(
+                              Color(0xFF2196F3),
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ),
-                        label: t.title,
-                      );
-                    }),
-                    onTap: (i) {
-                      if (i == _currentIndex) {
-                        if (i == 0 && homeContainerKey.currentState != null) {
+                          label: t.title,
+                        );
+                      }),
+                      onTap: (i) {
+                        if (i == _currentIndex) {
+                          if (i == 0 && homeContainerKey.currentState != null) {
+                            // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
+                            (homeContainerKey.currentState as dynamic)
+                                ?.closeDrawerIfOpen();
+                          }
+                          return;
+                        }
+                        _dismissKeyboard();
+
+                        if (homeContainerKey.currentState != null) {
                           // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
                           (homeContainerKey.currentState as dynamic)
                               ?.closeDrawerIfOpen();
                         }
-                        return;
-                      }
-                      _dismissKeyboard();
-
-                      if (homeContainerKey.currentState != null) {
-                        // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
-                        (homeContainerKey.currentState as dynamic)
-                            ?.closeDrawerIfOpen();
-                      }
-                      setState(() => _currentIndex = i);
-                    },
-                  ),
+                        setState(() => _currentIndex = i);
+                      },
+                    ),
           ),
         ),
       ),

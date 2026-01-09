@@ -28,8 +28,11 @@ class _AllExamPageState extends State<AllExamPage> {
 
   Future<void> _loadExams() async {
     try {
-      // ✅ Sử dụng courseId để tải tất cả Exams
+      // print("DEBUG: Đang tải exams cho CourseID: ${widget.courseId}");
+
       final exams = await _examCtrl.getExamsByCourse(widget.courseId);
+
+      // print("DEBUG: Số lượng exam tìm thấy: ${exams.length}");
 
       if (mounted) {
         setState(() {
@@ -38,12 +41,10 @@ class _AllExamPageState extends State<AllExamPage> {
         });
       }
     } catch (e) {
+      print("❌ Lỗi thực tế: $e");
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
-      debugPrint("Lỗi tải danh sách bài thi: $e");
     }
   }
 
@@ -78,17 +79,17 @@ class _AllExamPageState extends State<AllExamPage> {
                   : _examList.isEmpty
                   ? const Center(child: Text('Khóa học này chưa có bộ đề nào.'))
                   : Expanded(
-                      child: ListView.builder(
-                        itemCount: _examList.length,
-                        itemBuilder: (context, index) {
-                          final exam = _examList[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: tagLesson(exam.name, examId: exam.id),
-                          );
-                        },
-                      ),
+                    child: ListView.builder(
+                      itemCount: _examList.length,
+                      itemBuilder: (context, index) {
+                        final exam = _examList[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: tagLesson(exam.name, examId: exam.id),
+                        );
+                      },
                     ),
+                  ),
             ],
           ),
         ),
@@ -101,16 +102,18 @@ class _AllExamPageState extends State<AllExamPage> {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: const BorderRadius.all(Radius.circular(20)),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DetailExamPage(
-              examId: examId,
-              examName: examName,
-              courseId: widget.courseId,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (_) => DetailExamPage(
+                      examId: examId,
+                      examName: examName,
+                      courseId: widget.courseId,
+                    ),
+              ),
             ),
-          ),
-        ),
         child: SizedBox(
           width: double.infinity,
           child: Row(

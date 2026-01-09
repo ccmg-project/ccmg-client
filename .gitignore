@@ -1,0 +1,15 @@
+# ignore server completely
+server/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Flutter build
+**/build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies

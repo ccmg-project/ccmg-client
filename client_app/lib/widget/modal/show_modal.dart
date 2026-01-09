@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:client_app/config/themes/app_color.dart';
@@ -9,7 +8,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../models/dictionary.model.dart';
-
 import '../youtube_video_section.dart';
 
 Future<void> showSuccessDialog(
@@ -74,10 +72,8 @@ Future<void> showSuccessDialog(
   if (autoCloseAfter != null) {
     Future.delayed(autoCloseAfter, () {
       // Tránh lỗi nếu đã đóng
-      if (context.mounted) {
-        final navigator = Navigator.of(context, rootNavigator: true);
-        if (navigator.canPop()) navigator.pop();
-      }
+      final navigator = Navigator.of(context, rootNavigator: true);
+      if (navigator.canPop()) navigator.pop();
     });
   }
 
@@ -95,6 +91,8 @@ Future<void> showRemoveBottomSheet(
   VoidCallback? onSecondary,
   bool isDismissible = true,
 }) async {
+  final theme = Theme.of(context);
+
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -275,10 +273,8 @@ Future<void> showBackModalExam(BuildContext context) async {
               ),
               SizedBox(height: 15),
               TextButton(
-                onPressed: () => {
-                  Navigator.pop(context),
-                  Navigator.pop(context),
-                },
+                onPressed:
+                    () => {Navigator.pop(context), Navigator.pop(context)},
                 child: Text(
                   "Rời đi",
                   style: TextStyle(color: AppColor.buttonprimaryCol),
@@ -291,7 +287,7 @@ Future<void> showBackModalExam(BuildContext context) async {
     },
   );
 
-  debugPrint("Dialog đã đóng xong.");
+  print("Dialog đã đóng xong.");
 }
 
 Widget _buildAnswerButton(
@@ -372,21 +368,22 @@ Future<void> showListAnswerBottomSheet(
 
                       final String? selectedOptionForQuestion =
                           selectedAnswers.length > index
-                          ? selectedAnswers[index]
-                          : null;
+                              ? selectedAnswers[index]
+                              : null;
 
                       // LƯU Ý: selectedOptionForQuestion LÀ KEY DÀI ("A. Tính pháp lý") HOẶC NULL
 
                       final bool isCurrent = index == questionIndex;
                       final bool isAnswered = selectedOptionForQuestion != null;
 
-                      final Color rowColor = isCurrent
-                          ? Colors.blue.withValues(alpha: 0.1) // Câu hiện tại
-                          : isAnswered
-                          ? AppColor.primaryBlue.withValues(
-                              alpha: 0.1,
-                            ) // MÀU CHO CÂU ĐÃ TRẢ LỜI
-                          : Colors.transparent;
+                      final Color rowColor =
+                          isCurrent
+                              ? Colors.blue.withOpacity(0.1) // Câu hiện tại
+                              : isAnswered
+                              ? AppColor.primaryBlue.withOpacity(
+                                0.1,
+                              ) // MÀU CHO CÂU ĐÃ TRẢ LỜI
+                              : Colors.transparent;
 
                       void jumpToQuestion() {
                         Navigator.pop(context);
@@ -522,7 +519,7 @@ Future<void> showSuccessModalExam(
     },
   );
 
-  debugPrint("Dialog đã đóng xong.");
+  print("Dialog đã đóng xong.");
 }
 
 Future<void> _openYoutubeApp(String url) async {
@@ -568,8 +565,7 @@ Future<void> showExplanationModal(
                 const SizedBox(height: 8),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () =>
-                        _openYoutubeApp("https://www.youtube.com/@tienkingbds"),
+                    onPressed: () => _openYoutubeApp(""),
                     icon: const Icon(Icons.open_in_new),
                     label: const Text("Mở trên YouTube"),
                   ),
@@ -704,15 +700,16 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
     super.initState();
     // 1. Khởi tạo Video (Lấy link video mp4 từ Firebase Remote Config hoặc Storage)
     // Lưu ý: link này phải là link trực tiếp dẫn tới file .mp4
-    _videoController =
-        VideoPlayerController.networkUrl(Uri.parse(widget.videoMp4Url))
-          ..initialize().then((_) {
-            if (!mounted) return;
-            setState(() {});
-            _videoController!
-              ..setLooping(true)
-              ..play();
-          });
+    _videoController = VideoPlayerController.networkUrl(
+        Uri.parse(widget.videoMp4Url),
+      )
+      ..initialize().then((_) {
+        if (!mounted) return;
+        setState(() {});
+        _videoController!
+          ..setLooping(true)
+          ..play();
+      });
 
     // 2. Đếm ngược
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -743,19 +740,20 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
             child: SizedBox.expand(
               child:
                   _videoController != null &&
-                      _videoController!.value.isInitialized
-                  ? FittedBox(
-                      fit: BoxFit
-                          .cover, // Cắt video cho tràn màn hình giống TikTok
-                      child: SizedBox(
-                        width: _videoController!.value.size.width,
-                        height: _videoController!.value.size.height,
-                        child: VideoPlayer(_videoController!),
-                      ),
-                    )
-                  : const Center(
-                      child: CircularProgressIndicator(),
-                    ), // Đang tải video
+                          _videoController!.value.isInitialized
+                      ? FittedBox(
+                        fit:
+                            BoxFit
+                                .cover, // Cắt video cho tràn màn hình giống TikTok
+                        child: SizedBox(
+                          width: _videoController!.value.size.width,
+                          height: _videoController!.value.size.height,
+                          child: VideoPlayer(_videoController!),
+                        ),
+                      )
+                      : const Center(
+                        child: CircularProgressIndicator(),
+                      ), // Đang tải video
             ),
           ),
 

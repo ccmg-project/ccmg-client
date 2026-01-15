@@ -1,9 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:riverpod/legacy.dart';
 import '../models/essay.model.dart';
 
-// 1. Định nghĩa State (Dữ liệu mà UI sẽ quan sát)
+// 1. Định nghĩa State
 class EssayState {
   final List<EssayModel> masterList;
   final List<EssayModel> filteredList;
@@ -36,7 +35,7 @@ class EssayState {
   }
 }
 
-// 2. Tạo Provider toàn cục để UI ref.watch
+// 2. Tạo Provider toàn cục
 final essayProvider = StateNotifierProvider<EssayController, EssayState>((ref) {
   return EssayController();
 });
@@ -48,32 +47,29 @@ class EssayController extends StateNotifier<EssayState> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   Future<void> fetchEssays() async {
-    debugPrint("---------- BẮT ĐẦU FETCH DỮ LIỆU ----------");
+    // Nếu đã có dữ liệu rồi thì không tải lại để tiết kiệm tài nguyên
     if (state.masterList.isNotEmpty) return;
+
     state = state.copyWith(isLoading: true);
 
     try {
-      QuerySnapshot snapshot = await _db
-          .collection('essays')
-          .orderBy('rawIndex')
-          .get();
+      // ĐÃ XÓA .orderBy('rawIndex') để tránh lỗi không tìm thấy field
+      QuerySnapshot snapshot = await _db.collection('essays').get();
+
       final list = snapshot.docs
           .map(
             (doc) => EssayModel.fromFirestore(
-              doc.data() as Map<String, dynamic>,
-              doc.id,
-            ),
-          )
+          doc.data() as Map<String, dynamic>,
+          doc.id,
+        ),
+      )
           .toList();
 
-      debugPrint("Tổng số câu tải về: ${list.length}"); // Dòng này quan trọng
-      debugPrint(
-        "Các Group hiện có: ${list.map((e) => e.group).toSet()}",
-      ); // Xem có bao nhiêu loại group
-
       state = state.copyWith(masterList: list, isLoading: false);
-      applyFilter(); // Lọc mặc định sau khi tải xong
+      applyFilter(); // Lọc mặc định theo Group hiện tại
     } catch (e) {
+      // In lỗi ra console để debug nếu fetch thất bại
+      print("Lỗi khi fetch essays: $e");
       state = state.copyWith(isLoading: false);
     }
   }
@@ -84,8 +80,7 @@ class EssayController extends StateNotifier<EssayState> {
 
     final filtered = state.masterList.where((item) {
       final matchesGroup = item.group == grp;
-      final matchesSearch =
-          query.isEmpty ||
+      final matchesSearch = query.isEmpty ||
           item.content.toLowerCase().contains(query) ||
           item.keywords.any((k) => k.toLowerCase().contains(query));
       return matchesGroup && matchesSearch;

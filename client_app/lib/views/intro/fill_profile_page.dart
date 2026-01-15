@@ -87,7 +87,6 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       );
       return;
     }
-
     if (!formOk) return;
 
     setState(() => _loading = true);
@@ -101,8 +100,9 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
             userName: _nameController.text.trim(),
             bod: _selectedDate!,
             gender: _selectedGender!,
-            phone: _phoneController.text
-                .trim(), // Thêm trường phone vào UserModel và hàm register
+            phone:
+                _phoneController.text
+                    .trim(), // Thêm trường phone vào UserModel và hàm register
           );
 
       if (!mounted) return;
@@ -129,7 +129,6 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       if (mounted) setState(() => _loading = false);
     }
   }
-
   // --- BUILD METHOD ---
 
   @override
@@ -179,7 +178,6 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
 
                   _textFieldEmail(context), // Email (Hiển thị)
                   const SizedBox(height: 16),
-
                   _textFieldPhoneNum(context), // Số điện thoại (phone)
                   const SizedBox(height: 16),
 
@@ -189,9 +187,8 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 25),
                     child: AppButton(
-                      content: _loading
-                          ? 'Processing...'
-                          : 'Complete Registration',
+                      content:
+                          _loading ? 'Processing...' : 'Complete Registration',
                       onPressed: _onFinishSignup,
                     ),
                   ),
@@ -302,9 +299,10 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
         onTap: _loading ? null : () => _selectDate(context),
         child: InputDecorator(
           decoration: _inputDecoration(
-            hint: _selectedDate == null
-                ? 'Date of Birth'
-                : DateFormat('dd/MM/yyyy').format(_selectedDate!),
+            hint:
+                _selectedDate == null
+                    ? 'Date of Birth'
+                    : DateFormat('dd/MM/yyyy').format(_selectedDate!),
             prefix: const Icon(Iconsax.calendar, color: AppColor.textpriCol),
           ).copyWith(enabled: true),
           child: Padding(
@@ -317,9 +315,10 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
                   : DateFormat('dd/MM/yyyy').format(_selectedDate!),
               style: TextStyle(
                 // Đổi màu nếu là placeholder (chưa chọn)
-                color: _selectedDate == null
-                    ? AppColor.textpriCol.withValues(alpha: 0.6)
-                    : AppColor.textpriCol,
+                color:
+                    _selectedDate == null
+                        ? AppColor.textpriCol.withValues(alpha: 0.6)
+                        : AppColor.textpriCol,
                 fontSize: 16, // Đảm bảo kích thước chữ phù hợp
               ),
             ),
@@ -337,46 +336,47 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
           'Gender',
           style: TextStyle(color: AppColor.textpriCol),
         ),
-        decoration:
-            _inputDecoration(
-              hint: 'Gender',
-              prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
-              suffix: const Icon(
-                Iconsax.arrow_down_1,
-                color: AppColor.textpriCol,
-                size: 20,
-              ),
-            ).copyWith(
-              suffixIcon: const Padding(
-                padding: EdgeInsets.only(right: 12.0),
-                child: Icon(
-                  Iconsax.arrow_down_1,
-                  color: AppColor.textpriCol,
-                  size: 20,
-                ),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 14,
-                horizontal: 12,
-              ),
+        decoration: _inputDecoration(
+          hint: 'Gender',
+          prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
+          suffix: const Icon(
+            Iconsax.arrow_down_1,
+            color: AppColor.textpriCol,
+            size: 20,
+          ),
+        ).copyWith(
+          suffixIcon: const Padding(
+            padding: EdgeInsets.only(right: 12.0),
+            child: Icon(
+              Iconsax.arrow_down_1,
+              color: AppColor.textpriCol,
+              size: 20,
             ),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+            horizontal: 12,
+          ),
+        ),
         isExpanded: true,
-        items: _genders.map((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(
-              value,
-              style: const TextStyle(color: AppColor.textpriCol),
-            ),
-          );
-        }).toList(),
-        onChanged: _loading
-            ? null
-            : (String? newValue) {
-                setState(() {
-                  _selectedGender = newValue;
-                });
-              },
+        items:
+            _genders.map((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(
+                  value,
+                  style: const TextStyle(color: AppColor.textpriCol),
+                ),
+              );
+            }).toList(),
+        onChanged:
+            _loading
+                ? null
+                : (String? newValue) {
+                  setState(() {
+                    _selectedGender = newValue;
+                  });
+                },
         validator: (value) => value == null ? 'Please select gender' : null,
         icon:
             const SizedBox.shrink(), // Tắt icon mặc định của DropdownButtonFormField

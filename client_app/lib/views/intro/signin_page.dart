@@ -1,3 +1,5 @@
+import 'package:apptomate_custom_checkbox/apptomate_custom_checkbox.dart';
+import 'package:client_app/common/app_button.dart';
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/auth.controller.dart';
@@ -198,8 +200,9 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) =>
-                                              const ForgotPasswordEmailPage(),
+                                          builder:
+                                              (_) =>
+                                                  const ForgotPasswordEmailPage(),
                                         ),
                                       );
                                     },
@@ -235,8 +238,10 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       ), // Slate-400
                                       size: 20.sp,
                                     ),
-                                    onPressed: () =>
-                                        setState(() => _obscure = !_obscure),
+                                    onPressed:
+                                        () => setState(
+                                          () => _obscure = !_obscure,
+                                        ),
                                   ),
                                 ),
                                 validator: _validatePwd,
@@ -262,23 +267,24 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                   ),
-                                  child: _loading
-                                      ? SizedBox(
-                                          height: 20.h,
-                                          width: 20.h,
-                                          child:
-                                              const CircularProgressIndicator(
-                                                color: Colors.white,
-                                                strokeWidth: 2,
-                                              ),
-                                        )
-                                      : Text(
-                                          "Đăng nhập",
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w600,
+                                  child:
+                                      _loading
+                                          ? SizedBox(
+                                            height: 20.h,
+                                            width: 20.h,
+                                            child:
+                                                const CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                  strokeWidth: 2,
+                                                ),
+                                          )
+                                          : Text(
+                                            "Đăng nhập",
+                                            style: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
-                                        ),
                                 ),
                               ),
 
@@ -426,11 +432,12 @@ class _SigninPageState extends ConsumerState<SigninPage> {
           ),
           child: Image.asset(
             'assets/logo/Logo_CCMG_V4.png',
-            errorBuilder: (_, __, ___) => Icon(
-              Icons.school_rounded,
-              size: 40.sp,
-              color: AppColor.buttonprimaryCol,
-            ),
+            errorBuilder:
+                (_, __, ___) => Icon(
+                  Icons.school_rounded,
+                  size: 40.sp,
+                  color: AppColor.buttonprimaryCol,
+                ),
           ),
         ),
         SizedBox(height: 16.h),

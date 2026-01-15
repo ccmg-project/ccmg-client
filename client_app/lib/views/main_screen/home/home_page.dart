@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:client_app/models/topic.model.dart'; 
+import 'package:client_app/models/topic.model.dart';
 
 class HomePage extends StatefulWidget {
   final void Function()? onOpenDrawer;
@@ -91,9 +91,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildAppBarContent(BuildContext context, bool isDrawerOpen) {
-    final title = _loading
-        ? 'Chào, ...'
-        : 'Chào, ${_displayName.isEmpty ? "Người dùng" : _displayName}';
+    final title =
+        _loading
+            ? 'Chào, ...'
+            : 'Chào, ${_displayName.isEmpty ? "Người dùng" : _displayName}';
 
     return Row(
       children: [
@@ -159,7 +160,8 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
+          height:
+              40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _danhSachKhoaHoc.length,
@@ -180,13 +182,11 @@ class _HomePageState extends State<HomePage> {
                     Text(
                       course.name,
                       style: TextStyle(
-                        color: selected
-                            ? AppColor.buttonprimaryCol
-                            : Colors.grey,
+                        color:
+                            selected ? AppColor.buttonprimaryCol : Colors.grey,
                         fontSize: 15.sp,
-                        fontWeight: selected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                        fontWeight:
+                            selected ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                     if (selected)
@@ -213,10 +213,11 @@ class _HomePageState extends State<HomePage> {
 
     // Tạo danh sách tên Chủ đề duy nhất từ _tatCaChuDeHienTai
     // Ví dụ: ["Topic 1", "Topic 1", "Topic 2"] -> ["Topic 1", "Topic 2"]
-    final List<String> tenChuDeDuyNhat = _tatCaChuDeHienTai
-        .map((t) => t.name)
-        .toSet() // Lấy các phần tử duy nhất
-        .toList();
+    final List<String> tenChuDeDuyNhat =
+        _tatCaChuDeHienTai
+            .map((t) => t.name)
+            .toSet() // Lấy các phần tử duy nhất
+            .toList();
 
     if (tenChuDeDuyNhat.isEmpty) {
       return const Padding(
@@ -252,8 +253,8 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 40
-              .h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
+          height:
+              40.h, // ✅ Tăng height từ 28 lên 40 để phù hợp với minimumSize và tránh overflow
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: tenChuDeDuyNhat.length, // ✅ Dùng danh sách tên DUY NHẤT
@@ -270,9 +271,10 @@ class _HomePageState extends State<HomePage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: selected
-                        ? const Color(0xFFD6E4FF)
-                        : Colors.transparent, // Màu xanh nhạt khi chọn
+                    color:
+                        selected
+                            ? const Color(0xFFD6E4FF)
+                            : Colors.transparent, // Màu xanh nhạt khi chọn
                     borderRadius: BorderRadius.circular(20),
                     // border: Border.all(color: selected ? Colors.blue : Colors.transparent)
                   ),
@@ -331,21 +333,26 @@ class _HomePageState extends State<HomePage> {
                 height: 140.h,
                 width: double.infinity,
                 color: Colors.black,
-                child: topic.imageUrl != null && topic.imageUrl!.isNotEmpty
-                    ? Image.network(
-                        topic.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Center(
-                              child: Icon(
-                                Icons.broken_image,
-                                color: Colors.white,
+                child:
+                    topic.imageUrl != null && topic.imageUrl!.isNotEmpty
+                        ? Image.network(
+                          topic.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (context, error, stackTrace) => const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                      )
-                    : const Center(
-                        child: Icon(Icons.book, color: Colors.white, size: 40),
-                      ),
+                        )
+                        : const Center(
+                          child: Icon(
+                            Icons.book,
+                            color: Colors.white,
+                            size: 40,
+                          ),
+                        ),
               ),
             ),
 
@@ -585,27 +592,27 @@ class _HomePageState extends State<HomePage> {
     final bool isDrawerOpen = scaffold?.isDrawerOpen ?? false;
 
     // 1. Xác định tên Khóa học cha
-    final String currentCourseName = _danhSachKhoaHoc.isNotEmpty
-        ? _danhSachKhoaHoc[_selectedCourseIndex].name
-        : 'Không có Khóa học';
+    final String currentCourseName =
+        _danhSachKhoaHoc.isNotEmpty
+            ? _danhSachKhoaHoc[_selectedCourseIndex].name
+            : 'Không có Khóa học';
 
     // 2. Lấy danh sách TÊN Chủ đề DUY NHẤT để tìm Tên Chủ đề được chọn
-    final List<String> tenChuDeDuyNhat = _tatCaChuDeHienTai
-        .map((t) => t.name)
-        .toSet()
-        .toList();
+    final List<String> tenChuDeDuyNhat =
+        _tatCaChuDeHienTai.map((t) => t.name).toSet().toList();
 
     // 3. Xác định Tên Chủ đề đang được chọn (dựa trên index của danh sách TÊN DUY NHẤT)
     final String tenChuDeDuocChon =
         tenChuDeDuyNhat.isNotEmpty &&
-            _selectedTopicIndex < tenChuDeDuyNhat.length
-        ? tenChuDeDuyNhat[_selectedTopicIndex]
-        : '';
+                _selectedTopicIndex < tenChuDeDuyNhat.length
+            ? tenChuDeDuyNhat[_selectedTopicIndex]
+            : '';
 
     // 4. LỌC danh sách TẤT CẢ Chủ đề để chỉ lấy những Chủ đề có tên khớp
-    final List<Topic> chuDeDaLoc = _tatCaChuDeHienTai
-        .where((topic) => topic.name == tenChuDeDuocChon)
-        .toList();
+    final List<Topic> chuDeDaLoc =
+        _tatCaChuDeHienTai
+            .where((topic) => topic.name == tenChuDeDuocChon)
+            .toList();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -665,8 +672,8 @@ class _HomePageState extends State<HomePage> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: chuDeDaLoc.length,
-                            separatorBuilder: (context, index) =>
-                                SizedBox(width: 15.w),
+                            separatorBuilder:
+                                (context, index) => SizedBox(width: 15.w),
                             padding: const EdgeInsets.only(
                               bottom: 10,
                               left: 2,
@@ -686,11 +693,12 @@ class _HomePageState extends State<HomePage> {
                                       _danhSachKhoaHoc[_selectedCourseIndex];
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => TopicLessonsPage(
-                                        courseId: course.id,
-                                        courseName: course.name,
-                                        topic: topicDaLoc,
-                                      ),
+                                      builder:
+                                          (context) => TopicLessonsPage(
+                                            courseId: course.id,
+                                            courseName: course.name,
+                                            topic: topicDaLoc,
+                                          ),
                                     ),
                                   );
                                 },

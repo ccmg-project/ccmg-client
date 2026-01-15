@@ -16,9 +16,8 @@ class CourseController {
       _db.collection('courses');
 
   Future<List<Course>> getAllCourses() async {
-    final snapshot = await _coursesCol
-        .orderBy('createdAt', descending: false)
-        .get();
+    final snapshot =
+        await _coursesCol.orderBy('createdAt', descending: false).get();
 
     return snapshot.docs.map((doc) => Course.fromFirestore(doc)).toList();
   }
@@ -26,9 +25,8 @@ class CourseController {
   Future<List<Topic>> getTopicsByCourse(String courseId) async {
     final topicsRef = _coursesCol.doc(courseId).collection('topics');
 
-    final snapshot = await topicsRef
-        .orderBy('createdAt', descending: false)
-        .get();
+    final snapshot =
+        await topicsRef.orderBy('createdAt', descending: false).get();
 
     return snapshot.docs
         .map((doc) => Topic.fromFirestore(doc, courseId: courseId))
@@ -89,7 +87,6 @@ class CourseController {
 
     for (var course in allCourses) {
       final examName = await _examCtrl.getFirstExamName(course.id);
-
       results.add({
         'courseId': course.id,
         'courseName': course.name,

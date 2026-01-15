@@ -10,6 +10,7 @@ class ExamHistory {
   final int correctCount;
   final int totalQuestions;
   final int timeTakenSeconds;
+  final Map<String, String?> userAnswers;
 
   ExamHistory({
     required this.id,
@@ -20,6 +21,7 @@ class ExamHistory {
     required this.correctCount,
     required this.totalQuestions,
     required this.timeTakenSeconds,
+    required this.userAnswers,
   });
 
   Map<String, dynamic> toMap() {
@@ -30,19 +32,25 @@ class ExamHistory {
       'correctCount': correctCount,
       'totalQuestions': totalQuestions,
       'timeTakenSeconds': timeTakenSeconds,
+      'userAnswers': userAnswers,
     };
   }
 
   factory ExamHistory.fromMap(String id, Map<String, dynamic> data) {
-    return ExamHistory( // Gọi constructor đã định nghĩa ở trên
+    return ExamHistory(
+      // Gọi constructor đã định nghĩa ở trên
       id: id,
       userId: data['userId'] as String? ?? '',
       examId: data['examId'] as String? ?? '',
-      submissionTime: (data['submissionTime'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      submissionTime:
+          (data['submissionTime'] as Timestamp?)?.toDate() ?? DateTime.now(),
       score: (data['score'] as num? ?? 0).toInt(),
       correctCount: (data['correctCount'] as num? ?? 0).toInt(),
       totalQuestions: (data['totalQuestions'] as num? ?? 0).toInt(),
       timeTakenSeconds: (data['timeTakenSeconds'] as num? ?? 0).toInt(),
+      userAnswers: Map<String, String?>.from(
+        data['userAnswers'] ?? {},
+      ), // Lấy từ DB
     );
   }
 }

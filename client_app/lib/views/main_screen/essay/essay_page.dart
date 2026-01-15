@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../controllers/essay.controller.dart';
-import '../../../config/themes/app_color.dart'; // Đảm bảo đúng đường dẫn file AppColor
+import '../../../config/themes/app_color.dart';
 import 'essay_detail.dart';
 
 class EssayPage extends ConsumerStatefulWidget {
@@ -27,62 +27,60 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     final notifier = ref.read(essayProvider.notifier);
 
     return Scaffold(
-      backgroundColor: Colors.white, // Sử dụng màu nền sáng
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           "Ôn thi Tự luận",
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColor.textpriCol,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
         elevation: 0,
-        automaticallyImplyLeading: false, // Tắt mặc định
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: Colors.white,
         bottom: PreferredSize(
-          preferredSize: Size.fromHeight(120.h),
+          preferredSize: Size.fromHeight(115.h),
           child: Column(
             children: [
-              // --- THANH TÌM KIẾM --- //
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => notifier.applyFilter(search: val),
-                  style: const TextStyle(color: Colors.black),
+                  style: const TextStyle(color: AppColor.textpriCol),
                   decoration: InputDecoration(
-                    hintText: "Tìm kiếm bài tự luận...",
-                    hintStyle: TextStyle(
-                      color: Colors.grey[400],
-                      fontSize: 14.sp,
+                    hintText: "Tìm danh mục hoặc nội dung...",
+                    hintStyle: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColor.buttonprimaryCol,
                     ),
-                    prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.grey),
-                            onPressed: () {
-                              _searchController.clear();
-                              notifier.applyFilter(search: "");
-                              FocusScope.of(context).unfocus();
-                            },
-                          )
+                      icon: const Icon(Icons.clear, color: Colors.grey),
+                      onPressed: () {
+                        _searchController.clear();
+                        notifier.applyFilter(search: "");
+                        FocusScope.of(context).unfocus();
+                      },
+                    )
                         : null,
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: Colors.grey[100],
                     contentPadding: EdgeInsets.symmetric(
-                      vertical: 12.h,
+                      vertical: 0,
                       horizontal: 16.w,
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30.r),
-                      borderSide: BorderSide(color: Colors.grey.shade200),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30.r),
-                      borderSide: BorderSide(color: AppColor.buttonprimaryCol),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
               ),
-              // --- TABS ---
               Row(
                 children: [
                   _tabButton("Kiến thức cơ sở", state.currentGroup),
@@ -95,38 +93,35 @@ class _EssayPageState extends ConsumerState<EssayPage> {
       ),
       body: state.isLoading
           ? const Center(
-              child: CircularProgressIndicator(
-                color: AppColor.buttonprimaryCol,
-              ),
-            )
+        child: CircularProgressIndicator(
+          color: AppColor.buttonprimaryCol,
+        ),
+      )
           : state.filteredList.isEmpty
           ? _buildEmptyState()
           : ListView.separated(
-              padding: EdgeInsets.all(16.w),
-              itemCount: state.filteredList.length,
-              separatorBuilder: (context, index) => SizedBox(height: 14.h),
-              itemBuilder: (context, index) {
-                final item = state.filteredList[index];
-                return _buildEssayCard(item, state, notifier);
-              },
-            ),
+        padding: EdgeInsets.all(16.w),
+        itemCount: state.filteredList.length,
+        separatorBuilder: (context, index) => SizedBox(height: 14.h),
+        itemBuilder: (context, index) {
+          final item = state.filteredList[index];
+          // Truyền index + 1 để hiển thị số thứ tự thay cho rawIndex
+          return _buildEssayCard(item, index + 1);
+        },
+      ),
     );
   }
 
-  Widget _buildEssayCard(dynamic item, dynamic state, dynamic notifier) {
-    // Lấy tiến độ từ controller
-    final progress = notifier.getProgress(item.id, item.keywords.length);
-
+  Widget _buildEssayCard(dynamic item, int displayIndex) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15.r),
-        border: Border.all(color: Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
-            color: AppColor.textpriCol.withValues(alpha: 0.04),
-            blurRadius: 15,
-            offset: const Offset(0, 6),
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -149,11 +144,11 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                       vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColor.buttonprimaryCol.withValues(alpha: 0.1),
+                      color: AppColor.buttonprimaryCol.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
-                      "Câu ${item.rawIndex}",
+                      "Câu $displayIndex", // Sử dụng số thứ tự tự động
                       style: TextStyle(
                         color: AppColor.buttonprimaryCol,
                         fontWeight: FontWeight.bold,
@@ -167,20 +162,13 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                       item.category,
                       style: TextStyle(
                         fontSize: 13.sp,
-                        color: AppColor.textpriCol.withValues(alpha: 0.7),
+                        color: AppColor.textpriCol.withOpacity(0.7),
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  // Icon trạng thái hoàn thành
-                  if (progress == 1.0)
-                    const Icon(
-                      Icons.check_circle,
-                      color: AppColor.buttomSecondCol,
-                      size: 20,
-                    ),
                 ],
               ),
               SizedBox(height: 10.h),
@@ -193,21 +181,6 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   color: AppColor.textpriCol,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 12.h),
-              // Thanh tiến độ nhỏ dưới mỗi card
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4.r),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 4.h,
-                  backgroundColor: Colors.grey[100],
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    progress == 1.0
-                        ? AppColor.buttomSecondCol
-                        : AppColor.buttonprimaryCol,
-                  ),
                 ),
               ),
             ],
@@ -240,24 +213,27 @@ class _EssayPageState extends ConsumerState<EssayPage> {
   Widget _tabButton(String group, String currentGroup) {
     bool isSelected = currentGroup == group;
     return Expanded(
-      child: GestureDetector(
+      child: InkWell(
         onTap: () {
           ref.read(essayProvider.notifier).applyFilter(group: group);
           _searchController.clear();
         },
         child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 5.w),
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(vertical: 12.h),
+          padding: EdgeInsets.symmetric(vertical: 14.h),
           decoration: BoxDecoration(
-            color: isSelected ? AppColor.buttonprimaryCol : Colors.grey[100],
-            borderRadius: BorderRadius.circular(30.r),
+            border: Border(
+              bottom: BorderSide(
+                color: isSelected ? AppColor.buttonprimaryCol : Colors.transparent,
+                width: 3,
+              ),
+            ),
           ),
           child: Text(
             group,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.grey[600],
-              fontWeight: FontWeight.bold,
+              color: isSelected ? AppColor.buttonprimaryCol : Colors.grey,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               fontSize: 14.sp,
             ),
           ),

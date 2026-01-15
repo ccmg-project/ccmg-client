@@ -81,8 +81,8 @@ class OptPage extends StatelessWidget {
         const SizedBox(width: 5),
         TextButton(
           style: TextButton.styleFrom(
-            padding: EdgeInsets.zero, 
-            minimumSize: Size(0, 0), 
+            padding: EdgeInsets.zero,
+            minimumSize: Size(0, 0),
             tapTargetSize:
                 MaterialTapTargetSize.shrinkWrap, // 🔹 giảm vùng nhấn
           ),

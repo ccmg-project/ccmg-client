@@ -1,7 +1,6 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/main_screen/exam/review_exam_page.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../controllers/exam.controller.dart';
@@ -50,23 +49,22 @@ class _TotalExamPageState extends State<TotalExamPage> {
     final int correctAnswers = widget.correctAnswers;
     final int timeSpentSeconds = widget.timeSpentSeconds;
 
-    final double percentage = totalQuestions > 0
-        ? (correctAnswers / totalQuestions) * 100
-        : 0;
+    final double percentage =
+        totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
     final int score = percentage.round();
 
     try {
       await _examController.saveExamResult(
         examId: widget.examId,
-        score: score,
         correctCount: correctAnswers,
         totalQuestions: totalQuestions,
         timeTakenSeconds: timeSpentSeconds,
+        userAnswers: widget.userAnswers,
       );
-      debugPrint("Lưu kết quả bài thi thành công vào Firestore!");
+      print("Lưu kết quả bài thi thành công vào Firestore!");
     } catch (e) {
       // Thường xảy ra nếu người dùng chưa đăng nhập
-      debugPrint("LỖI: Không thể lưu kết quả bài thi: $e");
+      print("LỖI: Không thể lưu kết quả bài thi: $e");
     }
   }
 
@@ -82,9 +80,8 @@ class _TotalExamPageState extends State<TotalExamPage> {
     final int totalQuestions = widget.totalQuestions;
     final int correctAnswers = widget.correctAnswers;
     final int wrongAnswers = totalQuestions - correctAnswers;
-    final double percentage = totalQuestions > 0
-        ? (correctAnswers / totalQuestions) * 100
-        : 0;
+    final double percentage =
+        totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
 
     return Scaffold(
       backgroundColor: const Color(0xffD9D9D9),
@@ -202,16 +199,19 @@ class _TotalExamPageState extends State<TotalExamPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
               child: ElevatedButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ReviewExamPage(
-                      courseId: widget.courseId,
-                      examId: widget.examId,
-                      userAnswers: widget.userAnswers,
+                onPressed:
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder:
+                            (_) => ReviewExamPage(
+                              courseId: widget.courseId,
+                              examId: widget.examId,
+                              userAnswers: widget.userAnswers,
+                              examName: widget.examName,
+                            ),
+                      ),
                     ),
-                  ),
-                ),
                 // ... (Phần nút giữ nguyên)
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColor.buttonprimaryCol,

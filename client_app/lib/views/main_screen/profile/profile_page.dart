@@ -22,12 +22,13 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       body: StreamBuilder<DocumentSnapshot>(
-        stream: uid != null
-            ? FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(uid)
-                  .snapshots()
-            : null,
+        stream:
+            uid != null
+                ? FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(uid)
+                    .snapshots()
+                : null,
         builder: (context, snapshot) {
           // Default data while loading or if error
           String userName = 'User';
@@ -215,8 +216,9 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      EditProfilePage(user: userModel),
+                                  builder:
+                                      (context) =>
+                                          EditProfilePage(user: userModel),
                                 ),
                               );
                             },
@@ -228,8 +230,8 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const GeneralSettingsPage(),
+                                  builder:
+                                      (context) => const GeneralSettingsPage(),
                                 ),
                               );
                             },
@@ -241,8 +243,9 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const NotificationSettingPage(),
+                                  builder:
+                                      (context) =>
+                                          const NotificationSettingPage(),
                                 ),
                               );
                             },
@@ -267,8 +270,8 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const LanguageSettingsPage(),
+                                  builder:
+                                      (context) => const LanguageSettingsPage(),
                                 ),
                               );
                             },
@@ -285,8 +288,8 @@ class ProfilePage extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   // SỬA DỤNG TRANG MỚI
-                                  builder: (context) =>
-                                      const TermsConditionPage(),
+                                  builder:
+                                      (context) => const TermsConditionPage(),
                                 ),
                               );
                             },

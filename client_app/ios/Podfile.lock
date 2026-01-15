@@ -1194,7 +1194,7 @@ PODS:
   - BoringSSL-GRPC/Implementation (0.0.37):
     - BoringSSL-GRPC/Interface (= 0.0.37)
   - BoringSSL-GRPC/Interface (0.0.37)
-  - cloud_firestore (6.1.0):
+  - cloud_firestore (6.1.1):
     - Firebase/Firestore (= 12.6.0)
     - firebase_core
     - Flutter
@@ -1212,7 +1212,7 @@ PODS:
   - Firebase/RemoteConfig (12.6.0):
     - Firebase/CoreOnly
     - FirebaseRemoteConfig (~> 12.6.0)
-  - firebase_auth (6.1.2):
+  - firebase_auth (6.1.3):
     - Firebase/Auth (= 12.6.0)
     - firebase_core
     - Flutter
@@ -1471,9 +1471,6 @@ PODS:
   - video_player_avfoundation (0.0.1):
     - Flutter
     - FlutterMacOS
-  - webview_flutter_wkwebview (0.0.1):
-    - Flutter
-    - FlutterMacOS
 
 DEPENDENCIES:
   - cloud_firestore (from `.symlinks/plugins/cloud_firestore/ios`)
@@ -1487,7 +1484,6 @@ DEPENDENCIES:
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
   - video_player_avfoundation (from `.symlinks/plugins/video_player_avfoundation/darwin`)
-  - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
 SPEC REPOS:
   trunk:
@@ -1541,15 +1537,13 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/url_launcher_ios/ios"
   video_player_avfoundation:
     :path: ".symlinks/plugins/video_player_avfoundation/darwin"
-  webview_flutter_wkwebview:
-    :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
   abseil: a05cc83bf02079535e17169a73c5be5ba47f714b
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
-  cloud_firestore: ddbff1cbe00f46836ff902f3a1001bfc43418bb0
+  cloud_firestore: 2b3de8a37fcb4eb60f0be0af6b2c18d03410053a
   Firebase: a451a7b61536298fd5cbfe3a746fd40443a50679
-  firebase_auth: 627fd32c94fdf6eafb1f79502c2d3cff79ddd0d2
+  firebase_auth: c90f1b17fe53a1e9a63222d0b2f33256879b1a92
   firebase_core: 7ca5e04fc97329a2245376eba53c5bed113ca21e
   firebase_remote_config: 45d275171069bbf994bb790b0cce6f8581532a23
   FirebaseABTesting: 119f0a2b2e68b1ae05d248c5adb2455f148f20c1
@@ -1583,7 +1577,6 @@ SPEC CHECKSUMS:
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
   url_launcher_ios: bb13df5870e8c4234ca12609d04010a21be43dfa
   video_player_avfoundation: 7993f492ae0bd77edaea24d9dc051d8bb2cd7c86
-  webview_flutter_wkwebview: 29eb20d43355b48fe7d07113835b9128f84e3af4
 
 PODFILE CHECKSUM: 63e404f3c75db03cc264551e5d0c4e4cadba5f61
 

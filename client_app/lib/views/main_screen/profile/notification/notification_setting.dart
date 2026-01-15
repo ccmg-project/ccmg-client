@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
-class NotificationSettingPage extends StatefulWidget{
+class NotificationSettingPage extends StatefulWidget {
   const NotificationSettingPage({super.key});
 
   @override
   State<NotificationSettingPage> createState() => _NotificationSettingPage();
 }
 
-class _NotificationSettingPage extends State<NotificationSettingPage>{
+class _NotificationSettingPage extends State<NotificationSettingPage> {
   // --- Màu chủ đạo (Đã đổi từ xanh lá sang Xanh Dương) ---
   final Color primaryColor = const Color(0xFF1877F2); // Màu xanh dương chính
   final Color primaryDarkColor = const Color(0xFF0961F5); // Màu xanh dương đậm
 
   // --- 1. Trạng thái cho THÔNG BÁO ĐẨY (PUSH NOTIFICATIONS) ---
-  bool _pushNewTest = true;        // Bài thi mới
-  bool _pushExpired = true;        // Hết hạn gói ôn
-  bool _pushDailySummary = false;  // Tổng kết học tập
-  bool _pushPromotion = true;      // Khuyến mãi
+  bool _pushNewTest = true; // Bài thi mới
+  bool _pushExpired = true; // Hết hạn gói ôn
+  bool _pushDailySummary = false; // Tổng kết học tập
+  bool _pushPromotion = true; // Khuyến mãi
 
   // --- 2. Trạng thái cho THÔNG BÁO EMAIL ---
   bool _emailNewsletter = true;
@@ -25,15 +25,18 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
   bool _emailSystem = false;
 
   // --- 3. Trạng thái cho THÔNG BÁO SMS (Giữ nguyên hoặc đơn giản hóa) ---
-  bool _smsOTP = true;         // Mã OTP
-  bool _smsEmergency = true;   // Khẩn cấp (ít dùng)
+  bool _smsOTP = true; // Mã OTP
+  bool _smsEmergency = true; // Khẩn cấp (ít dùng)
 
   // --- 4. Trạng thái cho THỜI GIAN NHẮC NHỞ MỤC TIÊU ---
   String _targetReminderTime = '19:00 hàng ngày';
   final List<String> _reminderOptions = [
-    'Không nhắc', '18:00 hàng ngày', '19:00 hàng ngày', '20:00 hàng ngày', '21:00 hàng ngày'
+    'Không nhắc',
+    '18:00 hàng ngày',
+    '19:00 hàng ngày',
+    '20:00 hàng ngày',
+    '21:00 hàng ngày',
   ];
-
 
   // --- Widget helper cho mỗi mục Switch ---
   Widget _buildSwitchTile({
@@ -47,8 +50,17 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
       padding: EdgeInsets.only(bottom: isLast ? 0 : 8.0),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.black87)),
-        subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: Colors.grey[600])),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+        ),
         trailing: Switch(
           value: value,
           onChanged: onChanged,
@@ -71,7 +83,11 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
           padding: const EdgeInsets.only(top: 20, bottom: 8, left: 8),
           child: Text(
             title,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryDarkColor),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: primaryDarkColor,
+            ),
           ),
         ),
         Card(
@@ -82,9 +98,7 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Column(
-              children: children,
-            ),
+            child: Column(children: children),
           ),
         ),
       ],
@@ -104,26 +118,36 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
       padding: EdgeInsets.only(bottom: isLast ? 0 : 4.0),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.black87)),
-        subtitle: Text(subtitle, style: TextStyle(fontSize: 13, color: Colors.grey)),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            color: Colors.black87,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(fontSize: 13, color: Colors.grey),
+        ),
         trailing: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: value,
             icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-            style: TextStyle(fontSize: 15, color: primaryDarkColor, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 15,
+              color: primaryDarkColor,
+              fontWeight: FontWeight.w600,
+            ),
             onChanged: onChanged,
-            items: options.map<DropdownMenuItem<String>>((String val) {
-              return DropdownMenuItem<String>(
-                value: val,
-                child: Text(val),
-              );
-            }).toList(),
+            items:
+                options.map<DropdownMenuItem<String>>((String val) {
+                  return DropdownMenuItem<String>(value: val, child: Text(val));
+                }).toList(),
           ),
         ),
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +164,6 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-
             // --- 1. KHỐI THÔNG BÁO ĐẨY (PUSH NOTIFICATIONS) ---
             _buildSettingsBlock(
               title: "Thông báo Đẩy (Push)",
@@ -241,7 +264,8 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
                 // Thời gian nhắc nhở ôn tập
                 _buildDropdownTile(
                   title: 'Thời gian nhắc nhở ôn tập',
-                  subtitle: 'Nhận thông báo push/email vào thời điểm này để bắt đầu học',
+                  subtitle:
+                      'Nhận thông báo push/email vào thời điểm này để bắt đầu học',
                   value: _targetReminderTime,
                   options: _reminderOptions,
                   onChanged: (String? newValue) {
@@ -259,5 +283,4 @@ class _NotificationSettingPage extends State<NotificationSettingPage>{
       ),
     );
   }
-
 }

@@ -70,13 +70,13 @@ class _SignupPageState extends State<SignupPage> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => FillProfilePage(
-          email: _emailController.text.trim(),
-          password: _pwdController.text,
-        ),
+        builder:
+            (_) => FillProfilePage(
+              email: _emailController.text.trim(),
+              password: _pwdController.text,
+            ),
       ),
     );
-
     setState(() => _loading = false);
   }
 
@@ -194,8 +194,10 @@ class _SignupPageState extends State<SignupPage> {
                                       color: const Color(0xFF94A3B8),
                                       size: 20.sp,
                                     ),
-                                    onPressed: () =>
-                                        setState(() => _obscure = !_obscure),
+                                    onPressed:
+                                        () => setState(
+                                          () => _obscure = !_obscure,
+                                        ),
                                   ),
                                 ),
                                 validator: _validatePwd,
@@ -220,8 +222,10 @@ class _SignupPageState extends State<SignupPage> {
                                       color: const Color(0xFF94A3B8),
                                       size: 20.sp,
                                     ),
-                                    onPressed: () =>
-                                        setState(() => _obscure = !_obscure),
+                                    onPressed:
+                                        () => setState(
+                                          () => _obscure = !_obscure,
+                                        ),
                                   ),
                                 ),
                                 validator: _validateConfirmPwd,
@@ -235,8 +239,9 @@ class _SignupPageState extends State<SignupPage> {
                                     padding: EdgeInsets.zero,
                                     activeColor: AppColor.buttonprimaryCol,
                                     value: _agree,
-                                    onChanged: (value) =>
-                                        setState(() => _agree = value),
+                                    onChanged:
+                                        (value) =>
+                                            setState(() => _agree = value),
                                   ),
                                   SizedBox(width: 8.w),
                                   Expanded(
@@ -270,23 +275,24 @@ class _SignupPageState extends State<SignupPage> {
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                   ),
-                                  child: _loading
-                                      ? SizedBox(
-                                          height: 20.h,
-                                          width: 20.h,
-                                          child:
-                                              const CircularProgressIndicator(
-                                                color: Colors.white,
-                                                strokeWidth: 2,
-                                              ),
-                                        )
-                                      : Text(
-                                          "Tiếp tục",
-                                          style: TextStyle(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.w600,
+                                  child:
+                                      _loading
+                                          ? SizedBox(
+                                            height: 20.h,
+                                            width: 20.h,
+                                            child:
+                                                const CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                  strokeWidth: 2,
+                                                ),
+                                          )
+                                          : Text(
+                                            "Tiếp tục",
+                                            style: TextStyle(
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
-                                        ),
                                 ),
                               ),
 
@@ -418,11 +424,12 @@ class _SignupPageState extends State<SignupPage> {
           ),
           child: Image.asset(
             'assets/logo/Logo_CCMG_V4.png',
-            errorBuilder: (_, __, ___) => Icon(
-              Icons.person_add_rounded,
-              size: 30.sp,
-              color: AppColor.buttonprimaryCol,
-            ),
+            errorBuilder:
+                (_, __, ___) => Icon(
+                  Icons.person_add_rounded,
+                  size: 30.sp,
+                  color: AppColor.buttonprimaryCol,
+                ),
           ),
         ),
         SizedBox(height: 16.h),

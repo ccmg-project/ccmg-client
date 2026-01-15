@@ -1,5 +1,6 @@
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTheme {
   static final appTheme = ThemeData(
@@ -7,12 +8,12 @@ class AppTheme {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColor.buttonprimaryCol,
-        foregroundColor: Colors.white,
-        textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        foregroundColor: Colors.white, 
+        textStyle: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
       ),
     ),
-    fontFamily: 'Inter',
+    fontFamily: 'Roboto',
     brightness: Brightness.light
   );
 }

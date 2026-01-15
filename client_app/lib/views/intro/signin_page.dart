@@ -1,6 +1,7 @@
 import 'package:apptomate_custom_checkbox/apptomate_custom_checkbox.dart';
 import 'package:client_app/common/app_button.dart';
 import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/config/assets/app_logo.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/auth.controller.dart';
 import 'package:client_app/views/intro/forgot_password_email_page.dart';
@@ -167,7 +168,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                 style: TextStyle(
                                   fontSize: 20.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF1E293B), // Slate-800
+                                  color: AppColor.buttonprimaryCol,
                                 ),
                               ),
                               SizedBox(height: 24.h),
@@ -200,9 +201,8 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder:
-                                              (_) =>
-                                                  const ForgotPasswordEmailPage(),
+                                          builder: (_) =>
+                                              const ForgotPasswordEmailPage(),
                                         ),
                                       );
                                     },
@@ -238,10 +238,8 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       ), // Slate-400
                                       size: 20.sp,
                                     ),
-                                    onPressed:
-                                        () => setState(
-                                          () => _obscure = !_obscure,
-                                        ),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
                                   ),
                                 ),
                                 validator: _validatePwd,
@@ -255,9 +253,8 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                 child: ElevatedButton(
                                   onPressed: _loading ? null : _onLogin,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(
-                                      0xFF1D4ED8,
-                                    ), // Blue-700
+                                    backgroundColor:
+                                        AppColor.buttonprimaryCol, // Blue-700
                                     foregroundColor: Colors.white,
                                     elevation: 2,
                                     shadowColor: const Color(
@@ -267,24 +264,23 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                   ),
-                                  child:
-                                      _loading
-                                          ? SizedBox(
-                                            height: 20.h,
-                                            width: 20.h,
-                                            child:
-                                                const CircularProgressIndicator(
-                                                  color: Colors.white,
-                                                  strokeWidth: 2,
-                                                ),
-                                          )
-                                          : Text(
-                                            "Đăng nhập",
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                  child: _loading
+                                      ? SizedBox(
+                                          height: 20.h,
+                                          width: 20.h,
+                                          child:
+                                              const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
+                                        )
+                                      : Text(
+                                          "Đăng nhập",
+                                          style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w600,
                                           ),
+                                        ),
                                 ),
                               ),
 
@@ -366,9 +362,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                     child: Text(
                                       "Đăng ký ngay",
                                       style: TextStyle(
-                                        color: const Color(
-                                          0xFF1D4ED8,
-                                        ), // Blue-700
+                                        color: AppColor.buttonprimaryCol,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14.sp,
                                       ),
@@ -431,13 +425,12 @@ class _SigninPageState extends ConsumerState<SigninPage> {
             ],
           ),
           child: Image.asset(
-            'assets/logo/Logo_CCMG_V4.png',
-            errorBuilder:
-                (_, __, ___) => Icon(
-                  Icons.school_rounded,
-                  size: 40.sp,
-                  color: AppColor.buttonprimaryCol,
-                ),
+            AppLogo.appLogo,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.school_rounded,
+              size: 40.sp,
+              color: AppColor.buttonprimaryCol,
+            ),
           ),
         ),
         SizedBox(height: 16.h),
@@ -446,7 +439,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
           style: TextStyle(
             fontSize: 24.sp,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF1E40AF), // Blue-800
+            color: AppColor.buttonprimaryCol,
             letterSpacing: -0.5,
           ),
         ),

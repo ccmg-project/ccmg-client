@@ -3,6 +3,7 @@ import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/intro/fill_profile_page.dart';
 import 'package:client_app/views/intro/signin_page.dart';
+import 'package:client_app/views/intro/terms_condition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
@@ -70,11 +71,10 @@ class _SignupPageState extends State<SignupPage> {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder:
-            (_) => FillProfilePage(
-              email: _emailController.text.trim(),
-              password: _pwdController.text,
-            ),
+        builder: (_) => FillProfilePage(
+          email: _emailController.text.trim(),
+          password: _pwdController.text,
+        ),
       ),
     );
     setState(() => _loading = false);
@@ -194,10 +194,8 @@ class _SignupPageState extends State<SignupPage> {
                                       color: const Color(0xFF94A3B8),
                                       size: 20.sp,
                                     ),
-                                    onPressed:
-                                        () => setState(
-                                          () => _obscure = !_obscure,
-                                        ),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
                                   ),
                                 ),
                                 validator: _validatePwd,
@@ -222,10 +220,8 @@ class _SignupPageState extends State<SignupPage> {
                                       color: const Color(0xFF94A3B8),
                                       size: 20.sp,
                                     ),
-                                    onPressed:
-                                        () => setState(
-                                          () => _obscure = !_obscure,
-                                        ),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
                                   ),
                                 ),
                                 validator: _validateConfirmPwd,
@@ -239,14 +235,30 @@ class _SignupPageState extends State<SignupPage> {
                                     padding: EdgeInsets.zero,
                                     activeColor: AppColor.buttonprimaryCol,
                                     value: _agree,
-                                    onChanged:
-                                        (value) =>
-                                            setState(() => _agree = value),
+                                    onChanged: (value) =>
+                                        setState(() => _agree = value),
                                   ),
                                   SizedBox(width: 8.w),
-                                  Expanded(
+                                  // Expanded(
+                                  //   child: Text(
+                                  //     'Tôi đồng ý với Điều khoản & Điều kiện',
+                                  //     style: TextStyle(
+                                  //       color: const Color(0xFF64748B),
+                                  //       fontWeight: FontWeight.w500,
+                                  //       fontSize: 13.sp,
+                                  //     ),
+                                  //   ),
+                                  // ),
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => const TermsConditionPage (),
+                                        ),
+                                      );
+                                    },
                                     child: Text(
-                                      'Tôi đồng ý với Điều khoản & Điều kiện',
+                                      'Điều khoản & Điều kiện',
                                       style: TextStyle(
                                         color: const Color(0xFF64748B),
                                         fontWeight: FontWeight.w500,
@@ -265,7 +277,7 @@ class _SignupPageState extends State<SignupPage> {
                                 child: ElevatedButton(
                                   onPressed: _loading ? null : _onContinue,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF1D4ED8),
+                                    backgroundColor: AppColor.buttonprimaryCol,
                                     foregroundColor: Colors.white,
                                     elevation: 2,
                                     shadowColor: const Color(
@@ -275,24 +287,23 @@ class _SignupPageState extends State<SignupPage> {
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                   ),
-                                  child:
-                                      _loading
-                                          ? SizedBox(
-                                            height: 20.h,
-                                            width: 20.h,
-                                            child:
-                                                const CircularProgressIndicator(
-                                                  color: Colors.white,
-                                                  strokeWidth: 2,
-                                                ),
-                                          )
-                                          : Text(
-                                            "Tiếp tục",
-                                            style: TextStyle(
-                                              fontSize: 16.sp,
-                                              fontWeight: FontWeight.w600,
-                                            ),
+                                  child: _loading
+                                      ? SizedBox(
+                                          height: 20.h,
+                                          width: 20.h,
+                                          child:
+                                              const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                              ),
+                                        )
+                                      : Text(
+                                          "Tiếp tục",
+                                          style: TextStyle(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.w600,
                                           ),
+                                        ),
                                 ),
                               ),
 
@@ -369,7 +380,7 @@ class _SignupPageState extends State<SignupPage> {
                                     child: Text(
                                       "Đăng nhập",
                                       style: TextStyle(
-                                        color: const Color(0xFF1D4ED8),
+                                        color: AppColor.buttonprimaryCol,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14.sp,
                                       ),
@@ -424,12 +435,11 @@ class _SignupPageState extends State<SignupPage> {
           ),
           child: Image.asset(
             'assets/logo/Logo_CCMG_V4.png',
-            errorBuilder:
-                (_, __, ___) => Icon(
-                  Icons.person_add_rounded,
-                  size: 30.sp,
-                  color: AppColor.buttonprimaryCol,
-                ),
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.person_add_rounded,
+              size: 30.sp,
+              color: AppColor.buttonprimaryCol,
+            ),
           ),
         ),
         SizedBox(height: 16.h),
@@ -438,7 +448,7 @@ class _SignupPageState extends State<SignupPage> {
           style: TextStyle(
             fontSize: 22.sp,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF1E40AF),
+            color: AppColor.buttonprimaryCol,
             letterSpacing: -0.5,
           ),
         ),

@@ -52,8 +52,9 @@ class UserModel {
       'nickname': nickname,
       'phoneNumber': phoneNumber,
       'occupation': occupation,
-      'updatedAt': DateTime.now()
-          .toIso8601String(), // Changed createdAt to updatedAt for updates
+      'updatedAt':
+          DateTime.now()
+              .toIso8601String(), // Changed createdAt to updatedAt for updates
     };
   }
 
@@ -63,9 +64,10 @@ class UserModel {
       uid: data['uid'] as String? ?? '', // Handle possible null
       userName: data['userName'] as String? ?? '', // Handle possible null
       email: data['email'] as String? ?? '', // Handle possible null
-      bod: data['bod'] is Timestamp
-          ? (data['bod'] as Timestamp).toDate()
-          : (data['bod'] is String ? DateTime.tryParse(data['bod']) : null),
+      bod:
+          data['bod'] is Timestamp
+              ? (data['bod'] as Timestamp).toDate()
+              : (data['bod'] is String ? DateTime.tryParse(data['bod']) : null),
       gender: data['gender'] as String?,
       nickname: data['nickname'] as String?,
       phoneNumber: data['phoneNumber'] as String?,

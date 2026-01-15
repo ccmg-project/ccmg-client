@@ -1,7 +1,8 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
+import 'package:client_app/models/exam_history.model.dart';
+import 'package:client_app/models/listquestion.model.dart'; // Đảm bảo import model này
 import 'package:client_app/views/main_screen/main_screen.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +13,11 @@ import 'package:client_app/providers/remote_config_provider.dart';
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
   final String examId;
+
+  final ExamHistory? history;
+  final String examName;
+
+  // userAnswers lưu: { "question_id": "index_chuỗi" } ví dụ {"id1": "0"}
   final Map<String, String?> userAnswers;
 
   const ReviewExamPage({
@@ -19,6 +25,8 @@ class ReviewExamPage extends ConsumerStatefulWidget {
     required this.courseId,
     required this.examId,
     required this.userAnswers,
+    this.history,
+    required this.examName,
   });
 
   @override
@@ -30,22 +38,33 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   int _currentQuestionIndex = 0;
 
-  late Future<Map<String, dynamic>?> _examQuestionsFuture;
-  Map<String, dynamic> _rawQuestionsData = {};
-  List<String> _questionKeys = []; // Dùng Key để duyệt câu hỏi theo thứ tự
+  // THAY ĐỔI LOGIC TẢI DỮ LIỆU CÂU HỎI
+  late Future<List<ListQuestion>> _questionsFuture;
+  List<ListQuestion> _questions = [];
 
   @override
   void initState() {
     super.initState();
-    _examQuestionsFuture = _examController.getExamQuestions(
+    _questionsFuture = _loadQuestions();
+  }
+
+  // Logic tải câu hỏi từ sub-collection listquestion
+  Future<List<ListQuestion>> _loadQuestions() async {
+    final exam = await _examController.getExamDetails(
       courseId: widget.courseId,
       examId: widget.examId,
     );
+    if (exam == null || exam.questions.isEmpty) return [];
+
+    // Lấy nội dung chi tiết dựa trên ID trong mảng questions của Exam
+    return await _examController.getQuestionsByIds(
+      courseId: widget.courseId,
+      questionIds: exam.questions.keys.toList(),
+    );
   }
 
-  // --- Logic Chuyển Câu ---
   void _goToNextQuestion() {
-    if (_currentQuestionIndex < _questionKeys.length - 1) {
+    if (_currentQuestionIndex < _questions.length - 1) {
       setState(() {
         _currentQuestionIndex++;
       });
@@ -62,8 +81,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>?>(
-      future: _examQuestionsFuture,
+    return FutureBuilder<List<ListQuestion>>(
+      future: _questionsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -75,9 +94,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           );
         }
 
-        if (snapshot.hasError ||
-            snapshot.data == null ||
-            snapshot.data!.isEmpty) {
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
           return const Scaffold(
             body: Center(
               child: Text(
@@ -87,62 +104,56 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           );
         }
 
-        // --- Xử lý dữ liệu đã tải lần đầu (SẮP XẾP KEY) ---
-        if (_questionKeys.isEmpty) {
-          _rawQuestionsData = snapshot.data!;
-          _questionKeys = _rawQuestionsData.keys.toList();
-
-          _questionKeys.sort((a, b) {
-            final RegExp regExp = RegExp(r'Câu\s+(\d+)\s*:');
-            final matchA = regExp.firstMatch(a);
-            final matchB = regExp.firstMatch(b);
-
-            if (matchA == null || matchB == null) return 0;
-
-            final numA = int.tryParse(matchA.group(1) ?? '0') ?? 0;
-            final numB = int.tryParse(matchB.group(1) ?? '0') ?? 0;
-
-            return numA.compareTo(numB);
-          });
-        }
-
+        _questions = snapshot.data!;
         return _buildReviewContent(context);
       },
     );
   }
 
+  Widget _buildNotSelectedWarning(int? userSelectedIndex) {
+    // Nếu người dùng không chọn (null), hiển thị thông báo
+    if (userSelectedIndex == null) {
+      return Container(
+        width: double.infinity,
+        margin: EdgeInsets.symmetric(vertical: 10.h),
+        padding: EdgeInsets.all(12.h),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.orange.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Colors.orange.shade700,
+              size: 20,
+            ),
+            SizedBox(width: 10.w),
+            Text(
+              "Bạn chưa chọn đáp án cho câu hỏi này.",
+              style: TextStyle(
+                color: Colors.orange.shade800,
+                fontWeight: FontWeight.w600,
+                fontSize: 14.sp,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink(); // Nếu đã chọn thì không hiện gì cả
+  }
+
   Widget _buildReviewContent(BuildContext context) {
-    if (_questionKeys.isEmpty) return const SizedBox();
+    if (_questions.isEmpty) return const SizedBox();
 
-    final currentQuestionKey = _questionKeys[_currentQuestionIndex];
-    final Map<String, dynamic> firestoreOptionsMap =
-        _rawQuestionsData[currentQuestionKey] as Map<String, dynamic>? ?? {};
+    final currentQuestion = _questions[_currentQuestionIndex];
 
-    // Đáp án người dùng đã chọn cho câu hiện tại (là Key Dài hoặc null)
-    final String? selectedFullKey = widget.userAnswers[currentQuestionKey];
-
-    final String? youtubeUrl = firestoreOptionsMap['youtubeUrl'] as String?;
-
-    // Tìm Đáp án Đúng (Key Dài có value là true)
-    final String correctFullKey = firestoreOptionsMap.keys.firstWhere(
-      (key) =>
-          firestoreOptionsMap[key] == true && firestoreOptionsMap[key] is bool,
-      orElse: () => '', // Trả về rỗng nếu không có đáp án đúng
-    );
-
-    final String questionExplanaion =
-        (firestoreOptionsMap['explanation'] as String?) ??
-        "Không có giải thích chi tiết cho câu hỏi này.";
-
-    // Danh sách các Key Dài của đáp án để hiển thị
-    final List<String> optionFullKeys =
-        firestoreOptionsMap.keys
-            .cast<String>()
-            .where((key) => key != 'explanation' && key != 'youtubeUrl')
-            .toList()
-          ..sort();
-
-    // Lấy link từ Remote Config (đã fetchAndActivate từ trước đó)
+    // Lấy đáp án người dùng đã chọn dựa trên ID câu hỏi
+    final String? selectedIndexStr = widget.userAnswers[currentQuestion.id];
+    final int? userSelectedIndex =
+        selectedIndexStr != null ? int.tryParse(selectedIndexStr) : null;
 
     return Scaffold(
       backgroundColor: const Color(0xffD9D9D9),
@@ -152,24 +163,20 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
         title: Row(
           children: [
             IconButton(
-              onPressed: () => {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MainScreen()),
-                  (Route<dynamic> route) => false,
-                ),
-              },
+              onPressed:
+                  () => Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MainScreen()),
+                    (Route<dynamic> route) => false,
+                  ),
               icon: Image.asset(AppIcons.imgBack),
             ),
             const Spacer(),
-            const Align(
-              alignment: Alignment.center,
-              child: Text(
-                "Xem kết quả",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
+            const Text(
+              "Xem kết quả",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const Spacer(),
@@ -177,29 +184,30 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               onTap: () {
                 final remoteConfig = ref.read(remoteConfigProvider);
 
-                if (!remoteConfig.showAd || remoteConfig.videoUrl.isEmpty) {
+                final String explanation =
+                    currentQuestion.explanation ??
+                    'Chưa có giải thích chi tiết.';
+
+                void action() {
                   showExplanationModal(
                     context,
-                    questionExplanaion,
-                    youtubeUrl: youtubeUrl,
+                    explanation,
+                    youtubeUrl: currentQuestion.youtubeUrl,
                   );
+                }
+
+                if (!remoteConfig.showAd || remoteConfig.videoUrl.isEmpty) {
+                  action();
                   return;
                 }
 
                 showTikTokAd(
                   context,
-                  remoteConfig.videoUrl, // mp4
-                  remoteConfig.openUrl, // link TikTok
-                  () {
-                    showExplanationModal(
-                      context,
-                      questionExplanaion,
-                      youtubeUrl: youtubeUrl,
-                    );
-                  },
+                  remoteConfig.videoUrl,
+                  remoteConfig.openUrl,
+                  action,
                 );
               },
-
               child: Image.asset(AppIcons.imgCheck),
             ),
           ],
@@ -217,35 +225,28 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  scrollDirection: Axis.vertical,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Câu số ${_currentQuestionIndex + 1}:",
-                        style: const TextStyle(
-                          color: AppColor.primaryBlue,
-                          fontSize: 17,
-                        ),
-                      ),
-                      SizedBox(height: 20),
-                      // KHUNG NỘI DUNG CÂU HỎI
+                      _buildNotSelectedWarning(userSelectedIndex),
+
+                      // GIỮ NGUYÊN UI BOX CÂU HỎI
                       Container(
                         constraints: BoxConstraints(minHeight: 150.h),
                         width: double.infinity,
                         padding: EdgeInsets.all(20.h),
                         decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
                           boxShadow: const [
                             BoxShadow(
-                              blurRadius: 8,
+                              blurRadius: 6,
                               color: Colors.black38,
                               offset: Offset(0, 8),
                               spreadRadius: 0,
                             ),
                           ],
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border(
+                          border: const Border(
                             left: BorderSide(
                               color: AppColor.buttonprimaryCol,
                               width: 6,
@@ -253,27 +254,27 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                           ),
                         ),
                         child: Text(
-                          currentQuestionKey,
+                          currentQuestion.content,
                           style: TextStyle(fontSize: 18.sp),
                         ),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                      // HIỂN THỊ KẾT QUẢ CỦA CÁC ĐÁP ÁN
-                      ...optionFullKeys.map((fullKey) {
-                        // fullKey lúc này là "A. Tính pháp lý"
-
-                        // Tạm thời hiển thị toàn bộ Key Dài
-                        final String answerContent = fullKey;
+                      // HIỂN THỊ KẾT QUẢ DỰA TRÊN INDEX TRONG answers
+                      ...List.generate(currentQuestion.answers.length, (index) {
+                        final String label = String.fromCharCode(
+                          65 + index,
+                        ); // A, B, C...
+                        final String content =
+                            "$label. ${currentQuestion.answers[index]}";
 
                         return _buildReviewAnswerBox(
-                          fullKey:
-                              fullKey, // Truyền Key Dài làm giá trị so sánh
-                          answer: answerContent,
-                          selectedFullKey: selectedFullKey, // Key Dài đã chọn
-                          correctFullKey: correctFullKey, // Key Dài đáp án đúng
+                          index: index,
+                          answer: content,
+                          userSelectedIndex: userSelectedIndex,
+                          correctIndex: currentQuestion.correctIndex,
                         );
-                      }),
+                      }).toList(),
                     ],
                   ),
                 ),
@@ -288,20 +289,18 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              // Nút Lùi
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex > 0
-                      ? AppColor.primaryBlue
-                      : Colors.grey,
+                  color:
+                      _currentQuestionIndex > 0
+                          ? AppColor.primaryBlue
+                          : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex > 0
-                      ? _goToPreviousQuestion
-                      : null,
+                  onPressed:
+                      _currentQuestionIndex > 0 ? _goToPreviousQuestion : null,
                   icon: const Icon(
                     Icons.arrow_back,
                     size: 20,
@@ -311,20 +310,21 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               ),
               ElevatedButton(
                 onPressed: () {
-                  // Chuẩn bị trạng thái trả lời để truyền vào bottom sheet
-                  final List<String?> answerStates = _questionKeys
-                      .map((key) => widget.userAnswers[key])
-                      .toList();
+                  // BIẾN ĐỔI: Chuyển index sang nhãn A, B để BottomSheet tô màu
+                  final List<String?> mappedAnswers =
+                      _questions.map((q) {
+                        final idxStr = widget.userAnswers[q.id];
+                        if (idxStr == null) return null;
+                        return String.fromCharCode(65 + int.parse(idxStr));
+                      }).toList();
 
                   showListAnswerBottomSheet(
                     context,
-                    _questionKeys.length,
-                    widget.userAnswers.keys
-                        .where((k) => widget.userAnswers[k] != null)
-                        .length,
+                    _questions.length,
+                    widget.userAnswers.length,
                     _currentQuestionIndex,
-                    answerStates,
-                    (index) => {},
+                    mappedAnswers,
+                    (index) => setState(() => _currentQuestionIndex = index),
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -338,18 +338,19 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                   style: TextStyle(color: Colors.white),
                 ),
               ),
-              // Nút Tiến
               Container(
                 decoration: BoxDecoration(
-                  color: _currentQuestionIndex < _questionKeys.length - 1
-                      ? AppColor.primaryBlue
-                      : Colors.grey,
+                  color:
+                      _currentQuestionIndex < _questions.length - 1
+                          ? AppColor.primaryBlue
+                          : Colors.grey,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  onPressed: _currentQuestionIndex < _questionKeys.length - 1
-                      ? _goToNextQuestion
-                      : null,
+                  onPressed:
+                      _currentQuestionIndex < _questions.length - 1
+                          ? _goToNextQuestion
+                          : null,
                   icon: const Icon(
                     Icons.arrow_forward,
                     size: 20,
@@ -364,31 +365,25 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     );
   }
 
+  // GIỮ NGUYÊN UI BOX ĐÁP ÁN
   Widget _buildReviewAnswerBox({
-    required String fullKey, // Key Dài: "A. Tính..."
-    required String answer, // Nội dung đáp án (chính là fullKey)
-    required String? selectedFullKey, // Key Dài người dùng đã chọn
-    required String correctFullKey, // Key Dài đáp án đúng
+    required int index,
+    required String answer,
+    required int? userSelectedIndex,
+    required int correctIndex,
   }) {
-    final bool isUserSelected = selectedFullKey == fullKey;
-    final bool isCorrectAnswer = correctFullKey == fullKey;
+    final bool isUserSelected = userSelectedIndex == index;
+    final bool isCorrectAnswer = correctIndex == index;
 
-    // --- Logic Màu Sắc ---
     Color containerColor;
-    Color answerTextColor;
-
     if (isCorrectAnswer) {
       containerColor = Colors.green.shade100;
-      answerTextColor = Colors.black;
     } else if (isUserSelected && !isCorrectAnswer) {
       containerColor = Colors.red.shade100;
-      answerTextColor = Colors.black;
     } else {
       containerColor = Colors.white;
-      answerTextColor = Colors.black;
     }
 
-    // --- Giao diện ---
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 10.h),
       child: Container(
@@ -396,41 +391,34 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
         decoration: BoxDecoration(
           color: containerColor,
           borderRadius: BorderRadius.circular(20),
-          border: isCorrectAnswer
-              ? Border.all(
-                  color: Colors.green,
-                  width: 2,
-                ) // Viền xanh cho đáp án đúng
-              : (isUserSelected
-                    ? Border.all(
-                        color: Colors.red,
-                        width: 2,
-                      ) // Viền đỏ cho đáp án sai
-                    : null),
+          border:
+              isCorrectAnswer
+                  ? Border.all(color: Colors.green, width: 2)
+                  : (isUserSelected
+                      ? Border.all(color: Colors.red, width: 2)
+                      : null),
           boxShadow: const [
             BoxShadow(
               blurRadius: 8,
               color: Colors.black38,
               offset: Offset(0, 8),
-              spreadRadius: 0,
             ),
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(
-            15.0.h,
-          ), // Tăng padding để bù trừ cho vòng tròn đã xóa
+          padding: EdgeInsets.all(15.0.h),
           child: Row(
             children: [
               Expanded(
                 child: Text(
-                  fullKey, // Hiển thị toàn bộ Key Dài
+                  answer,
                   style: TextStyle(
-                    color: answerTextColor,
+                    color: Colors.black,
                     fontSize: 18.sp,
-                    fontWeight: isUserSelected || isCorrectAnswer
-                        ? FontWeight.w700
-                        : FontWeight.normal,
+                    fontWeight:
+                        isUserSelected || isCorrectAnswer
+                            ? FontWeight.w700
+                            : FontWeight.normal,
                   ),
                 ),
               ),

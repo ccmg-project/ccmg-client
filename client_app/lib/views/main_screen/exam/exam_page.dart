@@ -2,7 +2,9 @@ import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/controllers/course.controller.dart';
 import 'package:client_app/controllers/user.controller.dart';
+import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/models/course.model.dart';
+import 'package:client_app/models/exam_history.model.dart';
 import 'package:client_app/views/main_screen/exam/all_exam_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +20,12 @@ class ExamPage extends StatefulWidget {
 class _ExamPageState extends State<ExamPage> {
   final _userCtrl = UserController();
   final _courseCtrl = CourseController();
+  final _examCtrl = ExamController(); // Controller để lấy stream lịch sử
+
   String _displayName = '';
   bool _loading = true;
   List<Course> _coursesWithExams = [];
+
   @override
   void initState() {
     super.initState();
@@ -33,8 +38,7 @@ class _ExamPageState extends State<ExamPage> {
     });
 
     final name = await _userCtrl.getDisplayName();
-    final coursesFuture = _courseCtrl.getCoursesWithExams();
-    final courses = await coursesFuture;
+    final courses = await _courseCtrl.getCoursesWithExams();
 
     if (!mounted) return;
 
@@ -56,7 +60,6 @@ class _ExamPageState extends State<ExamPage> {
           statusBarIconBrightness: Brightness.dark,
           statusBarBrightness: Brightness.light,
         ),
-
         backgroundColor: Colors.transparent,
         toolbarHeight: 80,
         automaticallyImplyLeading: false,
@@ -93,110 +96,90 @@ class _ExamPageState extends State<ExamPage> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : _coursesWithExams.isEmpty
-                    ? const Center(
-                        child: Text('Không có khóa học nào có bài thi.'),
-                      )
+                    ? const Center(child: Text('Không có khóa học nào.'))
                     : ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _coursesWithExams.length,
-                        itemBuilder: (context, index) {
-                          final course = _coursesWithExams[index];
-                          return Padding(
-                            padding: EdgeInsets.only(right: 12),
-                            child: SizedBox(
-                              width: 250,
-                              child: tagLesson(
-                                course.name,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          AllExamPage(courseId: course.id),
-                                    ),
-                                  );
-                                },
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _coursesWithExams.length,
+                  itemBuilder: (context, index) {
+                    final course = _coursesWithExams[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: SizedBox(
+                        width: 250,
+                        child: tagLesson(
+                          course.name,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AllExamPage(courseId: course.id),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-
-                // Row(
-                //   children: [
-                //     SizedBox(
-                //       width: 250,
-                //       child: tagLesson(
-                //         'Khoá học số 2',
-                //         onTap: () {
-                //           Navigator.push(
-                //             context,
-                //             MaterialPageRoute(
-                //               builder: (context) => AllExamPage(courses: ''),
-                //             ),
-                //           );
-                //           print('1');
-                //         },
-                //       ),
-                //     ),
-                //     const SizedBox(width: 12),
-                //     SizedBox(
-                //       width: 250,
-                //       child: tagLesson(
-                //         'Khoá học số 1',
-                //         onTap: () {
-                //           print("2");
-                //         },
-                //       ),
-                //     ),
-                //     const SizedBox(width: 12),
-                //     SizedBox(
-                //       width: 250,
-                //       child: tagLesson(
-                //         'Khoá học số 3',
-                //         onTap: () {
-                //           print('3');
-                //         },
-                //       ),
-                //     ),
-                //   ],
-                // ),
+                    );
+                  },
+                ),
               ),
               Flexible(
-                // flex: 1,
                 child: SizedBox(
                   width: double.infinity,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         "Thống kê tuần này",
                         style: TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(height: 40),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          boxView(
-                            AppColor.buttonprimaryCol,
-                            AppVector.iconDone,
-                            "Bài tập\nĐã làm",
-                          ),
-                          boxView(
-                            AppColor.buttomSecondCol,
-                            AppVector.iconQuestion,
-                            "Câu hỏi\nĐã làm",
-                          ),
-                          boxView(
-                            AppColor.buttomThirdCol,
-                            AppVector.iconOclock,
-                            "Thời gian\n  Đã làm",
-                            size: 30,
-                          ),
-                        ],
+                      const SizedBox(height: 40),
+                      // Sử dụng StreamBuilder để đổ dữ liệu thật vào BoxView
+                      StreamBuilder<List<ExamHistory>>(
+                        stream: _examCtrl.getAllExamHistoryStream(),
+                        builder: (context, snapshot) {
+                          final historyList = snapshot.data ?? [];
+
+                          // Logic lọc theo tuần
+                          final now = DateTime.now();
+                          final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+                          final beginningOfToday = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+
+                          final weeklyHistory = historyList.where((item) {
+                            return item.submissionTime.isAfter(beginningOfToday);
+                          }).toList();
+
+                          // Tính các thông số
+                          int totalExams = weeklyHistory.length;
+                          int totalCorrect = weeklyHistory.fold(0, (sum, item) => sum + item.correctCount);
+                          int totalMinutes = weeklyHistory.fold(0, (sum, item) => sum + item.timeTakenSeconds) ~/ 60;
+
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              boxView(
+                                AppColor.buttonprimaryCol,
+                                AppVector.iconDone,
+                                "Bài tập\nĐã làm",
+                                value: totalExams.toString(),
+                              ),
+                              boxView(
+                                AppColor.buttomSecondCol,
+                                AppVector.iconQuestion,
+                                "Câu hỏi\nLàm đúng",
+                                value: totalCorrect.toString(),
+                              ),
+                              boxView(
+                                AppColor.buttomThirdCol,
+                                AppVector.iconOclock,
+                                "Thời gian\n  Đã làm",
+                                value: totalMinutes.toString(),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -209,7 +192,8 @@ class _ExamPageState extends State<ExamPage> {
     );
   }
 
-  Widget boxView(Color? color, String icon, String text, {double? size}) {
+  // GIỮ NGUYÊN GIAO DIỆN BOXVIEW NHƯ CODE SAU CỦA BẠN
+  Widget boxView(Color? color, String icon, String text, {String value = "0"}) {
     return Container(
       width: 105,
       height: 140,
@@ -245,7 +229,7 @@ class _ExamPageState extends State<ExamPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            "0",
+            value,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -267,10 +251,11 @@ class _ExamPageState extends State<ExamPage> {
     );
   }
 
+  // GIỮ NGUYÊN GIAO DIỆN TAGLESSON NHƯ CODE SAU CỦA BẠN
   Widget tagLesson(String courses, {VoidCallback? onTap}) {
     return Container(
       width: 260,
-      margin: const EdgeInsets.only(bottom: 10), // For shadow
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -287,7 +272,6 @@ class _ExamPageState extends State<ExamPage> {
         borderRadius: BorderRadius.circular(20),
         child: Column(
           children: [
-            // Image Placeholder (Black Top)
             Container(
               height: 120,
               width: double.infinity,
@@ -303,8 +287,6 @@ class _ExamPageState extends State<ExamPage> {
                 ),
               ),
             ),
-
-            // Content
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -335,7 +317,6 @@ class _ExamPageState extends State<ExamPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      // Arrow Icon Container
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(

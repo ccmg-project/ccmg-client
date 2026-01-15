@@ -30,30 +30,28 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void initState() {
     super.initState();
-    _drawerIconController =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 300),
-          reverseDuration: const Duration(milliseconds: 300),
-        )..addStatusListener((status) {
-          // Rebuild khi animation kết thúc để loại bỏ Barrier khỏi cây widget
-          if (status == AnimationStatus.dismissed ||
-              status == AnimationStatus.completed) {
-            setState(() {});
-          }
-        });
+    _drawerIconController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+      reverseDuration: const Duration(milliseconds: 300),
+    )..addStatusListener((status) {
+      // Rebuild khi animation kết thúc để loại bỏ Barrier khỏi cây widget
+      if (status == AnimationStatus.dismissed ||
+          status == AnimationStatus.completed) {
+        setState(() {});
+      }
+    });
 
-    _drawerSlideAnimation =
-        Tween<Offset>(
-          begin: const Offset(0, -1), // Bắt đầu từ bên trên màn hình
-          end: Offset.zero, // Kết thúc tại vị trí gốc
-        ).animate(
-          CurvedAnimation(
-            parent: _drawerIconController,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          ),
-        );
+    _drawerSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, -1), // Bắt đầu từ bên trên màn hình
+      end: Offset.zero, // Kết thúc tại vị trí gốc
+    ).animate(
+      CurvedAnimation(
+        parent: _drawerIconController,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    );
 
     _barrierFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
@@ -160,9 +158,10 @@ class _HomeContainerState extends State<HomeContainer>
           transform: Matrix4.diagonal3Values(1.0, 1.0, 1.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
-            boxShadow: _drawerOpen
-                ? [const BoxShadow(color: Colors.black26, blurRadius: 20)]
-                : [],
+            boxShadow:
+                _drawerOpen
+                    ? [const BoxShadow(color: Colors.black26, blurRadius: 20)]
+                    : [],
           ),
           child: Stack(
             children: [
@@ -176,21 +175,21 @@ class _HomeContainerState extends State<HomeContainer>
                       // Giảm thời gian transition xuống mức hợp lý
                       duration: const Duration(milliseconds: 1000),
                       reverse: false,
-                      transitionBuilder: (child, animation, secondaryAnimation) {
+                      transitionBuilder: (
+                        child,
+                        animation,
+                        secondaryAnimation,
+                      ) {
                         // Hiệu ứng Trượt vào từ trên xuống (giữ nguyên logic của bạn)
-                        final entryOffsetAnimation =
-                            Tween<Offset>(
-                              begin: const Offset(
-                                0,
-                                -0.1,
-                              ), // Bắt đầu từ trên xuống
-                              end: Offset.zero,
-                            ).animate(
-                              CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOutCubic,
-                              ),
-                            );
+                        final entryOffsetAnimation = Tween<Offset>(
+                          begin: const Offset(0, -0.1), // Bắt đầu từ trên xuống
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          ),
+                        );
 
                         // Hiệu ứng Mờ dần (Fade in) cho trang mới
                         final entryFadeAnimation = CurvedAnimation(
@@ -200,14 +199,16 @@ class _HomeContainerState extends State<HomeContainer>
 
                         // Hiệu ứng làm mờ trang cũ đi ra
                         // Tween đảo ngược độ mờ: 1.0 (hiện) -> 0.0 (mờ dần)
-                        final exitFadeAnimation =
-                            Tween<double>(begin: 1.0, end: 0.0).animate(
-                              CurvedAnimation(
-                                parent:
-                                    secondaryAnimation, // Dùng secondaryAnimation cho trang cũ
-                                curve: Curves.easeOut,
-                              ),
-                            );
+                        final exitFadeAnimation = Tween<double>(
+                          begin: 1.0,
+                          end: 0.0,
+                        ).animate(
+                          CurvedAnimation(
+                            parent:
+                                secondaryAnimation, // Dùng secondaryAnimation cho trang cũ
+                            curve: Curves.easeOut,
+                          ),
+                        );
 
                         return FadeTransition(
                           // Áp dụng hiệu ứng mờ cho trang cũ đi ra

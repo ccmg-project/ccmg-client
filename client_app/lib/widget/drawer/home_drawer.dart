@@ -316,12 +316,12 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     required String title,
     required bool isActive,
   }) {
-    final color = isActive
-        ? AppColor.buttonprimaryCol
-        : const Color(0xFF8A94A6);
-    final bg = isActive
-        ? AppColor.buttonprimaryCol.withValues(alpha: 0.08)
-        : Colors.transparent;
+    final color =
+        isActive ? AppColor.buttonprimaryCol : const Color(0xFF8A94A6);
+    final bg =
+        isActive
+            ? AppColor.buttonprimaryCol.withValues(alpha: 0.08)
+            : Colors.transparent;
     final fontWeight = isActive ? FontWeight.w700 : FontWeight.w500;
 
     return Material(
@@ -343,9 +343,10 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
               Text(
                 title,
                 style: TextStyle(
-                  color: isActive
-                      ? const Color(0xFF2D3142)
-                      : const Color(0xFF6E7191),
+                  color:
+                      isActive
+                          ? const Color(0xFF2D3142)
+                          : const Color(0xFF6E7191),
                   fontSize: 16.sp,
                   fontWeight: fontWeight,
                 ),

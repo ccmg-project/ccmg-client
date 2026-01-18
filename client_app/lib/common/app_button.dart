@@ -19,10 +19,10 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IntrinsicWidth(
       child: SizedBox(
-        height: 56.h,
+        height: 45.h,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
             foregroundColor: Colors.white,
             backgroundColor: AppColor.buttonprimaryCol,
             shape: RoundedRectangleBorder(

@@ -30,7 +30,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
 
   DateTime? _selectedDate; // Ngày sinh
   String? _selectedGender; // Giới tính
-  final List<String> _genders = ['Male', 'Female', 'Other'];
+  final List<String> _genders = ['Nam', 'Nữ'];
 
   bool _loading = false;
 
@@ -150,7 +150,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
             ),
           ),
           title: const Text(
-            'Fill Your Profile',
+            'Điền thông tin cá nhân',
             style: TextStyle(
               color: AppColor.textpriCol,
               fontWeight: FontWeight.w700,
@@ -184,13 +184,15 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
                   _genderDropdown(), // Giới tính (gender)
                   const SizedBox(height: 30),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 25),
-                    child: AppButton(
-                      content:
-                          _loading ? 'Processing...' : 'Complete Registration',
-                      onPressed: _onFinishSignup,
-                    ),
+                  Row(
+                    children: [
+                      Spacer(),
+                      AppButton(
+                        content:
+                            _loading ? 'Processing...' : 'Xác nhận',
+                        onPressed: _onFinishSignup,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
                 ],
@@ -255,7 +257,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
         controller: _nameController,
         cursorColor: AppColor.textpriCol,
         decoration: _inputDecoration(
-          hint: 'Full Name',
+          hint: 'Họ và tên',
           prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
         ),
         validator: _validateName,
@@ -285,7 +287,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
         keyboardType: TextInputType.phone,
         cursorColor: AppColor.textpriCol,
         decoration: _inputDecoration(
-          hint: 'Phone Number',
+          hint: 'Số điện thoại',
           prefix: const Icon(Iconsax.call, color: AppColor.textpriCol),
         ),
         validator: _validatePhone,
@@ -301,7 +303,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
           decoration: _inputDecoration(
             hint:
                 _selectedDate == null
-                    ? 'Date of Birth'
+                    ? 'Ngày/Tháng/Năm sinh' // Placeholder
                     : DateFormat('dd/MM/yyyy').format(_selectedDate!),
             prefix: const Icon(Iconsax.calendar, color: AppColor.textpriCol),
           ).copyWith(enabled: true),
@@ -311,7 +313,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
             ), // Padding cho Text để khớp với TextFormField
             child: Text(
               _selectedDate == null
-                  ? 'Date of Birth' // Nếu chưa chọn, hiển thị lại placeholder
+                  ? 'Ngày/Tháng/Năm sinh' // Nếu chưa chọn, hiển thị lại placeholder
                   : DateFormat('dd/MM/yyyy').format(_selectedDate!),
               style: TextStyle(
                 // Đổi màu nếu là placeholder (chưa chọn)
@@ -333,11 +335,11 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       child: DropdownButtonFormField<String>(
         initialValue: _selectedGender,
         hint: const Text(
-          'Gender',
+          'Giới tính',
           style: TextStyle(color: AppColor.textpriCol),
         ),
         decoration: _inputDecoration(
-          hint: 'Gender',
+          hint: 'Giới tính',
           prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
           suffix: const Icon(
             Iconsax.arrow_down_1,
@@ -392,7 +394,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
         height: 100,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(AppImages.demoAvt),
+            image: AssetImage(AppImages.avtPerson),
             fit: BoxFit.cover,
           ),
           shape: BoxShape.circle,
@@ -414,7 +416,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
                 height: 30,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColor.buttomSecondCol,
+                  color: AppColor.buttonprimaryCol,
                 ),
                 child: const Icon(Iconsax.edit, size: 16, color: Colors.white),
               ),

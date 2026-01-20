@@ -18,7 +18,10 @@ class _EssayPageState extends ConsumerState<EssayPage> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(essayProvider.notifier).fetchEssays());
+    Future.microtask(() {
+      ref.read(essayProvider.notifier)
+          .loadGroup("Kiến thức cơ sở");
+    });
   }
 
   @override
@@ -49,7 +52,8 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (val) => notifier.applyFilter(search: val),
+                  onChanged: (val) =>
+                      notifier.applySearch(val),
                   style: const TextStyle(color: AppColor.textpriCol),
                   decoration: InputDecoration(
                     hintText: "Tìm danh mục hoặc nội dung...",
@@ -63,7 +67,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                       icon: const Icon(Icons.clear, color: Colors.grey),
                       onPressed: () {
                         _searchController.clear();
-                        notifier.applyFilter(search: "");
+                        notifier.applySearch("");
                         FocusScope.of(context).unfocus();
                       },
                     )
@@ -215,7 +219,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     return Expanded(
       child: InkWell(
         onTap: () {
-          ref.read(essayProvider.notifier).applyFilter(group: group);
+          ref.read(essayProvider.notifier).loadGroup(group);
           _searchController.clear();
         },
         child: Container(

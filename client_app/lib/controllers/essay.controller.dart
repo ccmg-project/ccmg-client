@@ -2,16 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod/legacy.dart';
 import '../models/essay.model.dart';
 
-// 1. Định nghĩa State
+// Định nghĩa State
 class EssayState {
-  final List<EssayModel> masterList;
+  final Map<String, List<EssayModel>> cache;
   final List<EssayModel> filteredList;
   final bool isLoading;
   final String currentGroup;
   final Map<String, List<String>> userProgress;
 
   EssayState({
-    this.masterList = const [],
+    this.cache = const {},
     this.filteredList = const [],
     this.isLoading = false,
     this.currentGroup = "Kiến thức cơ sở",
@@ -19,14 +19,14 @@ class EssayState {
   });
 
   EssayState copyWith({
-    List<EssayModel>? masterList,
+    Map<String, List<EssayModel>>? cache,
     List<EssayModel>? filteredList,
     bool? isLoading,
     String? currentGroup,
     Map<String, List<String>>? userProgress,
   }) {
     return EssayState(
-      masterList: masterList ?? this.masterList,
+      cache: cache ?? this.cache,
       filteredList: filteredList ?? this.filteredList,
       isLoading: isLoading ?? this.isLoading,
       currentGroup: currentGroup ?? this.currentGroup,
@@ -35,77 +35,61 @@ class EssayState {
   }
 }
 
-// 2. Tạo Provider toàn cục
+// Tạo Provider toàn cục
 final essayProvider = StateNotifierProvider<EssayController, EssayState>((ref) {
   return EssayController();
 });
 
-// 3. Class Controller xử lý Logic
+// Class Controller xử lý Logic
 class EssayController extends StateNotifier<EssayState> {
   EssayController() : super(EssayState());
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final _db = FirebaseFirestore.instance;
 
-  Future<void> fetchEssays() async {
-    // Nếu đã có dữ liệu rồi thì không tải lại để tiết kiệm tài nguyên
-    if (state.masterList.isNotEmpty) return;
+  Future<void> loadGroup(String group) async {
+    // ĐÃ LOAD → DÙNG CACHE
+    if (state.cache.containsKey(group)) {
+      state = state.copyWith(
+        currentGroup: group,
+        filteredList: state.cache[group]!,
+      );
+      return;
+    }
 
     state = state.copyWith(isLoading: true);
 
-    try {
-      // ĐÃ XÓA .orderBy('rawIndex') để tránh lỗi không tìm thấy field
-      QuerySnapshot snapshot = await _db.collection('essays').get();
+    final snapshot = await _db
+        .collection('essays')
+        .where('group', isEqualTo: group)
+        .get();
 
-      final list = snapshot.docs
-          .map(
-            (doc) => EssayModel.fromFirestore(
-          doc.data() as Map<String, dynamic>,
-          doc.id,
-        ),
-      )
-          .toList();
+    final list = snapshot.docs
+        .map((doc) => EssayModel.fromFirestore(
+      doc.data() as Map<String, dynamic>,
+      doc.id,
+    ))
+        .toList();
 
-      state = state.copyWith(masterList: list, isLoading: false);
-      applyFilter(); // Lọc mặc định theo Group hiện tại
-    } catch (e) {
-      // In lỗi ra console để debug nếu fetch thất bại
-      print("Lỗi khi fetch essays: $e");
-      state = state.copyWith(isLoading: false);
-    }
+    final newCache = Map<String, List<EssayModel>>.from(state.cache);
+    newCache[group] = list;
+
+    state = state.copyWith(
+      cache: newCache,
+      filteredList: list,
+      currentGroup: group,
+      isLoading: false,
+    );
   }
 
-  void applyFilter({String? group, String? search}) {
-    final grp = group ?? state.currentGroup;
-    final query = search?.toLowerCase() ?? "";
+  void applySearch(String keyword) {
+    final query = keyword.toLowerCase();
+    final source = state.cache[state.currentGroup] ?? [];
 
-    final filtered = state.masterList.where((item) {
-      final matchesGroup = item.group == grp;
-      final matchesSearch = query.isEmpty ||
-          item.content.toLowerCase().contains(query) ||
+    final filtered = source.where((item) {
+      return item.content.toLowerCase().contains(query) ||
           item.keywords.any((k) => k.toLowerCase().contains(query));
-      return matchesGroup && matchesSearch;
     }).toList();
 
-    state = state.copyWith(filteredList: filtered, currentGroup: grp);
-  }
-
-  void toggleKeyword(String essayId, String keyword) {
-    final newProgress = Map<String, List<String>>.from(state.userProgress);
-    final currentList = List<String>.from(newProgress[essayId] ?? []);
-
-    if (currentList.contains(keyword)) {
-      currentList.remove(keyword);
-    } else {
-      currentList.add(keyword);
-    }
-
-    newProgress[essayId] = currentList;
-    state = state.copyWith(userProgress: newProgress);
-  }
-
-  double getProgress(String essayId, int totalKeys) {
-    if (totalKeys == 0) return 0.0;
-    int current = state.userProgress[essayId]?.length ?? 0;
-    return (current / totalKeys).clamp(0.0, 1.0);
+    state = state.copyWith(filteredList: filtered);
   }
 }

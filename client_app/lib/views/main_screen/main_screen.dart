@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_svg/svg.dart';
 
+import '../../config/themes/app_color.dart';
 import 'essay/essay_page.dart';
 
 class MainScreen extends StatefulWidget {
@@ -94,11 +95,11 @@ class _MainScreenState extends State<MainScreen> {
                 _isDrawerOpen
                     ? null // Ẩn BottomNavigationBar khi Drawer mở
                     : BottomNavigationBar(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColor.inputBackgroundColor,
                       elevation: 8,
                       currentIndex: _currentIndex,
-                      selectedItemColor: const Color(0xFF2196F3),
-                      unselectedItemColor: Colors.grey,
+                      selectedItemColor: AppColor.iconSelected,
+                      unselectedItemColor: AppColor.iconUnselected,
                       selectedLabelStyle: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 11,
@@ -120,7 +121,7 @@ class _MainScreenState extends State<MainScreen> {
                             width: 24,
                             height: 24,
                             colorFilter: const ColorFilter.mode(
-                              Colors.grey,
+                              AppColor.iconUnselected,
                               BlendMode.srcIn,
                             ),
                           ),
@@ -129,7 +130,7 @@ class _MainScreenState extends State<MainScreen> {
                             width: 24,
                             height: 24,
                             colorFilter: const ColorFilter.mode(
-                              Color(0xFF2196F3),
+                              AppColor.iconSelected,
                               BlendMode.srcIn,
                             ),
                           ),

@@ -163,96 +163,112 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   // ... Widgets ...
 
-  // Update _buildCustomTextField signature to accept FocusNode
-  Widget _buildCustomTextField({
-    required TextEditingController controller,
-    required String hintText,
-    FocusNode? focusNode, // Added
-    IconData? prefixIcon,
-    IconData? suffixIcon,
-    TextInputType keyboardType = TextInputType.text,
-    bool readOnly = false,
-    VoidCallback? onTap,
-    String? Function(String?)? validator,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+ Widget _buildCustomTextField({
+  required TextEditingController controller,
+  required String labelText,
+  required String hintText,
+  FocusNode? focusNode,
+  IconData? prefixIcon,
+  IconData? suffixIcon,
+  TextInputType keyboardType = TextInputType.text,
+  bool readOnly = false,
+  VoidCallback? onTap,
+  String? Function(String?)? validator,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // 1. Title nhỏ
+      Padding(
+        padding: EdgeInsets.only(left: 4.w, bottom: 8.h),
+        child: Text(
+          labelText,
+          style: TextStyle(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF64748B),
           ),
-        ],
-      ),
-      child: TextFormField(
-        controller: controller,
-        focusNode: focusNode, // Use it
-        readOnly: readOnly,
-        onTap: onTap,
-        keyboardType: keyboardType,
-        validator: validator,
-        style: const TextStyle(color: Color(0xFF1E293B), fontSize: 16),
-        decoration: InputDecoration(
-          hintText: hintText,
-          prefixIcon:
-              prefixIcon != null
-                  ? Padding(
-                    padding: EdgeInsets.only(
-                      left: 20.w,
-                      right: 16.w,
-                      top: 20.h,
-                      bottom: 20.h,
-                    ),
-                    child: Icon(
-                      prefixIcon,
-                      color: AppColor.primaryBlue.withValues(alpha: 0.6),
-                      size: 20,
-                    ),
-                  )
-                  : null,
-          suffixIcon:
-              suffixIcon != null
-                  ? Padding(
-                    padding: EdgeInsets.only(
-                      left: 16.w,
-                      right: 20.w,
-                      top: 20.h,
-                      bottom: 20.h,
-                    ),
-                    child: Icon(
-                      suffixIcon,
-                      color: AppColor.primaryBlue.withValues(alpha: 0.6),
-                      size: 20,
-                    ),
-                  )
-                  : null,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16.r),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16.r),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16.r),
-            borderSide: BorderSide(
-              color: AppColor.primaryBlue.withValues(alpha: 0.2),
-              width: 1,
-            ),
-          ),
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: EdgeInsets.symmetric(horizontal: 0, vertical: 20.h),
-          isDense: true,
         ),
       ),
-    );
-  }
 
+      // 2. Ô Input
+      Material(
+        color: Colors.transparent,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            readOnly: readOnly,
+            onTap: onTap,
+            keyboardType: keyboardType,
+            validator: validator,
+            
+            // CHÌA KHÓA Ở ĐÂY: Tự động kiểm tra lỗi khi người dùng đang gõ
+            // Sau khi đã bấm nút Submit một lần, nó sẽ tự check để đổi từ Đỏ sang Xanh ngay lập tức
+            autovalidateMode: AutovalidateMode.onUserInteraction, 
+
+            style: TextStyle(color: const Color(0xFF1E293B), fontSize: 16.sp),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.sp),
+              filled: true,
+              fillColor: Colors.white,
+              
+              prefixIcon: prefixIcon != null
+                  ? Icon(prefixIcon, color: AppColor.primaryBlue.withValues(alpha: 0.6), size: 20.sp)
+                  : null,
+              suffixIcon: suffixIcon != null
+                  ? Icon(suffixIcon, color: AppColor.primaryBlue.withValues(alpha: 0.6), size: 20.sp)
+                  : null,
+
+              // Viền khi bình thường (Xanh nhạt)
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16.r),
+                borderSide: BorderSide(
+                  color: AppColor.primaryBlue.withValues(alpha: 0.2), 
+                  width: 1,
+                ),
+              ),
+
+              // Viền khi đang gõ (Xanh đậm)
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16.r),
+                borderSide: BorderSide(
+                  color: AppColor.primaryBlue.withValues(alpha: 0.5), 
+                  width: 1.5,
+                ),
+              ),
+
+              // Viền khi có lỗi (Đỏ)
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16.r),
+                borderSide: const BorderSide(color: Colors.redAccent, width: 1),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16.r),
+                borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
+              ),
+
+              errorStyle: TextStyle(fontSize: 12.sp, color: Colors.redAccent),
+              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+              isDense: true,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+} 
   Future<void> _updateProfile() async {
     if (_uid == null) return;
 
@@ -275,21 +291,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       final updatedUser = UserModel(
         uid: _uid!,
-        userName:
-            _nameController.text.isEmpty && _originalUser != null
-                ? _originalUser!.userName
-                : _nameController.text,
-        email:
-            _emailController
-                .text, // Email thường không cho sửa, nhưng API đang cho phép
-        nickname:
-            _nicknameController.text.isEmpty && _originalUser != null
-                ? _originalUser!.nickname
-                : _nicknameController.text,
-        phoneNumber:
-            _phoneController.text.isEmpty && _originalUser != null
-                ? _originalUser!.phoneNumber
-                : _phoneController.text,
+        userName: _nameController.text.isEmpty && _originalUser != null
+            ? _originalUser!.userName
+            : _nameController.text,
+        email: _emailController
+            .text, // Email thường không cho sửa, nhưng API đang cho phép
+        nickname: _nicknameController.text.isEmpty && _originalUser != null
+            ? _originalUser!.nickname
+            : _nicknameController.text,
+        phoneNumber: _phoneController.text.isEmpty && _originalUser != null
+            ? _originalUser!.phoneNumber
+            : _phoneController.text,
         gender: _genderController.text,
         occupation: _occupationController.text,
         bod: bod,
@@ -328,34 +340,33 @@ class _EditProfilePageState extends State<EditProfilePage> {
     if (Platform.isIOS) {
       showCupertinoModalPopup(
         context: context,
-        builder:
-            (_) => Container(
-              height: 250,
-              color: Colors.white,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 200,
-                    child: CupertinoDatePicker(
-                      mode: CupertinoDatePickerMode.date,
-                      initialDateTime: DateTime.now(),
-                      maximumDate: DateTime.now(),
-                      minimumDate: DateTime(1900),
-                      onDateTimeChanged: (val) {
-                        setState(() {
-                          _birthdateController.text =
-                              '${val.day}/${val.month}/${val.year}';
-                        });
-                      },
-                    ),
-                  ),
-                  CupertinoButton(
-                    child: const Text('Xong'),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+        builder: (_) => Container(
+          height: 250.h,
+          color: Colors.white,
+          child: Column(
+            children: [
+              SizedBox(
+                height: 200.h,
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: DateTime.now(),
+                  maximumDate: DateTime.now(),
+                  minimumDate: DateTime(1900),
+                  onDateTimeChanged: (val) {
+                    setState(() {
+                      _birthdateController.text =
+                          '${val.day}/${val.month}/${val.year}';
+                    });
+                  },
+                ),
               ),
-            ),
+              CupertinoButton(
+                child: const Text('Xong'),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
       );
     } else {
       final date = await showDatePicker(
@@ -363,15 +374,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
         initialDate: DateTime.now(),
         firstDate: DateTime(1900),
         lastDate: DateTime.now(),
-        builder:
-            (context, child) => Theme(
-              data: Theme.of(context).copyWith(
-                colorScheme: const ColorScheme.light(
-                  primary: AppColor.primaryBlue,
-                ),
-              ),
-              child: child!,
-            ),
+        builder: (context, child) => Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(primary: AppColor.primaryBlue),
+          ),
+          child: child!,
+        ),
       );
       if (date != null) {
         setState(() {
@@ -386,12 +394,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder:
-          (context) => _buildBottomSheetContainer([
-            {'label': 'Nam', 'icon': Icons.male},
-            {'label': 'Nữ', 'icon': Icons.female},
-            {'label': 'Khác', 'icon': Icons.transgender},
-          ], (label) => _genderController.text = label),
+      builder: (context) => _buildBottomSheetContainer([
+        {'label': 'Nam', 'icon': Icons.male},
+        {'label': 'Nữ', 'icon': Icons.female},
+      ], (label) => _genderController.text = label),
     );
   }
 
@@ -401,17 +407,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       // Cần chỉnh lại nội dung cho phù hợp với Bất động sản
-      builder:
-          (context) => _buildBottomSheetContainer([
-            {'label': 'Môi giới BĐS', 'icon': Icons.apartment_outlined},
-            {
-              'label': 'Đầu tư BĐS',
-              'icon': Icons.account_balance_wallet_outlined,
-            },
-            {'label': 'Thẩm định viên', 'icon': Icons.grading_outlined},
-            {'label': 'Pháp lý BĐS', 'icon': Icons.gavel_outlined},
-            {'label': 'Khác', 'icon': Icons.more_horiz},
-          ], (label) => _occupationController.text = label),
+      builder: (context) => _buildBottomSheetContainer([
+        {'label': 'Môi giới BĐS', 'icon': Icons.apartment_outlined},
+        {'label': 'Đầu tư BĐS', 'icon': Icons.account_balance_wallet_outlined},
+        {'label': 'Thẩm định viên', 'icon': Icons.grading_outlined},
+        {'label': 'Pháp lý BĐS', 'icon': Icons.gavel_outlined},
+        {'label': 'Khác', 'icon': Icons.more_horiz},
+      ], (label) => _occupationController.text = label),
     );
   }
 
@@ -492,224 +494,269 @@ class _EditProfilePageState extends State<EditProfilePage> {
       backgroundColor: const Color(0xFFF1F5F9), // Nền xám nhạt hơn
       appBar: PlatformAppBar(
         title: const Text(
-          'Chỉnh sửa Profile',
+          'Chỉnh sửa thông tin cá nhân',
           style: TextStyle(
             color: Colors.black87,
             fontWeight: FontWeight.w600,
             fontSize: 18,
           ),
         ),
-        material:
-            (_, __) => MaterialAppBarData(
-              backgroundColor: Colors.white,
-              elevation: 2,
-              shadowColor: Colors.black.withValues(alpha: 0.05),
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  color: Color(0xFF64748B),
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-        cupertino:
-            (_, __) => CupertinoNavigationBarData(
-              backgroundColor: Colors.white,
-              leading: CupertinoNavigationBarBackButton(
-                color: const Color(0xFF64748B),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
+        material: (_, __) => MaterialAppBarData(
+          backgroundColor: Colors.white,
+          elevation: 2,
+          shadowColor: Colors.black.withValues(alpha: 0.05),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF64748B)),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        cupertino: (_, __) => CupertinoNavigationBarData(
+          backgroundColor: Colors.white,
+          leading: CupertinoNavigationBarBackButton(
+            color: const Color(0xFF64748B),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+      body: Material(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ---- Avatar ----
-                Center(
-                  child: Column(
-                    children: [
-                      Stack(
-                        alignment: Alignment.bottomRight,
-                        clipBehavior: Clip.none,
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: SingleChildScrollView(
+                      // scrollDirection: Axis.vertical,
+                      padding: EdgeInsets.symmetric(
+                        
+                        vertical: 20.h,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Container(
-                            padding: EdgeInsets.all(4.w),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColor.primaryBlue.withValues(alpha: 0.1),
-                                  AppColor.primaryBlue.withValues(alpha: 0.05),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: CircleAvatar(
-                              radius: 55.r,
-                              backgroundColor: Colors.white,
-                              child: CircleAvatar(
-                                radius: 50.r,
-                                backgroundColor: AppColor.primaryBlue
-                                    .withValues(alpha: 0.1),
-                                child: Text(
-                                  _nameController.text.isNotEmpty
-                                      ? _nameController.text[0].toUpperCase()
-                                      : (_originalUser?.userName.isNotEmpty ==
-                                              true
-                                          ? _originalUser!.userName[0]
-                                              .toUpperCase()
-                                          : 'U'),
-                                  style: const TextStyle(
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1E293B),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            bottom: -5,
-                            right: -5,
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Container(
-                                padding: EdgeInsets.all(8.w),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black26,
-                                      blurRadius: 8,
-                                      offset: Offset(0, 2),
+                          // ---- Avatar ----
+                          Center(
+                            child: Column(
+                              children: [
+                                Stack(
+                                  alignment: Alignment.bottomRight,
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(4.w),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            AppColor.primaryBlue.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            AppColor.primaryBlue.withValues(
+                                              alpha: 0.05,
+                                            ),
+                                          ],
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.08,
+                                            ),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                      child: CircleAvatar(
+                                        radius: 55.r,
+                                        backgroundColor: Colors.white,
+                                        child: CircleAvatar(
+                                          radius: 50.r,
+                                          backgroundColor: AppColor.primaryBlue
+                                              .withValues(alpha: 0.1),
+                                          child: Text(
+                                            _nameController.text.isNotEmpty
+                                                ? _nameController.text[0]
+                                                      .toUpperCase()
+                                                : (_originalUser
+                                                              ?.userName
+                                                              .isNotEmpty ==
+                                                          true
+                                                      ? _originalUser!.userName[0]
+                                                            .toUpperCase()
+                                                      : 'U'),
+                                            style: const TextStyle(
+                                              fontSize: 40,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF1E293B),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: -5,
+                                      right: -5,
+                                      child: GestureDetector(
+                                        onTap: () {},
+                                        child: Container(
+                                          padding: EdgeInsets.all(8.w),
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black26,
+                                                blurRadius: 8,
+                                                offset: Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: const Icon(
+                                            Icons.camera_alt_outlined,
+                                            color: AppColor.primaryBlue,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                child: const Icon(
-                                  Icons.camera_alt_outlined,
-                                  color: AppColor.primaryBlue,
-                                  size: 20,
+                                SizedBox(height: 8.h),
+                                Text(
+                                  'Chọn ảnh đại diện',
+                                  style: TextStyle(
+                                    color: AppColor.primaryBlue,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
+                                SizedBox(height: 30.h),
+                                _buildCustomTextField(
+                                  controller: _nameController,
+                                  focusNode: _nameFocus,
+                                  labelText: 'Họ và Tên đầy đủ',
+                                  hintText:
+                                      _originalUser?.userName ??
+                                      'Họ và Tên đầy đủ',
+                                  prefixIcon: Icons.person_outline,
+                                  validator: (v) => v?.isEmpty ?? true
+                                      ? 'Vui lòng nhập họ tên'
+                                      : null,
+                                ),
+                                SizedBox(height: 8.h),
+                                _buildCustomTextField(
+                                  controller: _birthdateController,
+                                  labelText: 'Ngày sinh',
+                                  hintText: 'Ngày sinh',
+                                  prefixIcon: Icons.calendar_today_outlined,
+                                  readOnly: true,
+                                  onTap: () => _selectDate(context),
+                                  suffixIcon: Icons.arrow_drop_down,
+                                ),
+                                SizedBox(height: 8.h),
+                                _buildCustomTextField(
+                                  controller: _emailController,
+                                  focusNode: _emailFocus,
+                                  labelText: 'Email',
+                                  hintText: _originalUser?.email ?? 'Email',
+                                  prefixIcon: Icons.email_outlined,
+                                  keyboardType: TextInputType.emailAddress,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Vui lòng nhập email';
+                                    }
+                                    if (!RegExp(
+                                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                                    ).hasMatch(value)) {
+                                      return 'Email không hợp lệ';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                SizedBox(height: 8.h),
+                                _buildCustomTextField(
+                                  controller: _phoneController,
+                                  focusNode: _phoneFocus,
+                                  labelText: 'Số điện thoại',
+                                  hintText:
+                                      _originalUser?.phoneNumber ??
+                                      'Số điện thoại',
+                                  prefixIcon: Icons.phone_outlined,
+                                  keyboardType: TextInputType.phone,
+                                ),
+                                SizedBox(height: 8.h),
+                                _buildCustomTextField(
+                                  controller: _genderController,
+                                  hintText: 'Giới tính',
+                                  labelText: 'Giới tính',
+                                  prefixIcon: Icons.wc_outlined,
+                                  readOnly: true,
+                                  onTap: _showGenderBottomSheet,
+                                  suffixIcon: Icons.arrow_drop_down,
+                                ),
+                                SizedBox(height: 16.h),
+                                // _buildCustomTextField(
+                                //   controller: _occupationController,
+                                //   hintText: 'Nghề nghiệp',
+                                //   prefixIcon: Icons.work_outline,
+                                //   readOnly: true,
+                                //   onTap: _showOccupationBottomSheet,
+                                //   suffixIcon: Icons.arrow_drop_down,
+                                // ),
+                                // SizedBox(height: 50.h),
+                              ],
                             ),
                           ),
+            
+                          // ---- Form Fields ----
+            
+                          // _buildCustomTextField(
+                          //   controller: _nicknameController,
+                          //   focusNode: _nicknameFocus,
+                          //   hintText: _originalUser?.nickname ?? 'Biệt danh',
+                          //   prefixIcon: Icons.alternate_email_outlined,
+                          // ),
+                          // SizedBox(height: 16.h),
                         ],
                       ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        'Chọn ảnh đại diện',
-                        style: TextStyle(
-                          color: AppColor.primaryBlue,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                SizedBox(height: 40.h),
-
-                // ---- Form Fields ----
-                _buildCustomTextField(
-                  controller: _nameController,
-                  focusNode: _nameFocus,
-                  hintText: _originalUser?.userName ?? 'Họ và Tên đầy đủ',
-                  prefixIcon: Icons.person_outline,
-                  validator:
-                      (v) => v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
-                ),
-                // SizedBox(height: 16.h),
-                // _buildCustomTextField(
-                //   controller: _nicknameController,
-                //   focusNode: _nicknameFocus,
-                //   hintText: _originalUser?.nickname ?? 'Biệt danh',
-                //   prefixIcon: Icons.alternate_email_outlined,
-                // ),
-                SizedBox(height: 16.h),
-                _buildCustomTextField(
-                  controller: _birthdateController,
-                  hintText: 'Ngày sinh',
-                  prefixIcon: Icons.calendar_today_outlined,
-                  readOnly: true,
-                  onTap: () => _selectDate(context),
-                  suffixIcon: Icons.arrow_drop_down,
-                ),
-                SizedBox(height: 16.h),
-                _buildCustomTextField(
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  hintText: _originalUser?.email ?? 'Email',
-                  prefixIcon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Vui lòng nhập email';
-                    }
-                    if (!RegExp(
-                      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                    ).hasMatch(value)) {
-                      return 'Email không hợp lệ';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 16.h),
-                _buildCustomTextField(
-                  controller: _phoneController,
-                  focusNode: _phoneFocus,
-                  hintText: _originalUser?.phoneNumber ?? 'Số điện thoại',
-                  prefixIcon: Icons.phone_outlined,
-                  keyboardType: TextInputType.phone,
-                ),
-                SizedBox(height: 16.h),
-                _buildCustomTextField(
-                  controller: _genderController,
-                  hintText: 'Giới tính',
-                  prefixIcon: Icons.wc_outlined,
-                  readOnly: true,
-                  onTap: _showGenderBottomSheet,
-                  suffixIcon: Icons.arrow_drop_down,
-                ),
-                // SizedBox(height: 16.h),
-                // _buildCustomTextField(
-                //   controller: _occupationController,
-                //   hintText: 'Nghề nghiệp',
-                //   prefixIcon: Icons.work_outline,
-                //   readOnly: true,
-                //   onTap: _showOccupationBottomSheet,
-                //   suffixIcon: Icons.arrow_drop_down,
-                // ),
-                SizedBox(height: 50.h),
-
                 // ✅ NÚT CẬP NHẬT
-                SizedBox(
-                  width: double.infinity,
-                  child: AppButton(
-                    content: "Cập nhật",
-                    isLoading: _isLoading,
-                    onPressed:
-                        _isLoading
-                            ? null
-                            : () {
-                              if (_formKey.currentState!.validate()) {
-                                _updateProfile();
-                              }
-                            },
+                InkWell(
+                  onTap: _isLoading
+                      ? null
+                      : () {
+                          if (_formKey.currentState!.validate()) {
+                            _updateProfile();
+                          }
+                        },
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 20.w),
+                    decoration: BoxDecoration(
+                      color: AppColor.primaryBlue,
+                      borderRadius: BorderRadius.circular(16.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Text("Lưu thay đổi",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w600,
+                        )),
                   ),
                 ),
-                SizedBox(height: 40.h),
               ],
             ),
           ),

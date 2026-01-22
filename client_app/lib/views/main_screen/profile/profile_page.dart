@@ -97,7 +97,7 @@ class ProfilePage extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.only(top: 50.h),
                         child: Text(
-                          "Hồ sơ cá nhân",
+                          "Tài khoản",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 22.sp,

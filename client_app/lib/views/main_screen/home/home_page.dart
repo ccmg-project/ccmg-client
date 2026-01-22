@@ -93,12 +93,13 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       SizedBox(height: 15.h),
                       _buildPromotionBanner(),
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 15.h),
                       _buildMainFeatureSlider(),
-                      SizedBox(height: 25.h),
+                      SizedBox(height: 20.h),
                       _buildSectionHeader(),
                       SizedBox(height: 15.h),
                       _buildCourseToggle(), // Toggle giữa các Khóa học
+                      SizedBox(height: 20.h),
                       _buildTopicList(), // Danh sách Topic động
                       SizedBox(height: 30.h),
                     ],
@@ -305,7 +306,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     _danhSachKhoaHoc[index].name,
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
                       color: isSelected ? AppColor.textPrimary : AppColor.textSecondary,
                     ),
@@ -330,6 +331,7 @@ class _HomePageState extends State<HomePage> {
 
     return ListView.separated(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _tatCaChuDeHienTai.length,
       separatorBuilder: (_, __) => SizedBox(height: 12.h),
@@ -385,7 +387,7 @@ class _HomePageState extends State<HomePage> {
                     child: Text(
                       (index + 1).toString().padLeft(2, '0'),
                       style: TextStyle(
-                        fontSize: 18.sp,
+                        fontSize: 21.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColor.textDisabled,
                       ),
@@ -398,7 +400,7 @@ class _HomePageState extends State<HomePage> {
                   child: Text(
                     topic.name,
                     style: TextStyle(
-                      fontSize: 15.sp,
+                      fontSize: 17.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColor.textPrimary,
                     ),

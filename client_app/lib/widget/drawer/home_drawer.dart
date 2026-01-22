@@ -6,7 +6,6 @@ import 'package:client_app/views/intro/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:iconsax/iconsax.dart';
 
 enum DrawerItem { home, flashcard, dictionary, logout }
 
@@ -97,136 +96,149 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
             ),
 
             SafeArea(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 20.h,
-                    ),
-                    child: Row(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 20.0),
+                child: Column(
+                  children: [
+                    Column(
                       children: [
-                        CircleAvatar(
-                          radius: 26.r,
-                          backgroundColor: Colors.white,
-                          child: Icon(
-                            Icons.person,
-                            color: AppColor.buttonprimaryCol,
-                            size: 30,
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColor.avatarCircleBackground
+                                    .withValues(alpha: 0.1), // Màu bóng đổ
+                                blurRadius: 10, // Độ nhòe của bóng
+                                spreadRadius: 2, // Độ lan rộng của bóng
+                                offset: Offset(0, 4), // Vị trí bóng (x, y)
+                              ),
+                            ],
                           ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Text(
-                            _loading
-                                ? 'Hi, ...'
-                                : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black,
+                          child: CircleAvatar(
+                            radius: 30.r,
+                            backgroundColor: AppColor.avatarCircleBackground,
+                            child: Icon(
+                              Icons.person,
+                              color: AppColor.buttonprimaryCol,
+                              size: 30,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        IconButton(
-                          onPressed: widget.onClose,
-                          icon: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                            ),
-                            child: const Icon(Icons.close, color: Colors.black),
+                        SizedBox(width: 18.h),
+                        Text(
+                          _loading
+                              ? 'Hi, ...'
+                              : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColor.textDrawer,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(width: 16.w),
+                        
                       ],
                     ),
-                  ),
+                    SizedBox(height: 30.h),
+                
+                    // --- Mục chức năng chính ---
+                    _buildDrawerItem(
+                      context,
+                      icon: Icons.home_rounded,
+                      title: "Trang chủ",
+                      subtitle: "Trang chính",
+                      gradient: [Colors.greenAccent, Colors.teal],
+                      onTap: () {
+                        widget.onItemSelected(DrawerItem.home);
+                        // onClose();
+                      },
+                    ),
+                
+                    _buildDrawerItem(
+                      context,
+                      icon: Icons.style_rounded,
+                      title: "Flashcard",
+                      subtitle: "Ôn tập nhanh",
+                      gradient: [Colors.lightBlueAccent, Colors.blueAccent],
+                      onTap: () {
+                        widget.onItemSelected(DrawerItem.flashcard);
+                        // onClose();
+                      },
+                    ),
+                
+                    _buildDrawerItem(
+                      context,
+                      icon: Icons.menu_book_rounded,
+                      title: "Từ điển BĐS",
+                      subtitle: "Thuật ngữ quan trọng",
+                      gradient: [Colors.greenAccent, Colors.teal],
+                      onTap: () {
+                        widget.onItemSelected(DrawerItem.dictionary);
+                        // onClose();
+                      },
+                    ),
 
-                  SizedBox(height: 35.h),
-                  Divider(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    thickness: 0.8,
-                  ),
-
-                  // --- Mục chức năng chính ---
-                  _buildDrawerItem(
-                    context,
-                    icon: Icons.home_rounded,
-                    title: "Trang chủ",
-                    subtitle: "Trang chính",
-                    gradient: [Colors.greenAccent, Colors.teal],
-                    onTap: () {
-                      widget.onItemSelected(DrawerItem.home);
-                      // onClose();
-                    },
-                  ),
-
-                  _buildDrawerItem(
-                    context,
-                    icon: Icons.style_rounded,
-                    title: "Flashcard",
-                    subtitle: "Ôn tập nhanh",
-                    gradient: [Colors.lightBlueAccent, Colors.blueAccent],
-                    onTap: () {
-                      widget.onItemSelected(DrawerItem.flashcard);
-                      // onClose();
-                    },
-                  ),
-
-                  _buildDrawerItem(
-                    context,
-                    icon: Icons.menu_book_rounded,
-                    title: "Từ điển BĐS",
-                    subtitle: "Thuật ngữ quan trọng",
-                    gradient: [Colors.greenAccent, Colors.teal],
-                    onTap: () {
-                      widget.onItemSelected(DrawerItem.dictionary);
-                      // onClose();
-                    },
-                  ),
-                  SizedBox(height: 20.h),
-                  // --- Logout ---
-                  GestureDetector(
-                    onTap: () {
-                      widget.onItemSelected(DrawerItem.logout);
-                      widget.onClose();
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      height: 50.h,
-                      padding: EdgeInsets.symmetric(
-                        vertical: 14.h,
-                        horizontal: 16.w,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: InkWell(
-                        onTap: () {
-                          _handleLogout(context);
-                        },
-                        child: Row(
-                          children: [
-                            const Icon(Icons.logout, color: Colors.red),
-                            SizedBox(width: 10.w),
-                            Text(
-                              "Đăng xuất",
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                color: Colors.red,
-                                fontWeight: FontWeight.w600,
+                     _buildDrawerItem(
+                      context,
+                      icon: Icons.style_rounded,
+                      title: "Lịch sử làm bài",
+                      subtitle: "Ôn tập nhanh",
+                      gradient: [Colors.lightBlueAccent, Colors.blueAccent],
+                      onTap: () {
+                        widget.onItemSelected(DrawerItem.flashcard);
+                        // onClose();
+                      },
+                    ),
+                
+                   const Spacer(),
+                    // --- Logout ---
+                    GestureDetector(
+                      onTap: () {
+                        widget.onItemSelected(DrawerItem.logout);
+                        widget.onClose();
+                      },
+                      child: Container(
+                        // width: double.infinity,
+                        height: 50.h,
+                        padding: EdgeInsets.symmetric(
+                          // vertical: 14.h,
+                          horizontal: 16.w,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: InkWell(
+                          onTap: () {
+                            _handleLogout(context);
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.logout, color: Colors.red),
+                              SizedBox(width: 10.w),
+                              Text(
+                                "Đăng xuất",
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 30.h),
+                    Text("Phiên bản 1.0.0",
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          color: Colors.grey.shade400,
+                        )),
+                  ],
+                ),
               ),
             ),
           ],
@@ -242,9 +254,10 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     required String subtitle,
     required List<Color> gradient,
     required VoidCallback onTap,
+    bool isSelected = false,
   }) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(vertical: 8.h),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16.r),
@@ -252,7 +265,9 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
-            color: Colors.white,
+            color: isSelected
+                ? AppColor.buttonprimaryCol.withValues(alpha: 0.1)
+                : Colors.white,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.05),
@@ -261,47 +276,34 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
               ),
             ],
           ),
-          child: Row(
+          child: Column(
             children: [
-              Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: gradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(12.r),
+              Center(
+                child: Column(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10.w),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColor.buttonprimaryCol.withValues(alpha: 0.15)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(icon, color: Color(0xff9CA3AF), size: 36.sp),
+                    ),
+                    // SizedBox(height: 8.h),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected
+                            ? AppColor.buttonprimaryCol
+                            : const Color(0xFF374151),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: Colors.white, size: 22.sp),
-              ),
-              SizedBox(width: 16.w),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.grey.shade500,
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 14.sp,
-                color: Colors.grey.shade400,
               ),
             ],
           ),
@@ -316,12 +318,12 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     required String title,
     required bool isActive,
   }) {
-    final color =
-        isActive ? AppColor.buttonprimaryCol : const Color(0xFF8A94A6);
-    final bg =
-        isActive
-            ? AppColor.buttonprimaryCol.withValues(alpha: 0.08)
-            : Colors.transparent;
+    final color = isActive
+        ? AppColor.buttonprimaryCol
+        : const Color(0xFF8A94A6);
+    final bg = isActive
+        ? AppColor.buttonprimaryCol.withValues(alpha: 0.08)
+        : Colors.transparent;
     final fontWeight = isActive ? FontWeight.w700 : FontWeight.w500;
 
     return Material(
@@ -343,10 +345,9 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
               Text(
                 title,
                 style: TextStyle(
-                  color:
-                      isActive
-                          ? const Color(0xFF2D3142)
-                          : const Color(0xFF6E7191),
+                  color: isActive
+                      ? const Color(0xFF2D3142)
+                      : const Color(0xFF6E7191),
                   fontSize: 16.sp,
                   fontWeight: fontWeight,
                 ),

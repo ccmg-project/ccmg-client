@@ -76,7 +76,7 @@ class AppColor {
 
   /* ================= Toggle ================= */
 
-  static const toggleTopic = Color(0xFFD9D9D9);
+  static const toggleTopic = Color(0xFFD3D3D3);
 
   /* ================= BORDER / DIVIDER ================= */
 

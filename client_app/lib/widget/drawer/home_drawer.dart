@@ -94,10 +94,44 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                 ),
               ),
             ),
-
+            Positioned(
+              top:
+                  MediaQuery.of(context).padding.top +
+                  10, // Cách mép trên (tính cả tai thỏ)
+              left: 16.w,
+              child: IconButton(
+                onPressed: () {
+                  // Nếu đây là Drawer tùy chỉnh, bạn gọi hàm onClose()
+                  // Nếu đây là một Page bình thường, dùng Navigator.pop(context)
+                  widget.onClose();
+                },
+                icon: Container(
+                  padding: EdgeInsets.all(8.r),
+                  decoration: BoxDecoration(
+                    // color: Colors.white,
+                    shape: BoxShape.circle,
+                    // boxShadow: [
+                    //   BoxShadow(
+                    //     color: Colors.black.withValues(alpha: 0.05),
+                    //     blurRadius: 8,
+                    //     offset: const Offset(0, 2),
+                    //   ),
+                    // ],
+                  ),
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: AppColor.buttonprimaryCol,
+                    size: 20.sp,
+                  ),
+                ),
+              ),
+            ),
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 24.0,
+                  horizontal: 20.0,
+                ),
                 child: Column(
                   children: [
                     Column(
@@ -137,106 +171,124 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        
                       ],
                     ),
                     SizedBox(height: 30.h),
-                
-                    // --- Mục chức năng chính ---
-                    _buildDrawerItem(
-                      context,
-                      icon: Icons.home_rounded,
-                      title: "Trang chủ",
-                      subtitle: "Trang chính",
-                      gradient: [Colors.greenAccent, Colors.teal],
-                      onTap: () {
-                        widget.onItemSelected(DrawerItem.home);
-                        // onClose();
-                      },
-                    ),
-                
-                    _buildDrawerItem(
-                      context,
-                      icon: Icons.style_rounded,
-                      title: "Flashcard",
-                      subtitle: "Ôn tập nhanh",
-                      gradient: [Colors.lightBlueAccent, Colors.blueAccent],
-                      onTap: () {
-                        widget.onItemSelected(DrawerItem.flashcard);
-                        // onClose();
-                      },
-                    ),
-                
-                    _buildDrawerItem(
-                      context,
-                      icon: Icons.menu_book_rounded,
-                      title: "Từ điển BĐS",
-                      subtitle: "Thuật ngữ quan trọng",
-                      gradient: [Colors.greenAccent, Colors.teal],
-                      onTap: () {
-                        widget.onItemSelected(DrawerItem.dictionary);
-                        // onClose();
-                      },
-                    ),
 
-                     _buildDrawerItem(
-                      context,
-                      icon: Icons.style_rounded,
-                      title: "Lịch sử làm bài",
-                      subtitle: "Ôn tập nhanh",
-                      gradient: [Colors.lightBlueAccent, Colors.blueAccent],
-                      onTap: () {
-                        widget.onItemSelected(DrawerItem.flashcard);
-                        // onClose();
-                      },
-                    ),
-                
-                   const Spacer(),
-                    // --- Logout ---
-                    GestureDetector(
-                      onTap: () {
-                        widget.onItemSelected(DrawerItem.logout);
-                        widget.onClose();
-                      },
-                      child: Container(
-                        // width: double.infinity,
-                        height: 50.h,
-                        padding: EdgeInsets.symmetric(
-                          // vertical: 14.h,
-                          horizontal: 16.w,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(14.r),
-                        ),
-                        child: InkWell(
-                          onTap: () {
-                            _handleLogout(context);
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.logout, color: Colors.red),
-                              SizedBox(width: 10.w),
-                              Text(
-                                "Đăng xuất",
-                                style: TextStyle(
-                                  fontSize: 15.sp,
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                    // --- Mục chức năng chính ---
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          children: [
+                            _buildDrawerItem(
+                              context,
+                              icon: Icons.home_rounded,
+                              title: "Trang chủ",
+                              subtitle: "Trang chính",
+                              gradient: [Colors.greenAccent, Colors.teal],
+                              onTap: () {
+                                widget.onItemSelected(DrawerItem.home);
+                                // onClose();
+                              },
+                            ),
+
+                            _buildDrawerItem(
+                              context,
+                              icon: Icons.style_rounded,
+                              title: "Flashcard",
+                              subtitle: "Ôn tập nhanh",
+                              gradient: [
+                                Colors.lightBlueAccent,
+                                Colors.blueAccent,
+                              ],
+                              onTap: () {
+                                widget.onItemSelected(DrawerItem.flashcard);
+                                // onClose();
+                              },
+                            ),
+
+                            _buildDrawerItem(
+                              context,
+                              icon: Icons.menu_book_rounded,
+                              title: "Từ điển BĐS",
+                              subtitle: "Thuật ngữ quan trọng",
+                              gradient: [Colors.greenAccent, Colors.teal],
+                              onTap: () {
+                                widget.onItemSelected(DrawerItem.dictionary);
+                                // onClose();
+                              },
+                            ),
+
+                            _buildDrawerItem(
+                              context,
+                              icon: Icons.style_rounded,
+                              title: "Lịch sử làm bài",
+                              subtitle: "Ôn tập nhanh",
+                              gradient: [
+                                Colors.lightBlueAccent,
+                                Colors.blueAccent,
+                              ],
+                              onTap: () {
+                                widget.onItemSelected(DrawerItem.flashcard);
+                                // onClose();
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    SizedBox(height: 30.h),
-                    Text("Phiên bản 1.0.0",
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: Colors.grey.shade400,
-                        )),
+                    // --- Logout ---
+                    Column(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            widget.onItemSelected(DrawerItem.logout);
+                            widget.onClose();
+                          },
+                          child: Container(
+                            // width: double.infinity,
+                            height: 50.h,
+                            padding: EdgeInsets.symmetric(
+                              // vertical: 14.h,
+                              horizontal: 16.w,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(14.r),
+                            ),
+                            child: InkWell(
+                              onTap: () {
+                                _handleLogout(context);
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.logout, color: Colors.red),
+                                  SizedBox(width: 10.w),
+                                  Text(
+                                    "Đăng xuất",
+                                    style: TextStyle(
+                                      fontSize: 15.sp,
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 30.h),
+                        Text(
+                          "Phiên bản 1.0.0",
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: Colors.grey.shade400,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

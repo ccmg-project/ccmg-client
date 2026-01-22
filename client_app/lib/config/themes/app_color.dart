@@ -15,6 +15,10 @@ class AppColor {
   // Màu chính (icon active, text active, highlight)
   static const primary = Color(0xFF1F3F5C);
 
+  //CircleAvatar background
+  static const avatarCircleBackground = Color(0xFFDBEAFE);
+  static const textDrawer = Color(0xFF1E65B6);
+
   // Primary nhạt hơn (icon unselected, phụ)
   static const primaryVariant = Color(0xFF2F5D8A);
 

@@ -236,50 +236,22 @@ class ProfilePage extends StatelessWidget {
                               );
                             },
                           ),
-                          _buildProfileTile(
-                            Icons.notifications_none,
-                            'Thông báo',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          const NotificationSettingPage(),
-                                ),
-                              );
-                            },
-                          ),
-                          _buildProfileTile(
-                            Icons.security_outlined,
-                            'Bảo mật',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => SecurityPage(),
-                                ),
-                              );
-                            },
-                          ),
-                          _buildProfileTile(
-                            Icons.language_outlined,
-                            'Ngôn ngữ',
-                            trailing: 'Tiếng Việt (VN)',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => const LanguageSettingsPage(),
-                                ),
-                              );
-                            },
-                          ),
+                          
                           // _buildProfileTile(
-                          //   Icons.remove_red_eye_outlined,
-                          //   'Chế độ tối',
+                          //   Icons.language_outlined,
+                          //   'Ngôn ngữ',
+                          //   trailing: 'Tiếng Việt (VN)',
+                          //   onTap: () {
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder:
+                          //             (context) => const LanguageSettingsPage(),
+                          //       ),
+                          //     );
+                          //   },
                           // ),
+                         
                           _buildProfileTile(
                             Icons.receipt_long_outlined,
                             'Điều khoản & Điều kiện',

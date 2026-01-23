@@ -1,4 +1,9 @@
+import 'package:client_app/config/assets/app_vectors.dart';
+import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 // Định nghĩa màu xanh dương chung
 const Color primaryBlue = Color(0xFF1877F2);
@@ -23,6 +28,48 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   bool _newTipsAvailable = false; // Mẹo mới (Kiến thức/mẹo ôn tập mới)
 
   // Widget helper cho mỗi mục Switch - Tùy chỉnh để hiện đại hơn
+  Widget _buildButtonTile({
+    required Widget icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: primaryBlue.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: icon,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSwitchTile({
     required IconData icon,
     required String title,
@@ -31,7 +78,6 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   }) {
     return Card(
       elevation: 1,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -41,12 +87,16 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: primaryBlue.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: primaryBlue, size: 24),
+                child: Icon(
+                  icon,
+                  color: value ? primaryBlue : Color(0xff4A708B),
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -78,96 +128,147 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50], // Nền sáng nhẹ cho hiện đại
+      backgroundColor: AppColor.priAppbar, // Nền sáng nhẹ cho hiện đại
       appBar: AppBar(
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         leading: const BackButton(color: Colors.black),
-        title: const Text(
+        title: Text(
           "Cài đặt",
           style: TextStyle(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.bold,
             color: Colors.black,
             fontSize: 20,
           ),
+          textAlign: TextAlign.left,
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true, // Căn giữa title cho đẹp
+        // centerTitle: true, // Căn giữa title cho đẹp
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 16, bottom: 32),
-        children: [
-          // 1. Ưu đãi đặc biệt
-          _buildSwitchTile(
-            icon: Icons.local_offer_outlined,
-            title: "Ưu đãi Đặc biệt",
-            value: _specialOffers,
-            onChanged: (val) => setState(() => _specialOffers = val),
-          ),
-
-          // 2. Âm thanh
-          _buildSwitchTile(
-            icon: Icons.volume_up_outlined,
-            title: "Âm thanh (Khi làm bài/thông báo)",
-            value: _soundEnabled,
-            onChanged: (val) => setState(() => _soundEnabled = val),
-          ),
-
-          // 3. Rung
-          _buildSwitchTile(
-            icon: Icons.vibration_outlined,
-            title: "Rung (Thông báo/Phản hồi)",
-            value: _vibrateEnabled,
-            onChanged: (val) => setState(() => _vibrateEnabled = val),
-          ),
-
-          // 4. Thông báo Chung
-          _buildSwitchTile(
-            icon: Icons.notifications_outlined,
-            title: "Thông báo Chung (Tất cả)",
-            value: _generalNotification,
-            onChanged: (val) => setState(() => _generalNotification = val),
-          ),
-
-          // 5. Khuyến mãi & Giảm giá
-          _buildSwitchTile(
-            icon: Icons.percent_outlined,
-            title: "Khuyến mãi & Giảm giá Gói ôn",
-            value: _promoDiscount,
-            onChanged: (val) => setState(() => _promoDiscount = val),
-          ),
-
-          // 6. Tùy chọn Thanh toán
-          _buildSwitchTile(
-            icon: Icons.credit_card_outlined,
-            title: "Lưu Tùy chọn Thanh toán (Thẻ/Ví)",
-            value: _paymentOptions,
-            onChanged: (val) => setState(() => _paymentOptions = val),
-          ),
-
-          // 7. Cập nhật Ứng dụng
-          _buildSwitchTile(
-            icon: Icons.system_update_outlined,
-            title: "Tự động Cập nhật Ứng dụng",
-            value: _appUpdate,
-            onChanged: (val) => setState(() => _appUpdate = val),
-          ),
-
-          // 8. Dịch vụ mới
-          _buildSwitchTile(
-            icon: Icons.new_releases_outlined,
-            title: "Thông báo về Tính năng mới",
-            value: _newServiceAvailable,
-            onChanged: (val) => setState(() => _newServiceAvailable = val),
-          ),
-
-          // 9. Mẹo mới
-          _buildSwitchTile(
-            icon: Icons.lightbulb_outline,
-            title: "Thông báo về Mẹo ôn tập mới",
-            value: _newTipsAvailable,
-            onChanged: (val) => setState(() => _newTipsAvailable = val),
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Tài khoản",
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColor.primary,
+              ),
+              textAlign: TextAlign.left,
+            ),
+            SizedBox(height: 10.h),
+            _buildButtonTile(
+              icon: SvgPicture.asset(AppVector.iconLock),
+              title: "Quản lý tài khoản",
+              onTap: () {
+                // Xử lý khi nhấn vào Quản lý tài khoản
+              },
+            ),
+            _buildButtonTile(
+              icon: SvgPicture.asset(AppVector.iconSecurity),
+              title: "Bảo mật",
+              onTap: () {},
+            ),
+            SizedBox(height: 20.h),
+            Text(
+              "Thông báo",
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColor.primary,
+              ),
+              textAlign: TextAlign.left,
+            ),
+            SizedBox(height: 10.h),
+            _buildSwitchTile(
+              icon: Icons.notifications_active,
+              title: "Thông báo chung",
+              value: _generalNotification,
+              onChanged: (val) {
+                setState(() {
+                  _generalNotification = val;
+                });
+              },
+            ),
+            _buildSwitchTile(
+              icon: Icons.email,
+              title: "Thông báo email",
+              value: _promoDiscount,
+              onChanged: (val) {
+                setState(() {
+                  _promoDiscount = val;
+                });
+              },
+            ),
+            SizedBox(height: 20.h),
+            Text(
+              "Giao diện",
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColor.primary,
+              ),
+              textAlign: TextAlign.left,
+            ),
+            SizedBox(height: 10.h),
+            _buildSwitchTile(
+              icon: Icons.brightness_6,
+              title: "Chế độ tối",
+              value: _soundEnabled,
+              onChanged: (val) {
+                setState(() {
+                  _soundEnabled = val;
+                });
+              },
+            ),
+            SizedBox(height: 30.h),
+            Center(
+              child: Container(
+                // height: 40.h,
+                padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(color: Colors.red.shade300),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Xóa tài khoản",
+                      style: TextStyle(
+                        color: Colors.red.shade400,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16.sp,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    SvgPicture.asset(
+                      AppVector.iconDeleteForever,
+                      // color: Colors.red.shade400,
+                      width: 15.w,
+                      height: 15.h,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 20.h),
+            Center(
+              child: Text("Phiên bản 1.0.0",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: AppColor.textpriCol.withOpacity(0.6),
+                  )),
+            ),
+          ],
+        ),
       ),
     );
   }

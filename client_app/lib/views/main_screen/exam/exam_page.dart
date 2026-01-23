@@ -112,7 +112,7 @@ class _ExamPageState extends State<ExamPage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => AllExamPage(courseId: course.id),
+                                builder: (context) => AllExamPage(courseId: course.id, courseName: course.name),
                               ),
                             );
                           },

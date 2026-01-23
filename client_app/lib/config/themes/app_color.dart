@@ -66,6 +66,8 @@ class AppColor {
 
   /* ================= STATUS / BADGE ================= */
 
+  // ===== Home/Course ===== //
+
   // Đang học
   static const statusLearning = Color(0xFF8DB9EC);
   static const textLearning = Color(0xFF155DFC);
@@ -77,6 +79,10 @@ class AppColor {
   // Chưa học
   static const statusNotStarted = Color(0xFFFFBCBC);
   static const textNotStarted = Color(0xFFFD3A3A);
+
+  // ===== Exam ===== //
+  // static const statusNotStartedExam = Color(0xFF6B7280);
+  // static const statusCompletedExam = Color(0xFFBADFFC);
 
   /* ================= Toggle ================= */
 

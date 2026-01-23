@@ -43,7 +43,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColor.priAppbar,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(115.h),
           child: Column(

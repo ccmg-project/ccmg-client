@@ -1,5 +1,9 @@
+import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/config/assets/app_images.dart';
+import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import '../../../../config/themes/app_color.dart';
 
 class HelpCenterPage extends StatelessWidget {
@@ -27,24 +31,205 @@ class HelpCenterPage extends StatelessWidget {
           ),
         ],
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.all(16.w),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                _buildWelcomeCard(),
-                SizedBox(height: 24.h),
-                _buildSectionHeader("Câu hỏi thường gặp"),
-                SizedBox(height: 16.h),
-                _buildFaqList(),
-                SizedBox(height: 32.h),
-                _buildSectionHeader("Thông tin Liên hệ"),
-                SizedBox(height: 16.h),
-                _buildContactCard(),
-                SizedBox(height: 24.h),
-              ]),
+      body: Padding(
+        padding: EdgeInsets.all(16.w),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Chủ đề phổ biến",
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.textpriCol,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 12.h,
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                children: [
+                  _buildContainerCard(
+                    "tài khoản",
+                    SvgPicture.asset(AppVector.iconAccountCircle),
+                  ),
+                  _buildContainerCard(
+                    "Thanh toán",
+                    SvgPicture.asset(AppVector.iconPayments),
+                  ),
+                  _buildContainerCard(
+                    "Lỗi kỹ thuật",
+                    SvgPicture.asset(AppVector.iconBuild),
+                  ),
+                  _buildContainerCard(
+                    "Hướng dẫn",
+                    SvgPicture.asset(AppVector.iconDescription),
+                  ),
+                ],
+              ),
+            
+              Text("Liên hệ trục tiếp", 
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.textpriCol,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: AppColor.primary,
+                  borderRadius: BorderRadius.circular(30.r),     
+                ),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        AppVector.iconForum,
+                        color: Colors.white,
+                      ),
+                      SizedBox(width: 10.w),
+                      Text(
+                        "Gửi tin nhắn",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 10.h),
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: AppColor.primary, width: 2.w),
+                  borderRadius: BorderRadius.circular(30.r),     
+                ),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        AppVector.iconCall,
+                        color: AppColor.primary,
+                      ),
+                      SizedBox(width: 10.w),
+                      Text(
+                        "Gọi hỗ trợ",
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: AppColor.primary,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                "Câu hỏi thường gặp",
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColor.textpriCol,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              _buildContainerQuestion('Làm sao để thay đổi mật khẩu?'),
+              SizedBox(height: 12.h),
+              _buildContainerQuestion('Chính sách hoàn tiền như thế nào?'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContainerCard(String title, Widget iconPath) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: AppColor.primaryBlue.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: iconPath,
             ),
+            SizedBox(height: 8.h),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColor.textpriCol,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContainerQuestion(String question) {
+    return Container(
+      padding: EdgeInsets.all(20.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              question,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: AppColor.textpriCol,
+              ),
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios,
+            size: 16.sp,
+            color: Colors.grey.shade600,
           ),
         ],
       ),
@@ -139,15 +324,12 @@ class HelpCenterPage extends StatelessWidget {
     ];
 
     return Column(
-      children:
-          faqs
-              .map(
-                (faq) => _buildFaqItem(
-                  title: faq["title"]!,
-                  content: faq["content"]!,
-                ),
-              )
-              .toList(),
+      children: faqs
+          .map(
+            (faq) =>
+                _buildFaqItem(title: faq["title"]!, content: faq["content"]!),
+          )
+          .toList(),
     );
   }
 
@@ -219,19 +401,18 @@ class HelpCenterPage extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(20.w),
         child: Column(
-          children:
-              contacts
-                  .map(
-                    (contact) => Padding(
-                      padding: EdgeInsets.only(bottom: 16.h),
-                      child: _buildContactInfo(
-                        icon: contact["icon"] as IconData,
-                        label: contact["label"] as String,
-                        value: contact["value"] as String,
-                      ),
-                    ),
-                  )
-                  .toList(),
+          children: contacts
+              .map(
+                (contact) => Padding(
+                  padding: EdgeInsets.only(bottom: 16.h),
+                  child: _buildContactInfo(
+                    icon: contact["icon"] as IconData,
+                    label: contact["label"] as String,
+                    value: contact["value"] as String,
+                  ),
+                ),
+              )
+              .toList(),
         ),
       ),
     );

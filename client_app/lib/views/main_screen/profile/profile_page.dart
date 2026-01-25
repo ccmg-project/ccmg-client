@@ -1,15 +1,12 @@
 import 'package:client_app/models/user.model.dart';
 import 'package:client_app/views/main_screen/profile/edit_profile/edit_profile.dart';
-import 'package:client_app/views/main_screen/profile/language/language.dart';
 import 'package:client_app/config/themes/app_color.dart';
-import 'package:client_app/views/main_screen/profile/notification/notification_setting.dart';
 import 'package:client_app/views/main_screen/profile/setting/setting.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../intro/terms_condition_page.dart';
-import 'Security/security.dart';
 import 'helpcenter/helpcenter.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -82,7 +79,7 @@ class ProfilePage extends StatelessWidget {
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color:
-                            AppColor.buttonprimaryCol, // Dùng màu chung của App
+                            AppColor.priAppbar, // Dùng màu chung của App
                         borderRadius: BorderRadius.vertical(
                           bottom: Radius.circular(30),
                         ),
@@ -102,7 +99,7 @@ class ProfilePage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 22.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Colors.black,
                           ),
                         ),
                       ),

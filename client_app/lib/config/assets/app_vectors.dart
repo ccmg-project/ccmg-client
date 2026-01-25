@@ -17,4 +17,10 @@ class AppVector {
   static const String iconLock = '${base}icon_lock$format';
   static const String iconSecurity = '${base}icon_security$format';
   static const String iconDeleteForever = '${base}icon_delete_forever$format';
+  static const String iconAccountCircle = '${base}icon_account_circle$format';
+  static const String iconBuild = '${base}icon_build$format';
+  static const String iconDescription = '${base}icon_description$format';
+  static const String iconPayments = '${base}icon_payments$format';
+  static const String iconCall = '${base}icon_call$format';
+  static const String iconForum = '${base}icon_forum$format';
 }

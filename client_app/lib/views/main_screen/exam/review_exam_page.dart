@@ -38,6 +38,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   int _currentQuestionIndex = 0;
 
+  Set<int> flaggedQuestions = {};
+
   // THAY ĐỔI LOGIC TẢI DỮ LIỆU CÂU HỎI
   late Future<List<ListQuestion>> _questionsFuture;
   List<ListQuestion> _questions = [];
@@ -324,6 +326,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                     widget.userAnswers.length,
                     _currentQuestionIndex,
                     mappedAnswers,
+                    {},
                     (index) => setState(() => _currentQuestionIndex = index),
                   );
                 },

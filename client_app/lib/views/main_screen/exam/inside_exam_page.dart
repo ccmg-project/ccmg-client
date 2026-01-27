@@ -38,6 +38,8 @@ class _InsideExamPageState extends State<InsideExamPage> {
   int _remainingSeconds = 0;
   late DateTime _startTime;
 
+  Set<int> flaggedQuestions = {};
+
   @override
   void initState() {
     super.initState();
@@ -292,6 +294,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
                     _userAnswers.values.where((v) => v != null).length,
                     _currentQuestionIndex,
                     mappedAnswers, // Giờ nó là List các "A", "B", "C" hoặc null
+                    flaggedQuestions,
                     (newIndex) =>
                         setState(() => _currentQuestionIndex = newIndex),
                   );

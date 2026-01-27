@@ -303,39 +303,30 @@ Future<void> showBackModalExam(BuildContext context) async {
   print("Dialog đã đóng xong.");
 }
 
+// Helper build nút đáp án (Giữ nguyên phong cách cũ của bạn)
 Widget _buildAnswerButton(
-  String option, // 'A', 'B', 'C', 'D'
-  String? selectedAnswer, // Đáp án đã chọn cho câu hỏi này
-  VoidCallback? onTap,
-) {
-  // Xác định xem đáp án này có phải là đáp án đã chọn không
+    String option,
+    String? selectedAnswer,
+    ) {
   final bool isSelected = selectedAnswer == option;
-
-  // Định nghĩa màu dựa trên trạng thái chọn
-  final Color backgroundColor = isSelected ? Colors.blue : Colors.white;
+  final Color backgroundColor = isSelected ? AppColor.buttonprimaryCol : Colors.white;
   final Color textColor = isSelected ? Colors.white : Colors.black;
 
-  return TextButton(
-    onPressed: onTap,
-    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-    child: Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: backgroundColor,
-        border: Border.all(
-          color: Colors.grey.shade400,
-          width: 1,
-        ), // Thêm border cho đẹp
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(
-          option,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: textColor,
-          ),
+  return Container(
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: backgroundColor,
+      border: Border.all(color: Colors.grey.shade400, width: 1),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Text(
+        option,
+        style: TextStyle(
+          fontSize: 16.sp,
+          fontWeight: FontWeight.w700,
+          color: textColor,
         ),
       ),
     ),
@@ -343,132 +334,138 @@ Widget _buildAnswerButton(
 }
 
 Future<void> showListAnswerBottomSheet(
-  BuildContext context,
-  int totalQuestions,
-  int answeredQuestions,
-  int questionIndex,
-  List<String?>
-  selectedAnswers, // Danh sách đáp án đã chọn (Là Key Dài hoặc null)
-  Function(int index) onJumpToQuestion,
-) async {
+    BuildContext context,
+    int totalQuestions,
+    int answeredQuestions,
+    int questionIndex,
+    List<String?> selectedAnswers,
+    Set<int> flaggedQuestions,
+    Function(int index) onJumpToQuestion,
+    ) async {
+  // 1. Tính toán vị trí cuộn:
+  // Mỗi item cao khoảng 55-60px. Chúng ta sẽ cuộn để câu hiện tại nằm giữa.
+  final double itemHeight = 60.h;
+  final ScrollController scrollController = ScrollController(
+    initialScrollOffset: questionIndex > 3 ? (questionIndex - 2) * itemHeight : 0,
+  );
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: const Color(0xffF4F2F2),
-
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+    ),
     builder: (ctx) {
-      return SizedBox(
-        height: MediaQuery.of(context).size.height * 0.5,
-        child: Padding(
-          padding: const EdgeInsets.all(9),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "Danh sách các câu hỏi($answeredQuestions/$totalQuestions)",
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w700,
+      return StatefulBuilder(
+        builder: (BuildContext context, StateSetter setModalState) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.65,
+            child: Column(
+              children: [
+                Container(
+                  margin: EdgeInsets.only(top: 12.h),
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 15),
-              const Divider(),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: List.generate(totalQuestions, (index) {
-                      final questionNumber = index + 1;
-
-                      final String? selectedOptionForQuestion =
-                          selectedAnswers.length > index
-                              ? selectedAnswers[index]
-                              : null;
-
-                      // LƯU Ý: selectedOptionForQuestion LÀ KEY DÀI ("A. Tính pháp lý") HOẶC NULL
-
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h),
+                  child: Text(
+                    "Danh sách câu hỏi ($answeredQuestions/$totalQuestions)",
+                    style: TextStyle(
+                      color: AppColor.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18.sp,
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollController, // 🔥 Gán controller vào đây
+                    padding: EdgeInsets.symmetric(vertical: 10.h),
+                    itemCount: totalQuestions,
+                    itemExtent: itemHeight, // 🔥 Cố định chiều cao item để tính toán offset chính xác
+                    itemBuilder: (context, index) {
+                      final String? selectedOption = selectedAnswers.length > index ? selectedAnswers[index] : null;
                       final bool isCurrent = index == questionIndex;
-                      final bool isAnswered = selectedOptionForQuestion != null;
+                      final bool isFlagged = flaggedQuestions.contains(index);
 
-                      final Color rowColor =
-                          isCurrent
-                              ? Colors.blue.withOpacity(0.1) // Câu hiện tại
-                              : isAnswered
-                              ? AppColor.primaryBlue.withOpacity(
-                                0.1,
-                              ) // MÀU CHO CÂU ĐÃ TRẢ LỜI
-                              : Colors.transparent;
-
-                      void jumpToQuestion() {
-                        Navigator.pop(context);
-                        onJumpToQuestion(index);
-                      }
-
-                      return InkWell(
-                        onTap: jumpToQuestion,
-                        child: Container(
-                          color: rowColor,
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              // 1. Text Câu hỏi
-                              SizedBox(
-                                width: 80,
+                      return Container(
+                        margin: EdgeInsets.symmetric(horizontal: 15.w, vertical: 4.h),
+                        decoration: BoxDecoration(
+                          color: isCurrent ? AppColor.buttonprimaryCol.withOpacity(0.15) : Colors.white,
+                          borderRadius: BorderRadius.circular(15.r),
+                          // Thêm viền nhẹ cho câu hiện tại để nổi bật hơn nữa
+                          border: isCurrent
+                              ? Border.all(color: AppColor.buttonprimaryCol, width: 1)
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(left: 15.w),
+                              child: SizedBox(
+                                width: 70.w,
                                 child: Text(
-                                  "Câu hỏi $questionNumber",
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w700,
+                                  "Câu ${index + 1}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15.sp,
+                                    color: isCurrent ? AppColor.buttonprimaryCol : Colors.black87,
                                   ),
                                 ),
                               ),
-
-                              // 2. Các nút đáp án (Giờ chỉ để hiển thị trạng thái)
-                              // Vấn đề: Chúng ta chỉ lưu KEY DÀI, nên không thể so sánh 'A' với 'A. Tính pháp lý'
-                              // Ta sẽ chỉ so sánh Label ngắn ('A') với Label ngắn đã trích xuất từ Key Dài.
-                              _buildAnswerButton(
-                                'A',
-                                selectedOptionForQuestion?.startsWith('A') ==
-                                        true
-                                    ? 'A'
-                                    : null,
-                                null,
+                            ),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  onJumpToQuestion(index);
+                                },
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    _buildAnswerButton('A', selectedOption == 'A' ? 'A' : null),
+                                    _buildAnswerButton('B', selectedOption == 'B' ? 'B' : null),
+                                    _buildAnswerButton('C', selectedOption == 'C' ? 'C' : null),
+                                    _buildAnswerButton('D', selectedOption == 'D' ? 'D' : null),
+                                  ],
+                                ),
                               ),
-                              _buildAnswerButton(
-                                'B',
-                                selectedOptionForQuestion?.startsWith('B') ==
-                                        true
-                                    ? 'B'
-                                    : null,
-                                null,
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                setModalState(() {
+                                  if (isFlagged) {
+                                    flaggedQuestions.remove(index);
+                                  } else {
+                                    flaggedQuestions.add(index);
+                                  }
+                                });
+                                // Gọi callback để đồng bộ UI bên ngoài nếu cần (như màu viền câu hỏi)
+                                onJumpToQuestion(questionIndex);
+                              },
+                              icon: Icon(
+                                isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
+                                color: isFlagged ? AppColor.buttomThirdCol : Colors.grey.shade400,
+                                size: 24.sp,
                               ),
-                              _buildAnswerButton(
-                                'C',
-                                selectedOptionForQuestion?.startsWith('C') ==
-                                        true
-                                    ? 'C'
-                                    : null,
-                                null,
-                              ),
-                              _buildAnswerButton(
-                                'D',
-                                selectedOptionForQuestion?.startsWith('D') ==
-                                        true
-                                    ? 'D'
-                                    : null,
-                                null,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
-                    }),
+                    },
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        },
       );
     },
   );
@@ -505,7 +502,7 @@ Future<void> showSuccessModalExam(
               ),
               const SizedBox(height: 15),
               const Text(
-                'BẠN CÓ CHẮC CHẮN MUỐN \n NỘP BÀI KIỂM TRA KHÔNG',
+                'BẠN CÓ CHẮC CHẮN MUỐN \n NỘP BÀI KIỂM TRA KHÔNG?',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black38),
               ),
@@ -517,12 +514,14 @@ Future<void> showSuccessModalExam(
                 },
                 child: const Text("Nộp bài kiểm tra"),
               ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 10),
               TextButton(
                 onPressed: () => {Navigator.pop(context)},
                 child: const Text(
                   "Quay lại",
-                  style: TextStyle(color: AppColor.buttonprimaryCol),
+                  style: TextStyle(color: AppColor.buttonprimaryCol,
+                    fontSize: 18,
+                  ),
                 ),
               ),
             ],

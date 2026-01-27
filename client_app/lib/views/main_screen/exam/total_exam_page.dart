@@ -1,4 +1,3 @@
-import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/main_screen/exam/review_exam_page.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../controllers/exam.controller.dart';
 
 class TotalExamPage extends StatefulWidget {
-  // 🔥 Chuyển thành StatefulWidget
   final String courseId;
   final String examId;
   final String examName;
@@ -33,38 +31,25 @@ class TotalExamPage extends StatefulWidget {
 }
 
 class _TotalExamPageState extends State<TotalExamPage> {
-  // 🔥 State Class
-
   final ExamController _examController = ExamController();
 
   @override
   void initState() {
     super.initState();
-    // 🔥 KÍCH HOẠT LƯU TRỮ NGAY LẬP TỨC KHI TRANG TẢI
     _saveResults();
   }
 
   void _saveResults() async {
-    final int totalQuestions = widget.totalQuestions;
-    final int correctAnswers = widget.correctAnswers;
-    final int timeSpentSeconds = widget.timeSpentSeconds;
-
-    final double percentage =
-        totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
-    final int score = percentage.round();
-
     try {
       await _examController.saveExamResult(
         examId: widget.examId,
-        correctCount: correctAnswers,
-        totalQuestions: totalQuestions,
-        timeTakenSeconds: timeSpentSeconds,
+        correctCount: widget.correctAnswers,
+        totalQuestions: widget.totalQuestions,
+        timeTakenSeconds: widget.timeSpentSeconds,
         userAnswers: widget.userAnswers,
       );
-      print("Lưu kết quả bài thi thành công vào Firestore!");
     } catch (e) {
-      // Thường xảy ra nếu người dùng chưa đăng nhập
-      print("LỖI: Không thể lưu kết quả bài thi: $e");
+      print("Lỗi lưu kết quả: $e");
     }
   }
 
@@ -76,287 +61,200 @@ class _TotalExamPageState extends State<TotalExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Dữ liệu lấy từ widget (Giờ là widget.totalQuestions, widget.correctAnswers,...)
-    final int totalQuestions = widget.totalQuestions;
-    final int correctAnswers = widget.correctAnswers;
-    final int wrongAnswers = totalQuestions - correctAnswers;
-    final double percentage =
-        totalQuestions > 0 ? (correctAnswers / totalQuestions) * 100 : 0;
+    double score = widget.totalQuestions > 0
+        ? (widget.correctAnswers / widget.totalQuestions) * 10
+        : 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xffD9D9D9),
+      backgroundColor: AppColor.appBackground, // Nền xám nhạt toàn trang
       appBar: AppBar(
-        // ... (Giữ nguyên AppBar)
-        title: Row(
-          children: [
-            const Spacer(),
-            Text(
-              widget.examName, // Dùng widget.examName
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-          ],
+        backgroundColor: Colors.transparent, // AppBar trong suốt như bản đầu
+        elevation: 0,
+        centerTitle: true,
+        title: Text(
+          "Kết quả bài kiểm tra",
+          style: TextStyle(color: AppColor.textPrimary, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: AppColor.buttonprimaryCol,
-        elevation: 4,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20)),
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: Colors.black),
+          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(30, 30, 30, 10),
-                  child: Column(
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(height: 30.h),
+
+                  // --- PHẦN TRÊN: Giữ như bản đầu (Thoáng, sạch sẽ) ---
+                  Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      SizedBox(
+                        height: 220.w,
+                        width: 220.w,
+                        child: CircularProgressIndicator(
+                          value: score / 10,
+                          strokeWidth: 12,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: AppColor.divider,
+                          valueColor: AlwaysStoppedAnimation<Color>(AppColor.buttonprimaryCol),
+                        ),
+                      ),
+                      Column(
                         children: [
-                          box(
-                            AppIcons.imgBook,
-                            totalQuestions.toString(),
-                            'Câu hỏi',
-                            AppColor.buttonprimaryCol,
+                          Text(
+                            score.toStringAsFixed(1),
+                            style: TextStyle(
+                              fontSize: 55.sp,
+                              fontWeight: FontWeight.w900,
+                              color: AppColor.textPrimary,
+                            ),
                           ),
-                          box(
-                            AppIcons.imgTime,
-                            _formatTime(
-                              widget.timeSpentSeconds,
-                            ), // Dùng widget.timeSpentSeconds
-                            'Thời gian',
-                            AppColor.buttomThirdCol,
+                          Text(
+                            "/ 10",
+                            style: TextStyle(fontSize: 18.sp, color: AppColor.textSecondary),
                           ),
                         ],
                       ),
-                      SizedBox(height: 30),
-                      Container(
-                        height: 380.h,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: const [
-                            BoxShadow(
-                              blurRadius: 8,
-                              spreadRadius: 0,
-                              color: Colors.black38,
-                              offset: Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            item(
-                              AppIcons.imgLich,
-                              'Ngày hoàn thành',
-                              '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
-                              AppColor.buttonprimaryCol,
-                            ),
-                            item(
-                              AppIcons.imgLich,
-                              'Số câu đúng',
-                              '$correctAnswers/$totalQuestions',
-                              Colors.green.shade400,
-                            ),
-                            item(
-                              AppIcons.imgLich,
-                              'Số câu sai',
-                              '$wrongAnswers/$totalQuestions',
-                              Colors.red.shade400,
-                            ),
-                            SizedBox(height: 15.h),
-                            const Divider(
-                              thickness: 0.2,
-                              indent: 30,
-                              endIndent: 30,
-                            ),
-                            item(
-                              AppIcons.imgStar,
-                              'Đánh giá',
-                              percentage >= 80
-                                  ? 'Hoàn thành Tốt'
-                                  : 'Cần cải thiện',
-                              AppColor.buttomThirdCol,
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
-                ),
+                  SizedBox(height: 25.h),
+                  Text(
+                    score >= 8.0 ? "Tuyệt vời!" : score >= 5.0 ? "Khá tốt!" : "Cố gắng thêm nhé!",
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      color: AppColor.primaryBlue,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+
+                  // --- PHẦN DƯỚI: Giữ bản sau (Có Icon, phân khối rõ ràng) ---
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildStatBox("Đúng", widget.correctAnswers.toString(), AppColor.textCompleted, Icons.check_circle_rounded),
+                        _buildStatBox("Sai", (widget.totalQuestions - widget.correctAnswers).toString(), AppColor.textNotStarted, Icons.cancel_rounded),
+                        _buildStatBox("Thời gian", _formatTime(widget.timeSpentSeconds), AppColor.textPrimary, Icons.timer_rounded),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                ],
               ),
             ),
+          ),
 
-            // NÚT XEM LẠI BÀI KIỂM TRA
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-              child: ElevatedButton(
-                onPressed:
-                    () => Navigator.push(
+          // Cụm Button cố định ở dưới
+          Container(
+            padding: EdgeInsets.fromLTRB(25.w, 20.h, 25.w, 40.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
+                )
+              ],
+            ),
+            child: Column(
+              children: [
+                _buildActionButton(
+                    "XEM LẠI BÀI LÀM",
+                    AppColor.statusCompleted,
+                    AppColor.textCompleted,
+                        () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder:
-                            (_) => ReviewExamPage(
-                              courseId: widget.courseId,
-                              examId: widget.examId,
-                              userAnswers: widget.userAnswers,
-                              examName: widget.examName,
-                            ),
+                        builder: (_) => ReviewExamPage(
+                          courseId: widget.courseId,
+                          examId: widget.examId,
+                          userAnswers: widget.userAnswers,
+                          examName: widget.examName,
+                        ),
                       ),
                     ),
-                // ... (Phần nút giữ nguyên)
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.buttonprimaryCol,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  padding: EdgeInsets.zero,
-                  elevation: 5,
+                    Icons.assignment_turned_in_rounded
                 ),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColor.buttonprimaryCol,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(20.0),
-                    child: Text(
-                      "Xem lại bài kiểm tra",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                SizedBox(height: 12.h),
+                _buildActionButton(
+                    "LÀM LẠI BÀI THI",
+                    AppColor.priAppbar,
+                    AppColor.textDrawer,
+                        () => Navigator.pop(context),
+                    Icons.refresh_rounded
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  // Widget box và item được giữ nguyên để định dạng
-  Widget box(icon, String num, String title, Color color) {
+  Widget _buildStatBox(String label, String value, Color color, IconData icon) {
     return Container(
-      height: 150,
-      width: 120,
+      width: 105.w,
+      padding: EdgeInsets.symmetric(vertical: 18.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: const BorderRadius.all(Radius.circular(20)),
-        boxShadow: const [
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
           BoxShadow(
-            blurRadius: 6,
-            spreadRadius: 0,
-            offset: Offset(0, 8),
-            color: Colors.black38,
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Align(
-              widthFactor: 1,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.rectangle,
-                  borderRadius: const BorderRadius.all(Radius.circular(25)),
-                  boxShadow: const [
-                    BoxShadow(
-                      blurRadius: 8,
-                      spreadRadius: 0,
-                      offset: Offset(0, 4),
-                      color: Colors.black38,
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Image.asset(icon, height: 60, width: 60),
-                ),
-              ),
-            ),
-
-            Expanded(
-              flex: 1,
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      num,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+      child: Column(
+        children: [
+          Icon(icon, color: color.withOpacity(0.8), size: 26.sp),
+          SizedBox(height: 8.h),
+          Text(label, style: TextStyle(fontSize: 13.sp, color: AppColor.textSecondary)),
+          Text(
+              value,
+              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: color)
+          ),
+        ],
       ),
     );
   }
 
-  Widget item(icon, String title, String content, Color color) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 30.h, vertical: 10.w),
-      child: Row(
-        children: [
-          Container(
-            height: 60.h,
-            width: 60.w,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(20),
+  Widget _buildActionButton(String title, Color bgColor, Color txtColor, VoidCallback onTap, IconData icon) {
+    return SizedBox(
+      width: double.infinity,
+      height: 56.h,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bgColor,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: txtColor, size: 22.sp),
+            SizedBox(width: 10.w),
+            Text(
+              title,
+              style: TextStyle(
+                color: txtColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 16.sp,
+                letterSpacing: 0.8,
+              ),
             ),
-            child: Image.asset(icon, height: 40, width: 40),
-          ),
-          SizedBox(width: 15.h),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                content,
-                style: TextStyle(
-                  fontSize: 17.sp,
-                  color: Colors.black38,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

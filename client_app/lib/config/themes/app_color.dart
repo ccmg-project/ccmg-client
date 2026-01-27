@@ -9,6 +9,7 @@ class AppColor {
   static const textpriCol = Color(0xff202344);
   static const primaryBackgroundColor = Color(0xFF141721);
   static const primaryBlue = Color(0xFF2196F3); // Màu xanh dương chính
+  static const priexit = Color(0xFFFD3A3A);
 
   /* ================= PRIMARY ================= */
 
@@ -59,7 +60,7 @@ class AppColor {
 
   /* ================= BUTTON ================= */
 
-  static const buttonPrimary = Color(0xFF0961F5);
+  static const buttonPrimary = Color(0xFF2F5D8A);
   static const buttonSecondary = Color(0xFF167F71);
   static const buttonWarning = Color(0xFFFF6B00);
   static const buttonPurple = Color(0xFF9900FF);

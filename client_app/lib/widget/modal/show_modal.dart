@@ -252,7 +252,7 @@ Future<void> showBackModalExam(BuildContext context) async {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                "Rời bài kiểm tra",
+                "Thoát kiểm tra ?",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColor.buttonprimaryCol,
@@ -262,22 +262,35 @@ Future<void> showBackModalExam(BuildContext context) async {
               ),
               SizedBox(height: 15),
               Text(
-                'BẠN CÓ CHẮC CHẮN MUỐN \n RỜI BÀI KIỂM TRA KHÔNG',
+                'Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc chắn muốn dừng lại không ?',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black38),
+                style: TextStyle(color: Colors.black38, fontSize: 15),
               ),
               SizedBox(height: 15),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text("Tiếp tục làm bài"),
               ),
-              SizedBox(height: 15),
+              SizedBox(height: 10),
               TextButton(
-                onPressed:
-                    () => {Navigator.pop(context), Navigator.pop(context)},
-                child: Text(
-                  "Rời đi",
-                  style: TextStyle(color: AppColor.buttonprimaryCol),
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.pop(context);
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColor.priexit, // Màu nền
+                  foregroundColor: Colors.white,   // Màu chữ
+                  // fixedSize: const Size(100, 40),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20), // Bo góc
+                  ),
+                ),
+                child: const Text(
+                  'Rời đi',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

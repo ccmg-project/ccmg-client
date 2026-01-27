@@ -20,6 +20,8 @@ class _AllExamPageState extends State<AllExamPage> {
   final ExamController _examCtrl = ExamController();
   List<Exam> _examList = [];
   bool _isLoadingExams = true;
+  String _searchQuery = '';
+  String _filterStatus = 'Tất cả';
 
   @override
   void initState() {
@@ -43,12 +45,29 @@ class _AllExamPageState extends State<AllExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Sử dụng StreamBuilder để lắng nghe toàn bộ lịch sử thi của user
     return StreamBuilder<List<ExamHistory>>(
       stream: _examCtrl.getAllExamHistoryStream(),
       builder: (context, snapshot) {
-        // Lấy danh sách ID các đề đã làm (dùng Set để tìm kiếm nhanh hơn)
-        final finishedExamIds = snapshot.data?.map((h) => h.examId).toSet() ?? {};
+        final allHistory = snapshot.data ?? [];
+        final currentCourseExamIds = _examList.map((e) => e.id).toSet();
+        final finishedExamIdsInThisCourse = allHistory
+            .map((h) => h.examId)
+            .where((id) => currentCourseExamIds.contains(id))
+            .toSet();
+
+        // Lọc theo danh sách
+        List<Exam> filteredExams = _examList.where((exam) {
+          // Lọc theo Search Query
+          bool matchesSearch = exam.name.toLowerCase().contains(_searchQuery.toLowerCase());
+
+          // Lọc theo Status
+          bool isFinished = finishedExamIdsInThisCourse.contains(exam.id);
+          bool matchesStatus = true;
+          if (_filterStatus == 'Đã làm') matchesStatus = isFinished;
+          if (_filterStatus == 'Chưa làm') matchesStatus = !isFinished;
+
+          return matchesSearch && matchesStatus;
+        }).toList();
 
         return Scaffold(
           backgroundColor: AppColor.appBackground,
@@ -70,20 +89,53 @@ class _AllExamPageState extends State<AllExamPage> {
           ),
           body: Column(
             children: [
-              _buildSummaryHeader(finishedExamIds.length),
+              _buildSummaryHeader(finishedExamIdsInThisCourse.length),
+
+              // --- Search & Filter --- //
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Row(
+                  children: [
+                    // Thanh Search
+                    Expanded(
+                      child: Container(
+                        height: 45.h,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: TextField(
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                          decoration: InputDecoration(
+                            hintText: "Tìm kiếm bộ đề...",
+                            hintStyle: TextStyle(fontSize: 13.sp, color: Colors.grey),
+                            prefixIcon: Icon(Icons.search, size: 20.sp, color: Colors.grey),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(vertical: 10.h),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    // Dropdown Lọc
+                    _buildFilterDropdown(),
+                  ],
+                ),
+              ),
+              SizedBox(height: 15.h),
+
               Expanded(
                 child: _isLoadingExams
                     ? const Center(child: CircularProgressIndicator())
-                    : _examList.isEmpty
-                    ? const Center(child: Text('Chưa có bộ đề nào.'))
+                    : filteredExams.isEmpty
+                    ? const Center(child: Text('Không tìm thấy bộ đề phù hợp.'))
                     : ListView.separated(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                  itemCount: _examList.length,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 5.h),
+                  itemCount: filteredExams.length,
                   separatorBuilder: (_, __) => SizedBox(height: 12.h),
                   itemBuilder: (context, index) {
-                    final exam = _examList[index];
-                    // Kiểm tra thật: Nếu examId nằm trong history thì là true
-                    bool isFinished = finishedExamIds.contains(exam.id);
+                    final exam = filteredExams[index];
+                    bool isFinished = finishedExamIdsInThisCourse.contains(exam.id);
                     return _buildExamItem(exam, index + 1, isFinished);
                   },
                 ),
@@ -92,6 +144,34 @@ class _AllExamPageState extends State<AllExamPage> {
           ),
         );
       },
+    );
+  }
+
+  // Dropdown Lọc Trạng Thái
+  Widget _buildFilterDropdown() {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
+      height: 45.h,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _filterStatus,
+          icon: Icon(Icons.filter_list, size: 20.sp, color: AppColor.primary),
+          style: TextStyle(fontSize: 13.sp, color: Colors.black, fontWeight: FontWeight.w500),
+          items: <String>['Tất cả', 'Đã làm', 'Chưa làm'].map((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(value),
+            );
+          }).toList(),
+          onChanged: (val) {
+            if (val != null) setState(() => _filterStatus = val);
+          },
+        ),
+      ),
     );
   }
 
@@ -191,7 +271,7 @@ class _AllExamPageState extends State<AllExamPage> {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    "$totalQuestions câu hỏi • $duration phút",
+                    "$totalQuestions câu hỏi • $duration",
                     style: TextStyle(fontSize: 12.sp, color: AppColor.textSecondary),
                   ),
                 ],

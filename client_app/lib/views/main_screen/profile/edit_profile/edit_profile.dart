@@ -7,8 +7,6 @@ import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../common/app_button.dart';
-
 class EditProfilePage extends StatefulWidget {
   final UserModel? user;
   const EditProfilePage({super.key, this.user});
@@ -341,7 +339,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       showCupertinoModalPopup(
         context: context,
         builder: (_) => Container(
-          height: 250.h,
+          height: 270.h,
           color: Colors.white,
           child: Column(
             children: [
@@ -614,10 +612,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(
-                                            Icons.camera_alt_outlined,
-                                            color: AppColor.primaryBlue,
-                                            size: 20,
+                                          child: InkWell(
+                                            onTap: () {
+                                              // Add your image selection logic here
+                                              print('Change Avatar Tapped');
+                                            },
+                                            child: const Icon(
+                                              Icons.camera_alt_outlined,
+                                              color: AppColor.primaryBlue,
+                                              size: 20,
+                                            ),
                                           ),
                                         ),
                                       ),

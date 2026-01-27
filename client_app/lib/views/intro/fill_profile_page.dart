@@ -43,15 +43,30 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
 
   // ---- VALIDATORS ----
   String? _validateName(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Full name is required';
+    if (v == null || v.trim().isEmpty) return 'Họ và tên là bắt buộc';
     return null;
   }
 
-  String? _validatePhone(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Phone is required';
-    if (v.trim().length < 8) return 'Invalid phone number';
-    return null;
+ String? _validatePhone(String? v) {
+  if (v == null || v.trim().isEmpty) {
+    return 'Số điện thoại là bắt buộc';
   }
+
+  final phone = v.trim();
+
+  // Chỉ cho phép số
+  if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
+    return 'Số điện thoại chỉ được chứa chữ số';
+  }
+
+  // SĐT 10 số, bắt đầu bằng 0
+  if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
+    return 'Số điện thoại không hợp lệ';
+  }
+
+  return null;
+}
+
 
   // ---- DATE PICKER HANDLER ----
   Future<void> _selectDate(BuildContext context) async {
@@ -77,13 +92,13 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
     // Kiểm tra các trường dữ liệu chi tiết
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select your Date of Birth')),
+        const SnackBar(content: Text('Hãy chọn Ngày sinh')),
       );
       return;
     }
     if (_selectedGender == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select your Gender')),
+        const SnackBar(content: Text('Hãy chọn Giới tính')),
       );
       return;
     }
@@ -100,7 +115,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
             userName: _nameController.text.trim(),
             bod: _selectedDate!,
             gender: _selectedGender!,
-            phone:
+            phoneNumber:
                 _phoneController.text
                     .trim(), // Thêm trường phone vào UserModel và hàm register
           );
@@ -109,7 +124,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
 
       // Thành công
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Account created successfully!')),
+        const SnackBar(content: Text('Đăng kí thành công!')),
       );
 
       // Chuyển hướng về màn hình đăng nhập
@@ -121,7 +136,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Registration failed: ${e.toString().replaceFirst('Exception: ', '')}',
+            'Đăng kí thất bại: Email đã tồn tại hoặc có lỗi xảy ra. Vui lòng thử lại.',
           ),
         ),
       );

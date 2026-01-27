@@ -26,7 +26,7 @@ class AuthController {
     required String password,
     required String userName,
     required DateTime bod,
-    required String phone,
+    required String phoneNumber,
     required String gender,
   }) async {
     try {
@@ -49,7 +49,7 @@ class AuthController {
         'uid': uid,
         'email': email,
         'userName': userName,
-        'phone': phone,
+        'phoneNumber': phoneNumber,
         'gender': gender,
         'bod': Timestamp.fromDate(bod), // lưu DateTime thành Timestamp
         'createdAt': FieldValue.serverTimestamp(),

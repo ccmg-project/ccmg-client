@@ -4,6 +4,7 @@ import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/views/intro/fill_profile_page.dart';
 import 'package:client_app/views/intro/signin_page.dart';
 import 'package:client_app/views/intro/terms_condition_page.dart';
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
@@ -33,19 +34,52 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  String? _validateEmail(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Email là bắt buộc';
-    final email = v.trim();
-    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-    if (!ok) return 'Email không hợp lệ';
-    return null;
+
+
+ String? _validateEmail(String? v) {
+  if (v == null || v.trim().isEmpty) {
+    return 'Vui lòng nhập email';
   }
 
-  String? _validatePwd(String? v) {
-    if (v == null || v.isEmpty) return 'Mật khẩu là bắt buộc';
-    if (v.length < 6) return 'Ít nhất 6 ký tự';
-    return null;
+  final email = v.trim();
+
+  if (!EmailValidator.validate(email)) {
+    return 'Email không đúng định dạng';
   }
+
+  return null;
+}
+
+  String? _validatePwd(String? v) {
+  if (v == null || v.trim().isEmpty) {
+    return 'Vui lòng nhập mật khẩu';
+  }
+
+  final pwd = v.trim();
+
+  if (pwd.length < 8) {
+    return 'Mật khẩu phải có ít nhất 8 ký tự';
+  }
+
+  if (!RegExp(r'[A-Z]').hasMatch(pwd)) {
+    return 'Mật khẩu phải chứa ít nhất 1 chữ hoa';
+  }
+
+  if (!RegExp(r'[a-z]').hasMatch(pwd)) {
+    return 'Mật khẩu phải chứa ít nhất 1 chữ thường';
+  }
+
+  if (!RegExp(r'[0-9]').hasMatch(pwd)) {
+    return 'Mật khẩu phải chứa ít nhất 1 chữ số';
+  }
+
+  if (!RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(pwd)) {
+    return 'Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt';
+  }
+
+  return null;
+}
+
 
   String? _validateConfirmPwd(String? v) {
     if (v == null || v.isEmpty) return 'Vui lòng xác nhận mật khẩu';
@@ -167,9 +201,11 @@ class _SignupPageState extends State<SignupPage> {
                               SizedBox(height: 8.h),
                               TextFormField(
                                 controller: _emailController,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
                                 style: TextStyle(fontSize: 14.sp),
                                 decoration: _inputDecoration(
-                                  hint: "example@email.com",
+                                  hint: "Email của bạn",
                                   icon: Icons.mail_outline_rounded,
                                 ),
                                 validator: _validateEmail,
@@ -253,7 +289,8 @@ class _SignupPageState extends State<SignupPage> {
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
-                                          builder: (_) => const TermsConditionPage (),
+                                          builder: (_) =>
+                                              const TermsConditionPage(),
                                         ),
                                       );
                                     },

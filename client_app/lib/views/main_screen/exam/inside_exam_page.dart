@@ -48,7 +48,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
   }
 
   // Tải dữ liệu từ listquestion
- Future<void> _loadInitialData() async {
+  Future<void> _loadInitialData() async {
   try {
     final exam = await _examController.getExamDetails(
       courseId: widget.courseId,
@@ -106,7 +106,6 @@ class _InsideExamPageState extends State<InsideExamPage> {
     }
   }
 }
-
 
   void _startTimer() {
     if (_remainingSeconds <= 0) return;

@@ -126,19 +126,22 @@ class ExamController {
   }
 
   // Exam History
+  // Trong ExamController
   Future<void> saveExamResult({
     required String examId,
     required int correctCount,
     required int totalQuestions,
     required int timeTakenSeconds,
+    required int maxDurationMinutes, // Lấy từ Exam model truyền qua
     required Map<String, String?> userAnswers,
   }) async {
     final uid = currentUserId;
-    if (uid == null) {
-      throw Exception('User not logged in');
-    }
+    if (uid == null) throw Exception('User not logged in');
 
-    final score = ((correctCount / totalQuestions) * 100).round(); // %
+    // Logic chặn: Nếu làm lố (601, 602...) thì chỉ lấy đúng maxSeconds (600)
+    final int actualTimeSaved = timeTakenSeconds > maxDurationMinutes ? maxDurationMinutes : timeTakenSeconds;
+
+    final score = ((correctCount / totalQuestions) * 100).round();
 
     final data = {
       'userId': uid,
@@ -146,7 +149,7 @@ class ExamController {
       'score': score,
       'correctCount': correctCount,
       'totalQuestions': totalQuestions,
-      'timeTakenSeconds': timeTakenSeconds,
+      'timeTakenSeconds': actualTimeSaved, // Lưu con số đã được ép trần
       'submissionTime': FieldValue.serverTimestamp(),
       'userAnswers': userAnswers,
     };

@@ -183,12 +183,12 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
         title: Row(
           children: [
             IconButton(
-              onPressed:
-                  () => Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MainScreen()),
-                    (Route<dynamic> route) => false,
-                  ),
+              onPressed: () {
+                // Kiểm tra xem có thể quay lại được không để tránh màn hình đen
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
+              },
               icon: Image.asset(AppIcons.imgBack),
             ),
             const Spacer(),

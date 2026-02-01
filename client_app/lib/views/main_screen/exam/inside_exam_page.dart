@@ -325,13 +325,14 @@ class _InsideExamPageState extends State<InsideExamPage> {
 
                     showListAnswerBottomSheet(
                       context,
-                      _questions.length,
-                      _userAnswers.values.where((v) => v != null).length,
-                      _currentQuestionIndex,
-                      mappedAnswers, // Giờ nó là List các "A", "B", "C" hoặc null
-                      flaggedQuestions,
-                          (newIndex) =>
-                          setState(() => _currentQuestionIndex = newIndex),
+                      questions: _questions, // Truyền cả danh sách Model
+                      userAnswers: _userAnswers, // Truyền Map dữ liệu gốc
+                      currentQuestionIndex: _currentQuestionIndex,
+                      flaggedQuestions: flaggedQuestions,
+                      isReview: false, // Chế độ đang làm bài
+                      onJumpToQuestion: (newIndex) {
+                        setState(() => _currentQuestionIndex = newIndex);
+                      },
                     );
                   },
                   style: ElevatedButton.styleFrom(

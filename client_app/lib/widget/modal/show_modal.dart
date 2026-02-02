@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../models/dictionary.model.dart';
 import '../../models/listquestion.model.dart';
+import '../smarttexr.dart';
 import '../youtube_video_section.dart';
 
 Future<void> showSuccessDialog(
@@ -575,6 +576,7 @@ Future<void> showExplanationModal(
   BuildContext context,
   String explanation, {
   String? youtubeUrl,
+  List<DictionaryTerm> dictionary = const [],
 }) async {
   await showDialog(
     context: context,
@@ -620,8 +622,10 @@ Future<void> showExplanationModal(
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  explanation,
+                SmartText(
+                  text: explanation,
+                  dictionary: dictionary,
+                  onTermTap: (term) => showTermDetailModal(context, term), // Tận dụng popup chi tiết
                   style: const TextStyle(
                     fontSize: 15,
                     height: 1.6,
@@ -648,16 +652,35 @@ Future<void> showExplanationModal(
 void showTermDetailModal(BuildContext context, DictionaryTerm term) {
   showModalBottomSheet(
     context: context,
+    // Bắt buộc có dòng này để BottomSheet có thể cao hơn nửa màn hình nếu cần
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) {
-      return Padding(
+      // Dùng ConstrainedBox để khống chế chiều cao tối đa là 80% màn hình
+      return Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
         padding: const EdgeInsets.all(20),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min, // Vẫn co giãn theo nội dung
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Thanh gạch ngang nhỏ phía trên cho đẹp (Optional)
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+
             Text(
               term.term,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -665,9 +688,15 @@ void showTermDetailModal(BuildContext context, DictionaryTerm term) {
 
             const SizedBox(height: 12),
 
-            Text(
-              term.definition,
-              style: const TextStyle(fontSize: 16, height: 1.4),
+            // PHẦN CUỘN NẰM Ở ĐÂY
+            Flexible( // Dùng Flexible để bọc SingleChildScrollView trong Column
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Text(
+                  term.definition,
+                  style: const TextStyle(fontSize: 16, height: 1.4),
+                ),
+              ),
             ),
 
             const SizedBox(height: 24),
@@ -676,6 +705,10 @@ void showTermDetailModal(BuildContext context, DictionaryTerm term) {
               alignment: Alignment.centerRight,
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColor.buttonprimaryCol,
+                  foregroundColor: Colors.white,
+                ),
                 child: const Text("Đóng"),
               ),
             ),

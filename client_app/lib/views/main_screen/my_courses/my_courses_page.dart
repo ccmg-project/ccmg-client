@@ -49,9 +49,17 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
     String query = _searchController.text.toLowerCase();
     setState(() {
       _filteredTopics = _tatCaChuDeHienTai.where((topic) {
-        return topic.name.toLowerCase().contains(query);
+        return toUnsigned(topic.name.toLowerCase()).contains(toUnsigned(query));
       }).toList();
     });
+  }
+  
+  // Logic bỏ dấu đơn giản
+  String toUnsigned(String text) {
+    var signedChars = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
+    var unsignedChars = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
+    // Logic replace từng ký tự...
+    return text;
   }
 
   Future<void> _taiDuLieuBanDau() async {

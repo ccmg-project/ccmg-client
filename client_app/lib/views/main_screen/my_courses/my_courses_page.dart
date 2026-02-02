@@ -46,11 +46,20 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
 
   // Hàm xử lý logic lọc
   void _onSearchChanged() {
-    String query = _searchController.text.toLowerCase();
+    // Loại bỏ khoảng trắng thừa ở đầu/cuối
+    String query = _searchController.text.trim().toLowerCase();
+
     setState(() {
-      _filteredTopics = _tatCaChuDeHienTai.where((topic) {
-        return toUnsigned(topic.name.toLowerCase()).contains(toUnsigned(query));
-      }).toList();
+      if (query.isEmpty) {
+        _filteredTopics = List.from(_tatCaChuDeHienTai);
+      } else {
+        _filteredTopics = _tatCaChuDeHienTai.where((topic) {
+          // So sánh không dấu cho cả 2 bên
+          String unsignedTopicName = toUnsigned(topic.name.toLowerCase());
+          String unsignedQuery = toUnsigned(query);
+          return unsignedTopicName.contains(unsignedQuery);
+        }).toList();
+      }
     });
   }
   
@@ -58,8 +67,13 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
   String toUnsigned(String text) {
     var signedChars = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
     var unsignedChars = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
-    // Logic replace từng ký tự...
-    return text;
+
+    String result = text;
+    for (int i = 0; i < signedChars.length; i++) {
+      result = result.replaceAll(signedChars[i], unsignedChars[i]);
+    }
+
+    return result;
   }
 
   Future<void> _taiDuLieuBanDau() async {
@@ -152,7 +166,10 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
               icon: const Icon(Icons.clear, color: AppColor.textDisabled, size: 20),
-              onPressed: () => _searchController.clear(),
+              onPressed: () {
+                _searchController.clear();
+                _onSearchChanged(); // Ép buộc lọc lại với query rỗng
+              },
             )
                 : null,
             border: InputBorder.none,

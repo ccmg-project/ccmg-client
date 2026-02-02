@@ -9,6 +9,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/providers/remote_config_provider.dart';
+import '../../../models/dictionary.model.dart';
+import '../../../controllers/dictionary.controller.dart';
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
@@ -35,19 +37,33 @@ class ReviewExamPage extends ConsumerStatefulWidget {
 
 class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   final ExamController _examController = ExamController();
+  final DictionaryController _dictController = DictionaryController();
 
   int _currentQuestionIndex = 0;
-
   Set<int> flaggedQuestions = {};
 
   // THAY ĐỔI LOGIC TẢI DỮ LIỆU CÂU HỎI
-  late Future<List<ListQuestion>> _questionsFuture;
+  late Future<Map<String, dynamic>> _dataFuture;
   List<ListQuestion> _questions = [];
+  List<DictionaryTerm> _dictionary = [];
 
   @override
   void initState() {
     super.initState();
-    _questionsFuture = _loadQuestions();
+    _dataFuture = _loadInitialData();
+  }
+
+  Future<Map<String, dynamic>> _loadInitialData() async {
+    // Chạy song song cả load câu hỏi và load từ điển để tối ưu tốc độ
+    final results = await Future.wait([
+      _loadQuestions(),
+      _dictController.getAllTerms(), // Giả định bạn có hàm này trong controller
+    ]);
+
+    return {
+      'questions': results[0] as List<ListQuestion>,
+      'dictionary': results[1] as List<DictionaryTerm>,
+    };
   }
 
   // Logic tải câu hỏi từ sub-collection listquestion
@@ -83,8 +99,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<ListQuestion>>(
-      future: _questionsFuture,
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _dataFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -106,7 +122,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           );
         }
 
-        _questions = snapshot.data!;
+        _questions = snapshot.data!['questions'];
+        _dictionary = snapshot.data!['dictionary'];
+
         return _buildReviewContent(context);
       },
     );
@@ -201,6 +219,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                     context,
                     explanation,
                     youtubeUrl: currentQuestion.youtubeUrl,
+                    dictionary: _dictionary,
                   );
                 }
 

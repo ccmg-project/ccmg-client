@@ -180,33 +180,39 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         toolbarHeight: 80,
-        title: Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                // Kiểm tra xem có thể quay lại được không để tránh màn hình đen
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
-              icon: Image.asset(AppIcons.imgBack),
-            ),
-            const Spacer(),
-            const Text(
-              "Xem kết quả",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            InkWell(
+        backgroundColor: AppColor.buttonprimaryCol,
+        elevation: 4,
+        centerTitle: true, // Giúp tiêu đề "Câu X" luôn nằm chính giữa
+
+        // Phần nút quay lại
+        leading: IconButton(
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
+          icon: Image.asset(AppIcons.imgBack),
+        ),
+
+        // Phần hiển thị số câu (đếm từ 1)
+        // Bạn hãy thay 'index' bằng biến vị trí câu hỏi hiện tại trong code của bạn
+        title: Text(
+          "Câu ${_currentQuestionIndex + 1}",
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        // Phần nút kiểm tra bên phải
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: InkWell(
               onTap: () {
                 final remoteConfig = ref.read(remoteConfigProvider);
-
                 final String explanation =
-                    currentQuestion.explanation ??
-                    'Chưa có giải thích chi tiết.';
+                    currentQuestion.explanation ?? 'Chưa có giải thích chi tiết.';
 
                 void action() {
                   showExplanationModal(
@@ -231,10 +237,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               },
               child: Image.asset(AppIcons.imgCheck),
             ),
-          ],
-        ),
-        backgroundColor: AppColor.buttonprimaryCol,
-        elevation: 4,
+          ),
+        ],
+
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20)),
         ),

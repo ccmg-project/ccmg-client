@@ -8,6 +8,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../models/dictionary.model.dart';
+import '../../models/listquestion.model.dart';
 import '../smarttexr.dart';
 import '../youtube_video_section.dart';
 
@@ -304,56 +305,78 @@ Future<void> showBackModalExam(BuildContext context) async {
   print("Dialog đã đóng xong.");
 }
 
-// Helper build nút đáp án (Giữ nguyên phong cách cũ của bạn)
-Widget _buildAnswerButton(
-    String option,
-    String? selectedAnswer,
-    ) {
-  final bool isSelected = selectedAnswer == option;
-  final Color backgroundColor = isSelected ? AppColor.buttonprimaryCol : Colors.white;
-  final Color textColor = isSelected ? Colors.white : Colors.black;
+// Helper build nút đáp án
+Widget _buildAnswerButton({
+  required String label,
+  required int index,
+  required int? userSelectedIndex,
+  required int correctIndex,
+  required bool isReview,
+}) {
+  Color? bgColor;
+  Color textColor = Colors.grey;
+  Border? border = Border.all(color: Colors.grey.shade300);
+
+  if (isReview) {
+    // LOGIC TRONG TRANG XEM LẠI
+    if (index == correctIndex) {
+      // Đáp án đúng luôn màu xanh lá
+      bgColor = AppColor.reviewCorrectText;
+      textColor = AppColor.reviewText;
+      border = null;
+    } else if (index == userSelectedIndex && userSelectedIndex != correctIndex) {
+      // Nếu người dùng chọn index này nhưng nó không phải đáp án đúng -> Màu đỏ
+      bgColor = AppColor.reviewIncorrectText;
+      textColor = AppColor.reviewText;
+      border = null;
+    }
+  } else {
+    // LOGIC TRONG TRANG ĐANG THI
+    if (index == userSelectedIndex) {
+      bgColor = AppColor.buttonprimaryCol;
+      textColor = AppColor.reviewText;
+      border = null;
+    }
+  }
 
   return Container(
-    margin: const EdgeInsets.symmetric(horizontal: 4),
+    width: 30.w,
+    height: 30.w,
+    alignment: Alignment.center,
     decoration: BoxDecoration(
+      color: bgColor,
       shape: BoxShape.circle,
-      color: backgroundColor,
-      border: Border.all(color: Colors.grey.shade400, width: 1),
+      border: border,
     ),
-    child: Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Text(
-        option,
-        style: TextStyle(
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-        ),
+    child: Text(
+      label,
+      style: TextStyle(
+        fontSize: 12.sp,
+        fontWeight: FontWeight.bold,
+        color: textColor,
       ),
     ),
   );
 }
 
 Future<void> showListAnswerBottomSheet(
-    BuildContext context,
-    int totalQuestions,
-    int answeredQuestions,
-    int questionIndex,
-    List<String?> selectedAnswers,
-    Set<int> flaggedQuestions,
-    Function(int index) onJumpToQuestion,
-    ) async {
-  // 1. Tính toán vị trí cuộn:
-  // Mỗi item cao khoảng 55-60px. Chúng ta sẽ cuộn để câu hiện tại nằm giữa.
-  final double itemHeight = 60.h;
+    BuildContext context, {
+      required List<ListQuestion> questions, // Danh sách model câu hỏi
+      required Map<String, String?> userAnswers, // Câu trả lời của user
+      required int currentQuestionIndex,
+      required Set<int> flaggedQuestions,
+      required Function(int index) onJumpToQuestion,
+      bool isReview = false, // Biến flag để phân biệt chế độ
+    }) async {
+  final double itemHeight = 65.h;
   final ScrollController scrollController = ScrollController(
-    initialScrollOffset: questionIndex > 3 ? (questionIndex - 2) * itemHeight : 0,
+    initialScrollOffset: currentQuestionIndex > 3 ? (currentQuestionIndex - 2) * itemHeight : 0,
   );
 
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xffF4F2F2),
+    backgroundColor: AppColor.reviewBg,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
     ),
@@ -361,62 +384,68 @@ Future<void> showListAnswerBottomSheet(
       return StatefulBuilder(
         builder: (BuildContext context, StateSetter setModalState) {
           return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.65,
+            height: MediaQuery.of(context).size.height * 0.7,
             child: Column(
               children: [
+                // Thanh kéo modal
                 Container(
                   margin: EdgeInsets.only(top: 12.h),
                   width: 40.w,
                   height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+                  decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(2)),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 20.h),
                   child: Text(
-                    "Danh sách câu hỏi ($answeredQuestions/$totalQuestions)",
-                    style: TextStyle(
-                      color: AppColor.textPrimary,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18.sp,
-                    ),
+                    isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi (${userAnswers.length}/${questions.length})",
+                    style: TextStyle(color: AppColor.textPrimary, fontWeight: FontWeight.w800, fontSize: 18.sp),
                   ),
                 ),
                 const Divider(height: 1),
                 Expanded(
                   child: ListView.builder(
-                    controller: scrollController, // 🔥 Gán controller vào đây
+                    controller: scrollController,
                     padding: EdgeInsets.symmetric(vertical: 10.h),
-                    itemCount: totalQuestions,
-                    itemExtent: itemHeight, // 🔥 Cố định chiều cao item để tính toán offset chính xác
+                    itemCount: questions.length,
+                    itemExtent: itemHeight,
                     itemBuilder: (context, index) {
-                      final String? selectedOption = selectedAnswers.length > index ? selectedAnswers[index] : null;
-                      final bool isCurrent = index == questionIndex;
+                      final question = questions[index];
+                      final String? userChoiceStr = userAnswers[question.id];
+                      final int? userChoiceIdx = userChoiceStr != null ? int.tryParse(userChoiceStr) : null;
+                      final bool isCurrent = index == currentQuestionIndex;
                       final bool isFlagged = flaggedQuestions.contains(index);
+
+                      // Tính toán màu nền của dòng câu hỏi trong chế độ Review
+                      Color rowBgColor = AppColor.reviewBg;
+                      if (isReview) {
+                        if (userChoiceIdx == null) {
+                          rowBgColor = AppColor.reviewNotAnsweredBg; // Chưa làm
+                        } else if (userChoiceIdx != question.correctIndex) {
+                          rowBgColor = AppColor.reviewCorrectBg; // Sai
+                        } else {
+                          rowBgColor = AppColor.reviewIncorrectBg; // Đúng
+                        }
+                      } else if (isCurrent) {
+                        rowBgColor = AppColor.buttonprimaryCol.withOpacity(0.1);
+                      }
 
                       return Container(
                         margin: EdgeInsets.symmetric(horizontal: 15.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: isCurrent ? AppColor.buttonprimaryCol.withOpacity(0.15) : Colors.white,
+                          color: rowBgColor,
                           borderRadius: BorderRadius.circular(15.r),
-                          // Thêm viền nhẹ cho câu hiện tại để nổi bật hơn nữa
-                          border: isCurrent
-                              ? Border.all(color: AppColor.buttonprimaryCol, width: 1)
-                              : null,
+                          border: isCurrent ? Border.all(color: AppColor.buttonprimaryCol, width: 1.5) : null,
                         ),
                         child: Row(
                           children: [
                             Padding(
                               padding: EdgeInsets.only(left: 15.w),
                               child: SizedBox(
-                                width: 70.w,
+                                width: 65.w,
                                 child: Text(
                                   "Câu ${index + 1}",
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 15.sp,
                                     color: isCurrent ? AppColor.buttonprimaryCol : Colors.black87,
                                   ),
                                 ),
@@ -430,33 +459,36 @@ Future<void> showListAnswerBottomSheet(
                                 },
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    _buildAnswerButton('A', selectedOption == 'A' ? 'A' : null),
-                                    _buildAnswerButton('B', selectedOption == 'B' ? 'B' : null),
-                                    _buildAnswerButton('C', selectedOption == 'C' ? 'C' : null),
-                                    _buildAnswerButton('D', selectedOption == 'D' ? 'D' : null),
-                                  ],
+                                  children: List.generate(4, (i) {
+                                    return _buildAnswerButton(
+                                      label: String.fromCharCode(65 + i),
+                                      index: i,
+                                      userSelectedIndex: userChoiceIdx,
+                                      correctIndex: question.correctIndex,
+                                      isReview: isReview,
+                                    );
+                                  }),
                                 ),
                               ),
                             ),
-                            IconButton(
-                              onPressed: () {
-                                setModalState(() {
-                                  if (isFlagged) {
-                                    flaggedQuestions.remove(index);
-                                  } else {
-                                    flaggedQuestions.add(index);
-                                  }
-                                });
-                                // Gọi callback để đồng bộ UI bên ngoài nếu cần (như màu viền câu hỏi)
-                                onJumpToQuestion(questionIndex);
-                              },
-                              icon: Icon(
-                                isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
-                                color: isFlagged ? AppColor.buttomThirdCol : Colors.grey.shade400,
-                                size: 24.sp,
-                              ),
-                            ),
+                            // Nút Flag (chỉ hiện khi đang làm bài)
+                            if (!isReview)
+                              IconButton(
+                                onPressed: () {
+                                  setModalState(() {
+                                    if (isFlagged) flaggedQuestions.remove(index);
+                                    else flaggedQuestions.add(index);
+                                  });
+                                  onJumpToQuestion(currentQuestionIndex);
+                                },
+                                icon: Icon(
+                                  isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
+                                  color: isFlagged ? Colors.orange : Colors.grey.shade400,
+                                  size: 20.sp,
+                                ),
+                              )
+                            else
+                              SizedBox(width: 45.w), // Padding giữ layout khi không có nút flag
                           ],
                         ),
                       );

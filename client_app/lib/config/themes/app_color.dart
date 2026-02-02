@@ -89,6 +89,21 @@ class AppColor {
 
   static const toggleTopic = Color(0xFFD3D3D3);
 
+  /* ================= EXAM / REVIEW STATUS ================= */
+
+  // Màu nền nhẹ cho các dòng danh sách
+  static const reviewCorrectBg = Color(0xFFE8F5E9);  // Xanh lá cực nhạt
+  static const reviewIncorrectBg = Color(0xFFFFEBEE); // Đỏ cực nhạt
+  static const reviewNotAnsweredBg = Color(0xFFFFF3E0); // Cam cực nhạt
+
+  // Màu cho các nút tròn và icon
+  static const reviewCorrectText = Color(0xFF2E7D32);   // Xanh lá đậm
+  static const reviewIncorrectText = Color(0xFFC62828); // Đỏ đậm
+  static const reviewNotAnsweredText = Color(0xFFEF6C00); // Cam đậm
+
+  static const reviewText = Colors.white;
+  static const reviewBg = Colors.white;
+
   /* ================= BORDER / DIVIDER ================= */
 
   static const border = Color(0xFFE0E6ED);

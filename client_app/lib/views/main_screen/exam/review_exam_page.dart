@@ -341,12 +341,14 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
                   showListAnswerBottomSheet(
                     context,
-                    _questions.length,
-                    widget.userAnswers.length,
-                    _currentQuestionIndex,
-                    mappedAnswers,
-                    {},
-                    (index) => setState(() => _currentQuestionIndex = index),
+                    questions: _questions, // Truyền cả danh sách Model
+                    userAnswers: widget.userAnswers, // Truyền Map dữ liệu gốc
+                    currentQuestionIndex: _currentQuestionIndex,
+                    flaggedQuestions: flaggedQuestions,
+                    isReview: true, // Chế độ đang làm bài
+                    onJumpToQuestion: (newIndex) {
+                      setState(() => _currentQuestionIndex = newIndex);
+                    },
                   );
                 },
                 style: ElevatedButton.styleFrom(

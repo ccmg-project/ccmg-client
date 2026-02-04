@@ -34,52 +34,45 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-
-
- String? _validateEmail(String? v) {
-  if (v == null || v.trim().isEmpty) {
-    return 'Vui lòng nhập email';
+  String? _validateEmail(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Vui lòng nhập email';
+    }
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+      return 'Email không hợp lệ';
+    }
+    return null;
   }
-
-  final email = v.trim();
-
-  if (!EmailValidator.validate(email)) {
-    return 'Email không đúng định dạng';
-  }
-
-  return null;
-}
 
   String? _validatePwd(String? v) {
-  if (v == null || v.trim().isEmpty) {
-    return 'Vui lòng nhập mật khẩu';
+    if (v == null || v.trim().isEmpty) {
+      return 'Vui lòng nhập mật khẩu';
+    }
+
+    final pwd = v.trim();
+
+    if (pwd.length < 8) {
+      return 'Mật khẩu phải có ít nhất 8 ký tự';
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(pwd)) {
+      return 'Mật khẩu phải chứa ít nhất 1 chữ hoa';
+    }
+
+    if (!RegExp(r'[a-z]').hasMatch(pwd)) {
+      return 'Mật khẩu phải chứa ít nhất 1 chữ thường';
+    }
+
+    if (!RegExp(r'[0-9]').hasMatch(pwd)) {
+      return 'Mật khẩu phải chứa ít nhất 1 chữ số';
+    }
+
+    if (!RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(pwd)) {
+      return 'Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt';
+    }
+
+    return null;
   }
-
-  final pwd = v.trim();
-
-  if (pwd.length < 8) {
-    return 'Mật khẩu phải có ít nhất 8 ký tự';
-  }
-
-  if (!RegExp(r'[A-Z]').hasMatch(pwd)) {
-    return 'Mật khẩu phải chứa ít nhất 1 chữ hoa';
-  }
-
-  if (!RegExp(r'[a-z]').hasMatch(pwd)) {
-    return 'Mật khẩu phải chứa ít nhất 1 chữ thường';
-  }
-
-  if (!RegExp(r'[0-9]').hasMatch(pwd)) {
-    return 'Mật khẩu phải chứa ít nhất 1 chữ số';
-  }
-
-  if (!RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(pwd)) {
-    return 'Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt';
-  }
-
-  return null;
-}
-
 
   String? _validateConfirmPwd(String? v) {
     if (v == null || v.isEmpty) return 'Vui lòng xác nhận mật khẩu';

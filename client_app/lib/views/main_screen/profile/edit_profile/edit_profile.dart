@@ -18,6 +18,29 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
 
+
+  String? _validatePhone(String? v) {
+  if (v == null || v.trim().isEmpty) {
+    return 'Số điện thoại là bắt buộc';
+  }
+
+  final phone = v.trim();
+
+  // Chỉ cho phép số
+  if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
+    return 'Số điện thoại chỉ được chứa chữ số';
+  }
+
+  // SĐT 10 số, bắt đầu bằng 0
+  if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
+    return 'Số điện thoại không hợp lệ';
+  }
+
+  return null;
+}
+
+ 
+
   // Controllers
   final _nameController = TextEditingController();
   final _nicknameController = TextEditingController();
@@ -690,6 +713,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                       'Số điện thoại',
                                   prefixIcon: Icons.phone_outlined,
                                   keyboardType: TextInputType.phone,
+                                  validator: _validatePhone,
                                 ),
                                 SizedBox(height: 8.h),
                                 _buildCustomTextField(

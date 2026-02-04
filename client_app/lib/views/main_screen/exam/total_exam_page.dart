@@ -11,7 +11,7 @@ class TotalExamPage extends StatefulWidget {
   final int totalQuestions;
   final int correctAnswers;
   final int durationMinutes;
-  final int timeSpentSeconds;
+  final int actualTimeSaved;
   final Map<String, String?> userAnswers;
 
   const TotalExamPage({
@@ -22,7 +22,7 @@ class TotalExamPage extends StatefulWidget {
     required this.totalQuestions,
     required this.correctAnswers,
     required this.durationMinutes,
-    required this.timeSpentSeconds,
+    required this.actualTimeSaved,
     required this.userAnswers,
   });
 
@@ -45,8 +45,9 @@ class _TotalExamPageState extends State<TotalExamPage> {
         examId: widget.examId,
         correctCount: widget.correctAnswers,
         totalQuestions: widget.totalQuestions,
-        timeTakenSeconds: widget.timeSpentSeconds,
+        timeTakenSeconds: widget.actualTimeSaved,
         userAnswers: widget.userAnswers,
+        maxDurationMinutes: widget.durationMinutes,
       );
     } catch (e) {
       print("Lỗi lưu kết quả: $e");
@@ -140,7 +141,11 @@ class _TotalExamPageState extends State<TotalExamPage> {
                       children: [
                         _buildStatBox("Đúng", widget.correctAnswers.toString(), AppColor.textCompleted, Icons.check_circle_rounded),
                         _buildStatBox("Sai", (widget.totalQuestions - widget.correctAnswers).toString(), AppColor.textNotStarted, Icons.cancel_rounded),
-                        _buildStatBox("Thời gian", _formatTime(widget.timeSpentSeconds), AppColor.textPrimary, Icons.timer_rounded),
+                        _buildStatBox("Thời gian", _formatTime(
+                            widget.actualTimeSaved > widget.durationMinutes
+                                ? widget.durationMinutes
+                                : widget.actualTimeSaved
+                        ), AppColor.textPrimary, Icons.timer_rounded),
                       ],
                     ),
                   ),

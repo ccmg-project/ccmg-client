@@ -183,7 +183,7 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                                   color: const Color(0xFF0F172A), // Slate-900
                                 ),
                                 decoration: _inputDecoration(
-                                  hint: "example@email.com",
+                                  hint: "Email của bạn",
                                   icon: Icons.mail_outline_rounded,
                                 ),
                                 validator: _validateEmail,

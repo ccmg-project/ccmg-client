@@ -290,9 +290,28 @@ class _DetailExamPageState extends State<DetailExamPage> {
           "Lần làm bài #$attemptNumber",
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColor.textPrimary),
         ),
-        subtitle: Text(
-          "${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year}",
-          style: const TextStyle(color: AppColor.textSecondary),
+        subtitle: Column (
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.calendar_month, size: 14, color: AppColor.textDisabled),
+                const SizedBox(width: 4),
+                Text(
+                  "${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year}",
+                  style: const TextStyle(color: AppColor.textSecondary),
+                ),
+                const SizedBox(width: 12),
+                const Icon(Icons.access_time_filled, size: 14, color: AppColor.textDisabled),
+                const SizedBox(width: 4),
+                Text(
+                  _formatTime(history.timeTakenSeconds),
+                  style: const TextStyle(color: AppColor.textSecondary, fontSize: 12),
+                )
+              ],
+            )
+          ],
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,

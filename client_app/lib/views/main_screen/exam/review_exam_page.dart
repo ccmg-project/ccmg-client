@@ -9,6 +9,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/providers/remote_config_provider.dart';
+import '../../../models/dictionary.model.dart';
+import '../../../controllers/dictionary.controller.dart';
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
@@ -35,19 +37,33 @@ class ReviewExamPage extends ConsumerStatefulWidget {
 
 class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   final ExamController _examController = ExamController();
+  final DictionaryController _dictController = DictionaryController();
 
   int _currentQuestionIndex = 0;
-
   Set<int> flaggedQuestions = {};
 
   // THAY ĐỔI LOGIC TẢI DỮ LIỆU CÂU HỎI
-  late Future<List<ListQuestion>> _questionsFuture;
+  late Future<Map<String, dynamic>> _dataFuture;
   List<ListQuestion> _questions = [];
+  List<DictionaryTerm> _dictionary = [];
 
   @override
   void initState() {
     super.initState();
-    _questionsFuture = _loadQuestions();
+    _dataFuture = _loadInitialData();
+  }
+
+  Future<Map<String, dynamic>> _loadInitialData() async {
+    // Chạy song song cả load câu hỏi và load từ điển để tối ưu tốc độ
+    final results = await Future.wait([
+      _loadQuestions(),
+      _dictController.getAllTerms(), // Giả định bạn có hàm này trong controller
+    ]);
+
+    return {
+      'questions': results[0] as List<ListQuestion>,
+      'dictionary': results[1] as List<DictionaryTerm>,
+    };
   }
 
   // Logic tải câu hỏi từ sub-collection listquestion
@@ -83,8 +99,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<ListQuestion>>(
-      future: _questionsFuture,
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _dataFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -106,7 +122,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           );
         }
 
-        _questions = snapshot.data!;
+        _questions = snapshot.data!['questions'];
+        _dictionary = snapshot.data!['dictionary'];
+
         return _buildReviewContent(context);
       },
     );
@@ -162,39 +180,46 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         toolbarHeight: 80,
-        title: Row(
-          children: [
-            IconButton(
-              onPressed:
-                  () => Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MainScreen()),
-                    (Route<dynamic> route) => false,
-                  ),
-              icon: Image.asset(AppIcons.imgBack),
-            ),
-            const Spacer(),
-            const Text(
-              "Xem kết quả",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const Spacer(),
-            InkWell(
+        backgroundColor: AppColor.buttonprimaryCol,
+        elevation: 4,
+        centerTitle: true, // Giúp tiêu đề "Câu X" luôn nằm chính giữa
+
+        // Phần nút quay lại
+        leading: IconButton(
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
+          icon: Image.asset(AppIcons.imgBack),
+        ),
+
+        // Phần hiển thị số câu (đếm từ 1)
+        // Bạn hãy thay 'index' bằng biến vị trí câu hỏi hiện tại trong code của bạn
+        title: Text(
+          "Câu ${_currentQuestionIndex + 1}",
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        // Phần nút kiểm tra bên phải
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: InkWell(
               onTap: () {
                 final remoteConfig = ref.read(remoteConfigProvider);
-
                 final String explanation =
-                    currentQuestion.explanation ??
-                    'Chưa có giải thích chi tiết.';
+                    currentQuestion.explanation ?? 'Chưa có giải thích chi tiết.';
 
                 void action() {
                   showExplanationModal(
                     context,
                     explanation,
                     youtubeUrl: currentQuestion.youtubeUrl,
+                    dictionary: _dictionary,
                   );
                 }
 
@@ -212,10 +237,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
               },
               child: Image.asset(AppIcons.imgCheck),
             ),
-          ],
-        ),
-        backgroundColor: AppColor.buttonprimaryCol,
-        elevation: 4,
+          ),
+        ],
+
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20)),
         ),
@@ -322,12 +346,14 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
                   showListAnswerBottomSheet(
                     context,
-                    _questions.length,
-                    widget.userAnswers.length,
-                    _currentQuestionIndex,
-                    mappedAnswers,
-                    {},
-                    (index) => setState(() => _currentQuestionIndex = index),
+                    questions: _questions, // Truyền cả danh sách Model
+                    userAnswers: widget.userAnswers, // Truyền Map dữ liệu gốc
+                    currentQuestionIndex: _currentQuestionIndex,
+                    flaggedQuestions: flaggedQuestions,
+                    isReview: true, // Chế độ đang làm bài
+                    onJumpToQuestion: (newIndex) {
+                      setState(() => _currentQuestionIndex = newIndex);
+                    },
                   );
                 },
                 style: ElevatedButton.styleFrom(

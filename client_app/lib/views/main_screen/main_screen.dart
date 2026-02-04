@@ -55,7 +55,7 @@ class _MainScreenState extends State<MainScreen> {
     _TabInfo(title: 'Trang chủ', svgPath: AppVector.iconHome),
     _TabInfo(title: 'Bài học', svgPath: AppVector.iconCourses),
     _TabInfo(title: 'Kiểm tra', svgPath: AppVector.iconExam),
-    _TabInfo(title: 'Tự luận', svgPath: AppVector.iconWritte), // Thay icon tạm
+    _TabInfo(title: 'Tự luận', svgPath: AppVector.iconEssay), // Thay icon tạm
     _TabInfo(title: 'Tài khoản', svgPath: AppVector.iconProfile),
   ];
 

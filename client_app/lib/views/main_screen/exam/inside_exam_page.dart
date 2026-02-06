@@ -77,7 +77,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
       setState(() {
         _examDetails = exam;
         _questions = allQuestions;
-        _remainingSeconds = exam.durationMinutes * 60; // Chuyển sang giây nếu duration là phút
+        _remainingSeconds = exam.durationSeconds; // Chuyển sang giây nếu duration là phút
         _isLoading = false; // Tắt loading ở đây
       });
 
@@ -129,7 +129,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
               examName: _examDetails?.name ?? "Kết quả",
               totalQuestions: _questions.length,
               correctAnswers: correctCount,
-              durationMinutes: _examDetails?.durationMinutes ?? 0,
+              durationMinutes: _examDetails?.durationSeconds ?? 0,
               userAnswers: _userAnswers.cast<String, String>(),
               actualTimeSaved: secondsSpent,
             ),
@@ -138,9 +138,22 @@ class _InsideExamPageState extends State<InsideExamPage> {
   }
 
   String _formatTime(int totalSeconds) {
-    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    if (totalSeconds <= 0) return "00:00";
+
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+
+    final hoursStr = hours.toString().padLeft(2, '0');
+    final minutesStr = minutes.toString().padLeft(2, '0');
+    final secondsStr = seconds.toString().padLeft(2, '0');
+
+    // Nếu có giờ thì hiển thị cả 3 cụm, không thì chỉ hiển thị Phút:Giây
+    if (hours > 0) {
+      return '$hoursStr:$minutesStr:$secondsStr';
+    } else {
+      return '$minutesStr:$secondsStr';
+    }
   }
 
   @override

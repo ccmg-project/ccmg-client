@@ -206,9 +206,22 @@ class _AllExamPageState extends State<AllExamPage> {
   }
 
   String _formatTime(int totalSeconds) {
-    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    if (totalSeconds <= 0) return "00:00";
+
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+
+    final hoursStr = hours.toString().padLeft(2, '0');
+    final minutesStr = minutes.toString().padLeft(2, '0');
+    final secondsStr = seconds.toString().padLeft(2, '0');
+
+    // Nếu có giờ thì hiển thị cả 3 cụm, không thì chỉ hiển thị Phút:Giây
+    if (hours > 0) {
+      return '$hoursStr:$minutesStr:$secondsStr';
+    } else {
+      return '$minutesStr:$secondsStr';
+    }
   }
 
   Widget _buildExamItem(Exam exam, int index, bool isFinished) {
@@ -216,7 +229,7 @@ class _AllExamPageState extends State<AllExamPage> {
     // Lấy số lượng câu hỏi từ Map questions
     final int totalQuestions = exam.questions.length;
     // Lấy thời gian từ model
-    final String duration = _formatTime(exam.durationMinutes);
+    final String duration = _formatTime(exam.durationSeconds);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,

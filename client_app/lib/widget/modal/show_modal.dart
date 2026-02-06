@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:client_app/config/themes/app_color.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -768,40 +769,70 @@ class _FullPageAdContent extends StatefulWidget {
 }
 
 class _FullPageAdContentState extends State<_FullPageAdContent> {
-  int _secondsLeft = 5;
+  int _secondsToClose = 5;    // 5s để hiện nút đóng
+  int _totalSecondsLeft = 30; // 30s để tự đóng video
   Timer? _timer;
   VideoPlayerController? _videoController;
+  bool _isStarted = false;
 
   @override
   void initState() {
     super.initState();
-    // 1. Khởi tạo Video (Lấy link video mp4 từ Firebase Remote Config hoặc Storage)
-    // Lưu ý: link này phải là link trực tiếp dẫn tới file .mp4
-    _videoController = VideoPlayerController.networkUrl(
-        Uri.parse(widget.videoMp4Url),
-      )
-      ..initialize().then((_) {
-        if (!mounted) return;
-        setState(() {});
-        _videoController!
-          ..setLooping(true)
-          ..play();
-      });
+    _initializeVideo();
+  }
 
-    // 2. Đếm ngược
+  Future<void> _initializeVideo() async {
+    try {
+      final storageRef = FirebaseStorage.instance.ref().child(widget.videoMp4Url);
+      final String downloadUrl = await storageRef.getDownloadURL();
+
+      _videoController = VideoPlayerController.networkUrl(Uri.parse(downloadUrl));
+      await _videoController!.initialize();
+
+      if (!mounted) return;
+
+      setState(() => _isStarted = true);
+      _videoController!..setLooping(true)..play();
+
+      // Bắt đầu đếm ngược đồng thời cả 2 mốc thời gian
+      _startTimers();
+
+    } catch (e) {
+      debugPrint("Lỗi: $e");
+      _closeAd();
+    }
+  }
+
+  void _startTimers() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsLeft > 0) {
-        if (mounted) setState(() => _secondsLeft--);
-      } else {
-        _timer?.cancel();
-      }
+      if (!mounted) return;
+      setState(() {
+        // Đếm ngược 5s hiện nút đóng
+        if (_secondsToClose > 0) _secondsToClose--;
+
+        // Đếm ngược 30s tự tắt
+        if (_totalSecondsLeft > 0) {
+          _totalSecondsLeft--;
+        } else {
+          _closeAd(); // Hết 30s thì tự đóng
+        }
+      });
     });
+  }
+
+  void _closeAd() {
+    _timer?.cancel();
+    _videoController?.pause();
+    if (mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+      widget.onClosed();
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _videoController?.dispose(); // Hủy video khi đóng ad
+    _videoController?.dispose();
     super.dispose();
   }
 
@@ -811,82 +842,87 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Hiển thị Video Full Màn Hình
+          // Video Player (Giữ nguyên phần FittedBox của bạn)
           GestureDetector(
             onTap: () => openTikTok(widget.tiktokUrl),
-            child: SizedBox.expand(
-              child:
-                  _videoController != null &&
-                          _videoController!.value.isInitialized
-                      ? FittedBox(
-                        fit:
-                            BoxFit
-                                .cover, // Cắt video cho tràn màn hình giống TikTok
-                        child: SizedBox(
-                          width: _videoController!.value.size.width,
-                          height: _videoController!.value.size.height,
-                          child: VideoPlayer(_videoController!),
-                        ),
-                      )
-                      : const Center(
-                        child: CircularProgressIndicator(),
-                      ), // Đang tải video
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 500),
+              opacity: _isStarted ? 1.0 : 0.0, // Mờ dần khi chưa xong, hiện lên khi đã play
+              child: _videoController != null && _videoController!.value.isInitialized
+                  ? FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: _videoController!.value.size.width,
+                  height: _videoController!.value.size.height,
+                  child: VideoPlayer(_videoController!),
+                ),
+              )
+                  : const SizedBox.shrink(),
             ),
           ),
 
-          // Lớp phủ tối nhẹ để Text dễ đọc
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.black26),
+          if (_isStarted) ...[
+            // 1. Nút đóng phía trên (Hiện sau 5s)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 10,
+              right: 20,
+              child: _secondsToClose > 0
+                  ? _buildTimerBadge("Đóng sau ${_secondsToClose}s")
+                  : _buildCloseButton(),
+            ),
+
+            // 2. Card đếm ngược 30s phía dưới
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.av_timer, color: Colors.white70, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Video sẽ tự tắt sau ",
+                      style: TextStyle(color: Colors.white70, fontSize: 13.sp),
+                    ),
+                    Text(
+                      "${_totalSecondsLeft}s",
+                      style: TextStyle(
+                          color: Colors.orangeAccent,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-
-          // 2. Nút đếm ngược / Đóng
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            right: 20,
-            child: _secondsLeft > 0 ? _buildTimerBadge() : _buildCloseButton(),
-          ),
-
-          // Gợi ý nhỏ ở dưới cùng
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                "Bấm vào màn hình để xem trên TikTok",
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildTimerBadge() {
+  Widget _buildTimerBadge(String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.black54,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        "Đóng sau ${_secondsLeft}s",
-        style: const TextStyle(color: Colors.white),
-      ),
+      child: Text(text, style: const TextStyle(color: Colors.white)),
     );
   }
 
   Widget _buildCloseButton() {
     return IconButton(
-      onPressed: () {
-        _videoController?.pause();
-        Navigator.pop(context);
-        widget.onClosed();
-      },
+      onPressed: _closeAd,
       icon: const CircleAvatar(
         backgroundColor: Colors.white24,
         child: Icon(Icons.close, color: Colors.white),

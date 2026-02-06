@@ -14,7 +14,7 @@ class RemoteConfigService {
 
     await _remoteConfig.setDefaults({
       'show_video_ad': false,
-      'tiktok_video_mp4_url': '',
+      'video_list': '',
       'tiktok_open_url': '',
     });
 
@@ -22,6 +22,6 @@ class RemoteConfigService {
   }
 
   bool get showAd => _remoteConfig.getBool('show_video_ad');
-  String get videoUrl => _remoteConfig.getString('tiktok_video_mp4_url');
+  String get videoUrl => _remoteConfig.getString('video_list');
   String get openUrl => _remoteConfig.getString('tiktok_open_url');
 }

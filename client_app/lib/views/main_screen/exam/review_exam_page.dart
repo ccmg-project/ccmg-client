@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/themes/app_color.dart';
 import 'package:client_app/models/exam_history.model.dart';
@@ -211,29 +214,41 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
             child: InkWell(
               onTap: () {
                 final remoteConfig = ref.read(remoteConfigProvider);
-                final String explanation =
-                    currentQuestion.explanation ?? 'Chưa có giải thích chi tiết.';
+                final String explanation = currentQuestion.explanation ?? 'Chưa có giải thích chi tiết.';
 
                 void action() {
-                  showExplanationModal(
-                    context,
-                    explanation,
-                    youtubeUrl: currentQuestion.youtubeUrl,
-                    dictionary: _dictionary,
-                  );
+                  showExplanationModal(context, explanation, youtubeUrl: currentQuestion.youtubeUrl, dictionary: _dictionary);
                 }
 
-                if (!remoteConfig.showAd || remoteConfig.videoUrl.isEmpty) {
+                if (!remoteConfig.showAd) {
                   action();
                   return;
                 }
 
-                showTikTokAd(
-                  context,
-                  remoteConfig.videoUrl,
-                  remoteConfig.openUrl,
-                  action,
-                );
+                try {
+                  // 1. Lấy chuỗi JSON từ Remote Config (Key: video_list)
+                  final String rawJson = remoteConfig.videoUrl; // Đảm bảo đúng tên key bạn đặt
+
+                  // 2. Parse chuỗi thành List
+                  List<dynamic> videoPaths = jsonDecode(rawJson);
+
+                  if (videoPaths.isNotEmpty) {
+                    // 3. Random bốc 1 path
+                    String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
+
+                    showTikTokAd(
+                      context,
+                      selectedPath.trim(), // Truyền path xịn vào đây
+                      remoteConfig.openUrl,
+                      action,
+                    );
+                  } else {
+                    action();
+                  }
+                } catch (e) {
+                  debugPrint("Lỗi Parse JSON: $e");
+                  action(); // Có lỗi thì cho qua xem giải thích luôn cho lành
+                }
               },
               child: Image.asset(AppIcons.imgCheck),
             ),

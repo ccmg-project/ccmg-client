@@ -49,63 +49,46 @@ class _InsideExamPageState extends State<InsideExamPage> {
 
   // Tải dữ liệu từ listquestion
   Future<void> _loadInitialData() async {
-  try {
-    final exam = await _examController.getExamDetails(
-      courseId: widget.courseId,
-      examId: widget.examId,
-    );
-
-    if (exam == null || exam.questions.isEmpty) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    // Init exam trước
-    setState(() {
-      _examDetails = exam;
-      _remainingSeconds = exam.durationMinutes;
-      _isLoading = false;
-      _questions = [];
-    });
-
-    _startTimer();
-
-    final questionIds = exam.questions.keys.toList();
-    const int batchSize = 10;
-    const Duration delay = Duration(seconds: 5);
-
-    //Load câu hỏi theo batch
-    for (int start = 0; start < questionIds.length; start += batchSize) {
-      final end = (start + batchSize > questionIds.length)
-          ? questionIds.length
-          : start + batchSize;
-
-      final batchIds = questionIds.sublist(start, end);
-
-      final batchQuestions = await _examController.getQuestionsByIds(
+    try {
+      // 1. Lấy thông tin chi tiết của Exam (bao gồm list IDs câu hỏi)
+      final exam = await _examController.getExamDetails(
         courseId: widget.courseId,
-        questionIds: batchIds,
+        examId: widget.examId,
+      );
+
+      if (exam == null || exam.questions.isEmpty) {
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      // 2. Lấy danh sách tất cả ID
+      final questionIds = exam.questions.keys.toList();
+
+      // 3. Load TOÀN BỘ nội dung câu hỏi ngay lập tức
+      // Không chia batch, không delay vì 30-40 câu là rất ít
+      final allQuestions = await _examController.getQuestionsByIds(
+        courseId: widget.courseId,
+        questionIds: questionIds,
       );
 
       if (!mounted) return;
 
-      // UI update từng batch
+      // 4. Khi đã có đủ dữ liệu mới bắt đầu cho người dùng vào bài
       setState(() {
-        _questions.addAll(batchQuestions);
+        _examDetails = exam;
+        _questions = allQuestions;
+        _remainingSeconds = exam.durationMinutes * 60; // Chuyển sang giây nếu duration là phút
+        _isLoading = false; // Tắt loading ở đây
       });
 
-      // Chờ 5s trước batch tiếp theo
-      if (end < questionIds.length) {
-        await Future.delayed(delay);
+      _startTimer();
+    } catch (e) {
+      debugPrint("Error loading exam: $e");
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
     }
-  } catch (e) {
-    debugPrint("Error loading exam: $e");
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
   }
-}
 
   void _startTimer() {
     if (_remainingSeconds <= 0) return;

@@ -5,7 +5,7 @@ class Exam {
   final String name;
   final String courseId;
   final Map<String, dynamic> questions;
-  final int durationMinutes;
+  final int durationSeconds;
 
   // test
   Exam({
@@ -13,7 +13,7 @@ class Exam {
     required this.name,
     required this.courseId,
     required this.questions,
-    required this.durationMinutes,
+    required this.durationSeconds,
   });
 
   factory Exam.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -39,7 +39,7 @@ class Exam {
       name: (data['name'] ?? '').toString(),
       courseId: (data['courseId'] ?? '').toString(),
       questions: rawQuestions,
-      durationMinutes: duration,
+      durationSeconds: duration,
     );
   }
 
@@ -47,7 +47,7 @@ class Exam {
     return {
       'name': name,
       'courseId': courseId,
-      'durationMinutes': durationMinutes,
+      'durationMinutes': durationSeconds,
       'questions': questions,
     };
   }

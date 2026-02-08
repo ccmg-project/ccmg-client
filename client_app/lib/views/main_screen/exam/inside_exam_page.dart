@@ -49,63 +49,46 @@ class _InsideExamPageState extends State<InsideExamPage> {
 
   // Tải dữ liệu từ listquestion
   Future<void> _loadInitialData() async {
-  try {
-    final exam = await _examController.getExamDetails(
-      courseId: widget.courseId,
-      examId: widget.examId,
-    );
-
-    if (exam == null || exam.questions.isEmpty) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    // Init exam trước
-    setState(() {
-      _examDetails = exam;
-      _remainingSeconds = exam.durationMinutes;
-      _isLoading = false;
-      _questions = [];
-    });
-
-    _startTimer();
-
-    final questionIds = exam.questions.keys.toList();
-    const int batchSize = 10;
-    const Duration delay = Duration(seconds: 5);
-
-    //Load câu hỏi theo batch
-    for (int start = 0; start < questionIds.length; start += batchSize) {
-      final end = (start + batchSize > questionIds.length)
-          ? questionIds.length
-          : start + batchSize;
-
-      final batchIds = questionIds.sublist(start, end);
-
-      final batchQuestions = await _examController.getQuestionsByIds(
+    try {
+      // 1. Lấy thông tin chi tiết của Exam (bao gồm list IDs câu hỏi)
+      final exam = await _examController.getExamDetails(
         courseId: widget.courseId,
-        questionIds: batchIds,
+        examId: widget.examId,
+      );
+
+      if (exam == null || exam.questions.isEmpty) {
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      // 2. Lấy danh sách tất cả ID
+      final questionIds = exam.questions.keys.toList();
+
+      // 3. Load TOÀN BỘ nội dung câu hỏi ngay lập tức
+      // Không chia batch, không delay vì 30-40 câu là rất ít
+      final allQuestions = await _examController.getQuestionsByIds(
+        courseId: widget.courseId,
+        questionIds: questionIds,
       );
 
       if (!mounted) return;
 
-      // UI update từng batch
+      // 4. Khi đã có đủ dữ liệu mới bắt đầu cho người dùng vào bài
       setState(() {
-        _questions.addAll(batchQuestions);
+        _examDetails = exam;
+        _questions = allQuestions;
+        _remainingSeconds = exam.durationSeconds; // Chuyển sang giây nếu duration là phút
+        _isLoading = false; // Tắt loading ở đây
       });
 
-      // Chờ 5s trước batch tiếp theo
-      if (end < questionIds.length) {
-        await Future.delayed(delay);
+      _startTimer();
+    } catch (e) {
+      debugPrint("Error loading exam: $e");
+      if (mounted) {
+        setState(() => _isLoading = false);
       }
     }
-  } catch (e) {
-    debugPrint("Error loading exam: $e");
-    if (mounted) {
-      setState(() => _isLoading = false);
-    }
   }
-}
 
   void _startTimer() {
     if (_remainingSeconds <= 0) return;
@@ -146,7 +129,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
               examName: _examDetails?.name ?? "Kết quả",
               totalQuestions: _questions.length,
               correctAnswers: correctCount,
-              durationMinutes: _examDetails?.durationMinutes ?? 0,
+              durationMinutes: _examDetails?.durationSeconds ?? 0,
               userAnswers: _userAnswers.cast<String, String>(),
               actualTimeSaved: secondsSpent,
             ),
@@ -155,9 +138,22 @@ class _InsideExamPageState extends State<InsideExamPage> {
   }
 
   String _formatTime(int totalSeconds) {
-    final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    if (totalSeconds <= 0) return "00:00";
+
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+
+    final hoursStr = hours.toString().padLeft(2, '0');
+    final minutesStr = minutes.toString().padLeft(2, '0');
+    final secondsStr = seconds.toString().padLeft(2, '0');
+
+    // Nếu có giờ thì hiển thị cả 3 cụm, không thì chỉ hiển thị Phút:Giây
+    if (hours > 0) {
+      return '$hoursStr:$minutesStr:$secondsStr';
+    } else {
+      return '$minutesStr:$secondsStr';
+    }
   }
 
   @override

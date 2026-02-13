@@ -92,7 +92,14 @@ class _TotalHistoryPageState extends State<TotalHistoryPage> {
         title: Row(
           children: [
             IconButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                if (widget.onBackToHome != null) {
+                  widget.onBackToHome!();
+                } else {
+                  // Chỉ dùng pop() làm fallback nếu nó được push lên như một Route
+                  Navigator.of(context).pop();
+                }
+              },
               icon: Image.asset(AppIcons.imgBack, color: Colors.black),
             ),
             Text("Lịch sử kiểm tra", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 18.sp)),

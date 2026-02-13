@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import '../../../config/assets/app_vectors.dart';
 import '../../../controllers/essay.controller.dart';
 import '../../../config/themes/app_color.dart';
 import 'essay_detail.dart';
@@ -30,7 +32,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     final notifier = ref.read(essayProvider.notifier);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColor.appBackground,
       appBar: AppBar(
         title: const Text(
           "Ôn thi Tự luận",
@@ -58,9 +60,21 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   decoration: InputDecoration(
                     hintText: "Tìm danh mục hoặc nội dung...",
                     hintStyle: TextStyle(color: Colors.grey, fontSize: 14.sp),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppColor.buttonprimaryCol,
+                    prefixIcon: Padding(
+                      padding: EdgeInsets.only(left: 12.w, right: 8.w),
+                      child: SvgPicture.asset(
+                        AppVector.iconSearch,
+                        width: 18.w,
+                        height: 18.w,
+                        colorFilter: const ColorFilter.mode(
+                          AppColor.textSecondary,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    prefixIconConstraints: BoxConstraints(
+                      minHeight: 36.h,
+                      minWidth: 36.w,
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
@@ -123,8 +137,10 @@ class _EssayPageState extends ConsumerState<EssayPage> {
         borderRadius: BorderRadius.circular(15.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.45),
+            // Độ lan của bóng
+            blurRadius: 5,
+            // Hướng và độ lệch của bóng Offset(x, y)
             offset: const Offset(0, 4),
           ),
         ],

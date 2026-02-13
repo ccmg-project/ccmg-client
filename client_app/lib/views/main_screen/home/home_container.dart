@@ -5,6 +5,8 @@ import 'package:client_app/views/main_screen/home/dictionary.dart';
 import 'package:flutter/material.dart';
 import 'package:client_app/widget/drawer/home_drawer.dart';
 
+import '../menu_drawer/exam_history/all_exam_history.dart';
+
 typedef ToggleDrawerCallback = void Function();
 
 class HomeContainer extends StatefulWidget {
@@ -120,6 +122,9 @@ class _HomeContainerState extends State<HomeContainer>
       case DrawerItem.dictionary:
         setState(() => _selectedPage = 2);
         break;
+      case DrawerItem.examhistory:
+        setState(() => _selectedPage = 3);
+        break;
       case DrawerItem.logout:
         break;
     }
@@ -131,8 +136,8 @@ class _HomeContainerState extends State<HomeContainer>
     _pages = [
       HomePage(onOpenDrawer: _toggleDrawer), // Index 0 (Trang chủ)
       FlashcardPage(onBackToHome: _backToHomePage),
-      DictionaryPage(onBackToHome: _backToHomePage),
-      // TuDienBDSPage(),
+      DictionaryPage(onBackToHome: _backToHomePage), // TuDienBDSPage()
+      TotalHistoryPage(onBackToHome: _backToHomePage),
     ];
 
     return Stack(

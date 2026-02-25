@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../models/essay.model.dart';
 import '../../../config/themes/app_color.dart';
+import '../../../models/essay.model.dart';
 
 class EssayDetailPage extends ConsumerStatefulWidget {
   final EssayModel essay;
@@ -17,9 +17,9 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   Widget build(BuildContext context) {
     // Chỉ giữ lại view, không cần watch state chọn nữa
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColor.appBackground,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColor.appBackground,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -48,7 +48,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: AppColor.buttonprimaryCol.withOpacity(0.05),
+                      color: AppColor.priAppbar,
                       borderRadius: BorderRadius.circular(15.r),
                     ),
                     child: Column(
@@ -59,14 +59,14 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                           style: TextStyle(
                             color: AppColor.buttonprimaryCol,
                             fontWeight: FontWeight.bold,
-                            fontSize: 11.sp,
+                            fontSize: 20.sp,
                           ),
                         ),
                         SizedBox(height: 8.h),
                         Text(
                           widget.essay.content,
                           style: TextStyle(
-                            fontSize: 16.sp,
+                            fontSize: 18.sp,
                             color: AppColor.textpriCol,
                             fontWeight: FontWeight.w600,
                           ),
@@ -82,7 +82,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.grey[600],
-                      fontSize: 12.sp,
+                      fontSize: 18.sp,
                       letterSpacing: 1.1,
                     ),
                   ),
@@ -105,7 +105,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                             children: [
                               Text("• ",
                                   style: TextStyle(
-                                      fontSize: 18.sp,
+                                      fontSize: 22.sp,
                                       fontWeight: FontWeight.bold,
                                       color: AppColor.buttonprimaryCol
                                   )
@@ -114,9 +114,9 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                                 child: Text(
                                   key,
                                   style: TextStyle(
-                                    fontSize: 15.sp,
+                                    fontSize: 16.sp,
                                     color: AppColor.textpriCol,
-                                    height: 1.3,
+                                    height: 1.8,
                                   ),
                                 ),
                               ),
@@ -141,7 +141,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.buttonprimaryCol,
+                  backgroundColor: AppColor.iconUnselected,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),

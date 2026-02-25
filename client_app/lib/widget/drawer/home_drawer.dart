@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-enum DrawerItem { home, flashcard, dictionary, logout }
+enum DrawerItem { home, flashcard, dictionary, examhistory, logout }
 
 class HomeDrawer extends ConsumerStatefulWidget {
   final bool loading;
@@ -230,7 +230,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                                 Colors.blueAccent,
                               ],
                               onTap: () {
-                                widget.onItemSelected(DrawerItem.flashcard);
+                                widget.onItemSelected(DrawerItem.examhistory);
                                 // onClose();
                               },
                             ),

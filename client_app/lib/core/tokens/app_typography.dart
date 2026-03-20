@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class AppTypography {
   AppTypography._();
 
-  static const bottomNavLabel = TextStyle(
+  static final bottomNavLabel = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColor.bottomNavUnselectedLabel,
@@ -26,5 +26,5 @@ class AppTypography {
 
   static const bodyXs = TextStyle(fontSize: 12);
 
-  static const caption = TextStyle(fontSize: 13, color: AppColor.textTertiary);
+  static final caption = TextStyle(fontSize: 13, color: AppColor.textTertiary);
 }

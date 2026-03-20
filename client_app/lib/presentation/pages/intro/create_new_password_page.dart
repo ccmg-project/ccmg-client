@@ -1,4 +1,4 @@
-import 'package:client_app/common/app_button.dart';
+import 'package:client_app/presentation/atoms/app_button.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
@@ -11,25 +11,23 @@ class CreateNewPasswordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColor.background ?? const Color(0xFFEFF4FB),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        elevation: 0,
+        titleSpacing: 0,
         title: Row(
           children: [
             IconButton(
-              onPressed: () {
-                AppNavigator.pop(context);
-              },
-              icon: Icon(
-                Iconsax.arrow_left,
-                size: 30,
-                color: AppColor.textpriCol,
-              ),
+              onPressed: () => AppNavigator.pop(context),
+              icon: const Icon(Iconsax.arrow_left, size: 26),
+              color: AppColor.textpriCol ?? Colors.black87,
             ),
             Text(
               'Forgot Password',
               style: TextStyle(
-                color: AppColor.textpriCol,
-                fontWeight: FontWeight.w700,
+                color: AppColor.textpriCol ?? Colors.black87,
+                fontWeight: FontWeight.w600,
                 fontSize: 18,
               ),
             ),
@@ -41,13 +39,13 @@ class CreateNewPasswordPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            //Title Page
             _titlePage(),
             const SizedBox(height: 25),
-            _textFieldPwd(context),
+            _textFieldPwd(),
             const SizedBox(height: 20),
-            _textFieldNewPwd(context),
+            _textFieldNewPwd(),
             const SizedBox(height: 50),
+
             AppButton(
               content: 'Continue',
               onPressed: () {
@@ -60,6 +58,7 @@ class CreateNewPasswordPage extends StatelessWidget {
                 );
               },
             ),
+
             const SizedBox(height: 50),
           ],
         ),
@@ -67,118 +66,71 @@ class CreateNewPasswordPage extends StatelessWidget {
     );
   }
 
-  Widget _textFieldNewPwd(BuildContext context) {
+  Widget _buildTextField(String hint) {
     return Container(
       decoration: BoxDecoration(
-        color: Color(0xffFFFFFF),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColor.white ?? Colors.white,
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black45,
-            offset: Offset(0, 1),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
-            spreadRadius: -5,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: TextField(
-        cursorColor: AppColor.textpriCol,
+        cursorColor: AppColor.buttonprimaryCol ?? const Color(0xFF5B8DEF),
         obscureText: true,
-        style: TextStyle(color: Colors.black),
+        style: TextStyle(color: AppColor.textpriCol ?? Colors.black87),
         decoration: InputDecoration(
-          hint: Text(
-            'New Password',
-            style: TextStyle(color: AppColor.textpriCol),
-          ),
-          prefixIcon: Icon(Iconsax.lock, color: AppColor.textpriCol),
+          hintText: hint,
+          hintStyle: TextStyle(
+              color: AppColor.textSecondCol ?? Colors.grey),
+          prefixIcon: Icon(Iconsax.lock,
+              color: AppColor.textSecondCol ?? Colors.grey),
           suffixIcon: IconButton(
             onPressed: () {},
-            icon: Icon(
-              Iconsax.eye_slash,
-              color: AppColor.textpriCol,
-              size: 20,
-            ),
+            icon: Icon(Iconsax.eye_slash,
+                size: 20,
+                color: AppColor.textSecondCol ?? Colors.grey),
           ),
           border: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.transparent),
-            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(12),
           ),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.transparent),
-            borderRadius: BorderRadius.circular(10),
-          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+          /// 🔥 FIX LỖI Ở ĐÂY
           focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColor.buttonprimaryCol),
-            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(
+              color: AppColor.buttonprimaryCol ??
+                  const Color(0xFF5B8DEF),
+            ),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
     );
   }
 
-  Widget _textFieldPwd(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Color(0xffFFFFFF),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black45,
-            offset: Offset(0, 1),
-            blurRadius: 10,
-            spreadRadius: -5,
-          ),
-        ],
-      ),
-      child: TextField(
-        cursorColor: AppColor.textpriCol,
-        obscureText: true,
-        style: TextStyle(color: Colors.black),
-        decoration: InputDecoration(
-          hint: Text(
-            'Password',
-            style: TextStyle(color: AppColor.textpriCol),
-          ),
-          prefixIcon: Icon(Iconsax.lock, color: AppColor.textpriCol),
-          suffixIcon: IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Iconsax.eye_slash,
-              color: AppColor.textpriCol,
-              size: 20,
-            ),
-          ),
-          border: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.transparent),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.transparent),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColor.buttonprimaryCol),
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      ),
-    );
+  Widget _textFieldPwd() {
+    return _buildTextField('Password');
+  }
+
+  Widget _textFieldNewPwd() {
+    return _buildTextField('New Password');
   }
 
   Widget _titlePage() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        const Text(
-          'Create Your New Password',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColor.textpriCol,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
-        ),
-      ],
+    return Text(
+      'Create Your New Password',
+      style: TextStyle(
+        color: AppColor.textpriCol ?? Colors.black87,
+        fontWeight: FontWeight.w700,
+        fontSize: 18,
+      ),
     );
   }
 }

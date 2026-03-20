@@ -1,21 +1,25 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/models/essay.model.dart';
+import 'package:client_app/logic/models/essay.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EssayDetailPage extends ConsumerStatefulWidget {
   final EssayModel essay;
+
   const EssayDetailPage({super.key, required this.essay});
 
   @override
-  ConsumerState<EssayDetailPage> createState() => _EssayDetailPageState();
+  ConsumerState<EssayDetailPage> createState() =>
+      _EssayDetailPageState();
 }
 
-class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
+class _EssayDetailPageState
+    extends ConsumerState<EssayDetailPage> {
   @override
   Widget build(BuildContext context) {
-    // Chỉ giữ lại view, không cần watch state chọn nữa
+    final keywords = widget.essay.keywords ?? [];
+
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
@@ -23,7 +27,8 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColor.textpriCol),
+          icon: const Icon(Icons.arrow_back_ios,
+              color: AppColor.textpriCol),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
@@ -39,34 +44,48 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              padding:
+                  EdgeInsets.symmetric(horizontal: 16.w),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
                 children: [
-                  // --- PHẦN NỘI DUNG CÂU HỎI ---
+                  /// --- CONTENT ---
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: AppColor.priAppbar,
-                      borderRadius: BorderRadius.circular(15.r),
+                      color: AppColor.white,
+                      borderRadius:
+                          BorderRadius.circular(15.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        )
+                      ],
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.essay.category.toUpperCase(),
+                          widget.essay.category
+                              .toUpperCase(),
                           style: TextStyle(
-                            color: AppColor.buttonprimaryCol,
+                            color: AppColor
+                                .buttonprimaryCol,
                             fontWeight: FontWeight.bold,
-                            fontSize: 20.sp,
+                            fontSize: 18.sp,
                           ),
                         ),
                         SizedBox(height: 8.h),
                         Text(
                           widget.essay.content,
                           style: TextStyle(
-                            fontSize: 18.sp,
+                            fontSize: 16.sp,
                             color: AppColor.textpriCol,
                             fontWeight: FontWeight.w600,
                           ),
@@ -74,50 +93,63 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                       ],
                     ),
                   ),
+
                   SizedBox(height: 25.h),
 
-                  // --- DANH SÁCH CÁC Ý CHÍNH (DẠNG GẠCH ĐẦU DÒNG) ---
+                  /// --- TITLE ---
                   Text(
                     "DANH SÁCH Ý CHÍNH",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey[600],
-                      fontSize: 18.sp,
+                      color: AppColor.textSecondCol,
+                      fontSize: 16.sp,
                       letterSpacing: 1.1,
                     ),
                   ),
+
                   SizedBox(height: 10.h),
+
+                  /// --- KEYWORDS ---
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(16.w),
                     decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(15.r),
-                      border: Border.all(color: Colors.grey[200]!),
+                      color: AppColor.white,
+                      borderRadius:
+                          BorderRadius.circular(15.r),
+                      border: Border.all(
+                        color: AppColor.border,
+                      ),
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: widget.essay.keywords.map((key) {
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: keywords.map((key) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: 12.h),
+                          padding: EdgeInsets.only(
+                              bottom: 12.h),
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
                               Text(
                                 "• ",
                                 style: TextStyle(
-                                  fontSize: 22.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColor.buttonprimaryCol,
+                                  fontSize: 20.sp,
+                                  fontWeight:
+                                      FontWeight.bold,
+                                  color: AppColor
+                                      .buttonprimaryCol,
                                 ),
                               ),
                               Expanded(
                                 child: Text(
                                   key,
                                   style: TextStyle(
-                                    fontSize: 16.sp,
-                                    color: AppColor.textpriCol,
-                                    height: 1.8,
+                                    fontSize: 14.sp,
+                                    color: AppColor
+                                        .textpriCol,
+                                    height: 1.6,
                                   ),
                                 ),
                               ),
@@ -127,25 +159,28 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                       }).toList(),
                     ),
                   ),
+
                   SizedBox(height: 30.h),
                 ],
               ),
             ),
           ),
 
-          // --- NÚT XÁC NHẬN DƯỚI CÙNG ---
+          /// --- BUTTON ---
           Padding(
             padding: EdgeInsets.all(16.w),
             child: SizedBox(
               width: double.infinity,
-              height: 52.h,
+              height: 50.h,
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.iconUnselected,
+                  backgroundColor:
+                      AppColor.buttonprimaryCol,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius:
+                        BorderRadius.circular(12.r),
                   ),
                 ),
                 child: const Text(

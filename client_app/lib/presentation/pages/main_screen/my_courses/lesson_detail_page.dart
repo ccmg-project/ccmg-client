@@ -1,4 +1,6 @@
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/logic/models/lesson.model.dart';
+import 'package:client_app/logic/models/topic.model.dart';
 import 'package:client_app/models/topic.model.dart';
 import 'package:client_app/models/lesson.model.dart';
 import 'package:flutter/material.dart';
@@ -19,12 +21,23 @@ class LessonDetailPage extends StatelessWidget {
     required this.lesson,
   });
 
-  Future<void> _launchVideo(String url) async {
+  Future<void> _launchVideo(BuildContext context, String? url) async {
+    if (url == null || url.isEmpty) return;
+
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      throw 'Could not launch $url';
+
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Không mở được video")),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Lỗi: $e")),
+      );
     }
   }
 
@@ -34,7 +47,6 @@ class LessonDetailPage extends StatelessWidget {
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -56,7 +68,6 @@ class LessonDetailPage extends StatelessWidget {
               style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 12,
-                fontWeight: FontWeight.normal,
               ),
             ),
           ],
@@ -68,269 +79,112 @@ class LessonDetailPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Video nếu có
-              if (lesson.videoUrl != null) ...[
-                Container(
-                  width: double.infinity,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (lesson.imageUrl != null)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            lesson.imageUrl!,
-                            width: double.infinity,
-                            height: 200,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.black87,
-                                child: const Icon(
-                                  Icons.video_library,
-                                  color: Colors.white,
-                                  size: 60,
-                                ),
-                              );
-                            },
-                          ),
-                        )
-                      else
-                        Container(
-                          color: Colors.black87,
-                          child: const Icon(
-                            Icons.video_library,
-                            color: Colors.white,
-                            size: 60,
-                          ),
-                        ),
-                      // Nút play
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => _launchVideo(lesson.videoUrl!),
-                          borderRadius: BorderRadius.circular(50),
-                          child: Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              color: AppColor.buttomSecondCol.withValues(
-                                alpha: 0.9,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow,
-                              color: Colors.white,
-                              size: 40,
+              // ================= VIDEO =================
+              if (lesson.videoUrl != null &&
+                  lesson.videoUrl!.isNotEmpty) ...[
+                GestureDetector(
+                  onTap: () =>
+                      _launchVideo(context, lesson.videoUrl),
+                  child: Container(
+                    height: 200,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.black,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (lesson.imageUrl != null)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              lesson.imageUrl!,
+                              width: double.infinity,
+                              height: 200,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  const Icon(Icons.video_library,
+                                      color: Colors.white, size: 60),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
+                        const Icon(Icons.play_circle_fill,
+                            color: Colors.white, size: 60),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
-              ],
+              ]
 
-              // Hình ảnh nếu có (và không có video)
-              if (lesson.imageUrl != null && lesson.videoUrl == null) ...[
+              // ================= IMAGE =================
+              else if (lesson.imageUrl != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.network(
                     lesson.imageUrl!,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const SizedBox.shrink();
-                    },
+                    errorBuilder: (_, __, ___) =>
+                        const SizedBox.shrink(),
                   ),
                 ),
                 const SizedBox(height: 20),
               ],
 
-              // Tiêu đề bài học
+              // ================= TITLE =================
               Text(
                 lesson.name,
                 style: TextStyle(
-                  color: AppColor.buttomThirdCol,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 24,
+                  color: AppColor.buttonprimaryCol,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 22,
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Giới thiệu về bài học (Introduction)
-              if (lesson.introduction != null &&
-                  lesson.introduction!.isNotEmpty) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColor.buttomSecondCol.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColor.buttomSecondCol.withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.lightbulb_outline,
-                            color: AppColor.buttomSecondCol,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Giới thiệu',
-                            style: TextStyle(
-                              color: AppColor.buttomSecondCol,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        lesson.introduction!,
-                        style: TextStyle(
-                          color: AppColor.textpriCol,
-                          fontSize: 15,
-                          height: 1.6,
-                        ),
-                      ),
-                    ],
-                  ),
+              // ================= INTRO =================
+              if (lesson.introduction?.isNotEmpty == true)
+                _buildSection(
+                  title: "Giới thiệu",
+                  icon: Icons.lightbulb_outline,
+                  color: AppColor.buttonprimaryCol,
+                  content: lesson.introduction!,
                 ),
-                const SizedBox(height: 20),
-              ],
 
-              // Mô tả chi tiết (Description)
-              if (lesson.description != null &&
-                  lesson.description!.isNotEmpty) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.blue.shade200, width: 1),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.description_outlined,
-                            color: Colors.blue.shade700,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Mô tả',
-                            style: TextStyle(
-                              color: Colors.blue.shade700,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        lesson.description!,
-                        style: TextStyle(
-                          color: AppColor.textpriCol,
-                          fontSize: 15,
-                          height: 1.6,
-                        ),
-                      ),
-                    ],
-                  ),
+              // ================= DESCRIPTION =================
+              if (lesson.description?.isNotEmpty == true)
+                _buildSection(
+                  title: "Mô tả",
+                  icon: Icons.description_outlined,
+                  color: Colors.blue,
+                  content: lesson.description!,
                 ),
-                const SizedBox(height: 20),
-              ],
 
-              // Nội dung bài học
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade200, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.article_outlined,
-                          color: AppColor.buttomThirdCol,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Nội dung bài học',
-                          style: TextStyle(
-                            color: AppColor.buttomThirdCol,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      lesson.content,
-                      style: TextStyle(
-                        color: AppColor.textpriCol,
-                        fontSize: 16,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                ),
+              // ================= CONTENT =================
+              _buildSection(
+                title: "Nội dung",
+                icon: Icons.article_outlined,
+                color: Colors.black,
+                content: lesson.content,
               ),
 
               const SizedBox(height: 20),
 
-              // Thông tin bổ sung
+              // ================= NOTE =================
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColor.buttomSecondCol.withValues(alpha: 0.1),
+                  color: AppColor.buttonprimaryCol.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: AppColor.buttomSecondCol,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
+                  children: const [
+                    Icon(Icons.info_outline),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Đây là nội dung bài học về luật bất động sản. Hãy đọc kỹ và ghi nhớ các thông tin quan trọng.',
-                        style: TextStyle(
-                          color: AppColor.textpriCol,
-                          fontSize: 13,
-                          fontStyle: FontStyle.italic,
-                        ),
+                        "Hãy đọc kỹ nội dung để nắm chắc kiến thức.",
+                        style: TextStyle(fontStyle: FontStyle.italic),
                       ),
                     ),
                   ],
@@ -340,6 +194,52 @@ class LessonDetailPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  // ================= SECTION UI =================
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required String content,
+  }) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          margin: const EdgeInsets.only(bottom: 20),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withOpacity(0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                content,
+                style: const TextStyle(height: 1.6),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

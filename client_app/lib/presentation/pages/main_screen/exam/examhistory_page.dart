@@ -1,7 +1,9 @@
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/controllers/exam.controller.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:client_app/models/exam_history.model.dart';
-import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart'; // Đảm bảo import đúng
+import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
 import 'package:flutter/material.dart';
 
 class ExamHistoryPage extends StatelessWidget {
@@ -27,45 +29,47 @@ class ExamHistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColor.background,
       appBar: AppBar(
         title: Text(
-          'Lịch sử làm bài: $examName',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          'Lịch sử: $examName',
+          style: const TextStyle(
+            color: AppColor.textpriCol,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        backgroundColor: AppColor.buttonprimaryCol,
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: AppColor.background,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: AppColor.textpriCol),
       ),
       body: StreamBuilder<List<ExamHistory>>(
         stream: _controller.getExamHistoryStream(examId: examId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(child: Text('Lỗi tải dữ liệu: ${snapshot.error}'));
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColor.buttonprimaryCol,
+              ),
+            );
           }
 
           final historyList = snapshot.data ?? [];
 
           if (historyList.isEmpty) {
             return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(30.0),
-                child: Text(
-                  'Bạn chưa làm bài thi này lần nào.',
-                  textAlign: TextAlign.center,
-                ),
+              child: Text(
+                'Chưa có lịch sử làm bài',
+                style: TextStyle(color: AppColor.textSecondCol),
               ),
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16.0),
+            padding: const EdgeInsets.all(16),
             itemCount: historyList.length,
             itemBuilder: (context, index) {
               final history = historyList[index];
-              return _buildHistoryCard(context, history, index, historyList);
+              return _buildCard(context, history, index, historyList);
             },
           );
         },
@@ -73,83 +77,72 @@ class ExamHistoryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryCard(BuildContext context, ExamHistory history, int index, List<ExamHistory> historyList) {
-    final double percentage = history.totalQuestions > 0 ? (history.correctCount / history.totalQuestions) * 100 : 0;
-    final bool isPassed = percentage >= 50;
-    final Color scoreColor = isPassed ? Colors.green.shade700 : Colors.red.shade700;
-    final String statusText = isPassed ? 'Hoàn thành' : 'Chưa đạt';
+  Widget _buildCard(
+    BuildContext context,
+    ExamHistory history,
+    int index,
+    List<ExamHistory> list,
+  ) {
+    final percent = history.totalQuestions > 0
+        ? (history.correctCount / history.totalQuestions)
+        : 0;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 15),
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: InkWell( // Bọc InkWell ở đây để toàn bộ Card có thể nhấn được
-        borderRadius: BorderRadius.circular(15),
+    final isPassed = percent >= 0.5;
+
+    final color = isPassed
+        ? AppColor.buttonprimaryCol
+        : AppColor.textSecondCol;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColor.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
         onTap: () {
-          // 🔥 Chuyển đến trang ReviewExamPage
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => ReviewExamPage(
+              builder: (_) => ReviewExamPage(
                 history: history,
                 examName: examName,
                 courseId: courseId,
                 examId: examId,
-                userAnswers: history.userAnswers,              ),
+                userAnswers: history.userAnswers,
+              ),
             ),
           );
         },
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-          leading: CircleAvatar(
-            radius: 25,
-            backgroundColor: scoreColor,
-            child: Text(
-              '${percentage.round()}%',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-            ),
+        leading: CircleAvatar(
+          backgroundColor: color.withOpacity(0.1),
+          child: Text(
+            "${(percent * 100).round()}%",
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
           ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Lần làm bài #${historyList.length - index}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              _buildStatusBadge(statusText, scoreColor),
-            ],
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Đúng: ${history.correctCount}/${history.totalQuestions} câu'),
-                Text('Thời gian: ${_formatTime(history.timeTakenSeconds)}'),
-                Text(
-                  'Ngày làm: ${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
-            ),
-          ),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
         ),
-      ),
-    );
-  }
-
-  Widget _buildStatusBadge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color, width: 1),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12),
+        title: Text(
+          "Lần #${list.length - index}",
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColor.textpriCol,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Đúng ${history.correctCount}/${history.totalQuestions}",
+              style: const TextStyle(color: AppColor.textSecondCol),
+            ),
+            Text(
+              _formatTime(history.timeTakenSeconds),
+              style: const TextStyle(color: AppColor.textSecondCol),
+            ),
+          ],
+        ),
+        trailing: Icon(Icons.arrow_forward_ios,
+            size: 16, color: AppColor.textSecondCol),
       ),
     );
   }

@@ -1,10 +1,12 @@
 import 'package:client_app/config/remote_config.dart';
 import 'package:client_app/config/themes/app_theme.dart';
+import 'package:client_app/logic/providers/remote_config_provider.dart';
 import 'package:client_app/providers/remote_config_provider.dart';
-import 'package:client_app/views/intro/fill_profile_page.dart';
-import 'package:client_app/views/intro/login_form.dart';
-import 'package:client_app/views/intro/signin_page.dart';
-import 'package:client_app/views/main_screen/main_screen.dart';
+
+// 🔥 FIX IMPORT (đúng structure mới của bạn)
+import 'package:client_app/presentation/pages/intro/login_form.dart';
+import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -17,22 +19,21 @@ void main() async {
 
   await Firebase.initializeApp();
 
-  // Khởi tạo Remote Config 1 lần duy nhất
+  // 🔥 Remote Config
   final remoteService = RemoteConfigService();
   await remoteService.init();
 
+  // 🔥 Status bar đẹp hơn
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
     ),
   );
 
   runApp(
     ProviderScope(
       overrides: [
-        // Inject instance đã init vào Riverpod
         remoteConfigProvider.overrideWithValue(remoteService),
       ],
       child: const ClientApp(),
@@ -53,8 +54,11 @@ class ClientApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp(
           title: 'Client App',
-          theme: AppTheme.appTheme,
           debugShowCheckedModeBanner: false,
+
+          /// 🔥 THEME CHUẨN
+          theme: AppTheme.appTheme,
+
           home: child,
         );
       },
@@ -71,23 +75,31 @@ class AuthChecker extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
+        /// 🔴 ERROR
         if (snapshot.hasError) {
           return const Scaffold(
-            body: Center(child: Text('Đã xảy ra lỗi kết nối.')),
+            body: Center(
+              child: Text('Đã xảy ra lỗi kết nối.'),
+            ),
           );
         }
 
+        /// ⏳ LOADING
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
           );
         }
 
+        /// ✅ LOGGED IN
         if (snapshot.hasData) {
-          return const  MainScreen();         
-        } else {
-          return const LoginForm();
+          return const MainScreen();
         }
+
+        /// ❌ NOT LOGIN
+        return const LoginForm();
       },
     );
   }

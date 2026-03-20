@@ -1,10 +1,12 @@
 import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:client_app/controllers/essay.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/logic/controllers/essay.controller.dart';
+import 'package:client_app/logic/models/essay.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'essay_detail.dart';
 
 class EssayPage extends ConsumerStatefulWidget {
@@ -26,6 +28,12 @@ class _EssayPageState extends ConsumerState<EssayPage> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose(); // 🔥 fix leak
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = ref.watch(essayProvider);
     final notifier = ref.read(essayProvider.notifier);
@@ -42,9 +50,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
         ),
         centerTitle: true,
         elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: AppColor.priAppbar,
+        backgroundColor: AppColor.white,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(115.h),
           child: Column(
@@ -53,11 +59,17 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (val) => notifier.applySearch(val),
+                  onChanged: (val) {
+                    setState(() {}); // 🔥 để update icon clear
+                    notifier.applySearch(val);
+                  },
                   style: const TextStyle(color: AppColor.textpriCol),
                   decoration: InputDecoration(
                     hintText: "Tìm danh mục hoặc nội dung...",
-                    hintStyle: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    hintStyle: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14.sp,
+                    ),
                     prefixIcon: Padding(
                       padding: EdgeInsets.only(left: 12.w, right: 8.w),
                       child: SvgPicture.asset(
@@ -65,7 +77,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                         width: 18.w,
                         height: 18.w,
                         colorFilter: const ColorFilter.mode(
-                          AppColor.textSecondary,
+                          AppColor.textSecondCol,
                           BlendMode.srcIn,
                         ),
                       ),
@@ -80,6 +92,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                             onPressed: () {
                               _searchController.clear();
                               notifier.applySearch("");
+                              setState(() {});
                               FocusScope.of(context).unfocus();
                             },
                           )
@@ -97,6 +110,8 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   ),
                 ),
               ),
+
+              /// TAB
               Row(
                 children: [
                   _tabButton("Kiến thức cơ sở", state.currentGroup),
@@ -107,6 +122,8 @@ class _EssayPageState extends ConsumerState<EssayPage> {
           ),
         ),
       ),
+
+      /// BODY
       body: state.isLoading
           ? const Center(
               child: CircularProgressIndicator(
@@ -114,41 +131,40 @@ class _EssayPageState extends ConsumerState<EssayPage> {
               ),
             )
           : state.filteredList.isEmpty
-          ? _buildEmptyState()
-          : ListView.separated(
-              padding: EdgeInsets.all(16.w),
-              itemCount: state.filteredList.length,
-              separatorBuilder: (context, index) => SizedBox(height: 14.h),
-              itemBuilder: (context, index) {
-                final item = state.filteredList[index];
-                // Truyền index + 1 để hiển thị số thứ tự thay cho rawIndex
-                return _buildEssayCard(item, index + 1);
-              },
-            ),
+              ? _buildEmptyState()
+              : ListView.separated(
+                  padding: EdgeInsets.all(16.w),
+                  itemCount: state.filteredList.length,
+                  separatorBuilder: (_, __) => SizedBox(height: 14.h),
+                  itemBuilder: (context, index) {
+                    final EssayModel item = state.filteredList[index];
+                    return _buildEssayCard(item, index + 1);
+                  },
+                ),
     );
   }
 
-  Widget _buildEssayCard(dynamic item, int displayIndex) {
+  Widget _buildEssayCard(EssayModel item, int displayIndex) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColor.white,
         borderRadius: BorderRadius.circular(15.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.45),
-            // Độ lan của bóng
-            blurRadius: 5,
-            // Hướng và độ lệch của bóng Offset(x, y)
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: InkWell(
+        borderRadius: BorderRadius.circular(15.r),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => EssayDetailPage(essay: item)),
+          MaterialPageRoute(
+            builder: (_) => EssayDetailPage(essay: item),
+          ),
         ),
-        borderRadius: BorderRadius.circular(15.r),
         child: Padding(
           padding: EdgeInsets.all(16.w),
           child: Column(
@@ -166,7 +182,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
-                      "Câu $displayIndex", // Sử dụng số thứ tự tự động
+                      "Câu $displayIndex",
                       style: TextStyle(
                         color: AppColor.buttonprimaryCol,
                         fontWeight: FontWeight.bold,
@@ -178,13 +194,13 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   Expanded(
                     child: Text(
                       item.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13.sp,
                         color: AppColor.textpriCol.withOpacity(0.7),
                         fontWeight: FontWeight.w600,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -221,7 +237,10 @@ class _EssayPageState extends ConsumerState<EssayPage> {
           SizedBox(height: 16.h),
           Text(
             "Không tìm thấy nội dung phù hợp",
-            style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+            style: TextStyle(
+              color: Colors.grey,
+              fontSize: 14.sp,
+            ),
           ),
         ],
       ),
@@ -230,11 +249,13 @@ class _EssayPageState extends ConsumerState<EssayPage> {
 
   Widget _tabButton(String group, String currentGroup) {
     bool isSelected = currentGroup == group;
+
     return Expanded(
       child: InkWell(
         onTap: () {
           ref.read(essayProvider.notifier).loadGroup(group);
           _searchController.clear();
+          setState(() {});
         },
         child: Container(
           alignment: Alignment.center,
@@ -252,8 +273,11 @@ class _EssayPageState extends ConsumerState<EssayPage> {
           child: Text(
             group,
             style: TextStyle(
-              color: isSelected ? AppColor.buttonprimaryCol : Colors.grey,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              color: isSelected
+                  ? AppColor.buttonprimaryCol
+                  : Colors.grey,
+              fontWeight:
+                  isSelected ? FontWeight.bold : FontWeight.w500,
               fontSize: 14.sp,
             ),
           ),

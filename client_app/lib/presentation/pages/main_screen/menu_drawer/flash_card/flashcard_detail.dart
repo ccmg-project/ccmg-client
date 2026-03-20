@@ -1,4 +1,7 @@
 import 'package:client_app/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/models/flashcard_card.model.dart';
+import 'package:client_app/logic/models/flashcard_set.model.dart';
 import 'package:client_app/models/flashcard_card.model.dart';
 import 'package:client_app/models/flashcard_set.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,7 +15,8 @@ class FlashcardSetDetailPage extends StatefulWidget {
   const FlashcardSetDetailPage({super.key, required this.set});
 
   @override
-  State<FlashcardSetDetailPage> createState() => _FlashcardSetDetailPageState();
+  State<FlashcardSetDetailPage> createState() =>
+      _FlashcardSetDetailPageState();
 }
 
 class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
@@ -27,7 +31,8 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     super.dispose();
   }
 
-  void _updateProgress(String cardId, {bool? isCompleted, bool? isMarked}) {
+  void _updateProgress(String cardId,
+      {bool? isCompleted, bool? isMarked}) {
     _flashcardService.updateProgress(
       cardId,
       isCompleted: isCompleted,
@@ -35,16 +40,16 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 
-  /// Stream chung: Cards + Progress gộp lại
+  // ================= STREAM =================
   Stream<Map<String, dynamic>> _combinedStream() {
     final cardsStream = _flashcardService.getCards(widget.set.id);
     final userId = _flashcardService.userId;
 
     if (userId == null) {
       return cardsStream.map((cards) => {
-        'cards': cards,
-        'progress': <String, dynamic>{}
-      });
+            'cards': cards,
+            'progress': <String, dynamic>{},
+          });
     }
 
     final progressStream = FirebaseFirestore.instance
@@ -53,23 +58,23 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
         .collection('progress')
         .snapshots();
 
-    return Rx.combineLatest2(
+    return Rx.combineLatest2<List<FlashcardCard>, QuerySnapshot,
+        Map<String, dynamic>>(
       cardsStream,
       progressStream,
-          (cards, progressSnapshot) {
-            final progressMap = {
-              for (var doc in progressSnapshot.docs)
-                doc.id: {
-                  'isCompleted': (doc.data() as Map<String, dynamic>).containsKey('isCompleted')
-                      ? doc['isCompleted']
-                      : false,
-                  'isMarked': (doc.data() as Map<String, dynamic>).containsKey('isMarked')
-                      ? doc['isMarked']
-                      : false,
-                }
-            };
+      (cards, snapshot) {
+        final Map<String, dynamic> progressMap = {};
 
-            return {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>? ?? {};
+
+          progressMap[doc.id] = {
+            'isCompleted': data['isCompleted'] ?? false,
+            'isMarked': data['isMarked'] ?? false,
+          };
+        }
+
+        return {
           'cards': cards,
           'progress': progressMap,
         };
@@ -77,7 +82,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 
-
+  // ================= UI =================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -85,34 +90,20 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
         title: Text(widget.set.title),
         backgroundColor: Colors.blue.shade700,
       ),
-
       body: StreamBuilder<Map<String, dynamic>>(
         stream: _combinedStream(),
         builder: (context, snapshot) {
-          // print("=== 🔍 STREAM UPDATE 🔍 ===");
-          //
-          // print("hasData: ${snapshot.hasData}");
-          // print("hasError: ${snapshot.hasError}");
-          // print("connectionState: ${snapshot.connectionState}");
-          //
-          // if (snapshot.hasError) {
-          //   print("🔥 ERROR: ${snapshot.error}");
-          // }
-          //
-          // if (!snapshot.hasData) {
-          //   print("⏳ Chưa có data – đang đợi stream...");
-          //   return const Center(
-          //     child: CircularProgressIndicator(),
-          //   );
-          // }
+          if (snapshot.hasError) {
+            return Center(child: Text("Lỗi: ${snapshot.error}"));
+          }
+
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final cards = snapshot.data!['cards'] as List<FlashcardCard>;
-          final progress = snapshot.data!['progress'] as Map<String, dynamic>;
+          final progress =
+              snapshot.data!['progress'] as Map<String, dynamic>;
 
           if (cards.isEmpty) {
             return const Center(child: Text('Bộ đề chưa có thẻ nào.'));
@@ -133,6 +124,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
                 ),
               ),
 
+              // ================= PAGE VIEW =================
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -149,8 +141,10 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
                       card: card,
                       isMarked: state['isMarked'] ?? false,
                       isCompleted: state['isCompleted'] ?? false,
-                      onToggleMarked: (v) => _updateProgress(card.id, isMarked: v),
-                      onToggleCompleted: (v) => _updateProgress(card.id, isCompleted: v),
+                      onToggleMarked: (v) =>
+                          _updateProgress(card.id, isMarked: v),
+                      onToggleCompleted: (v) =>
+                          _updateProgress(card.id, isCompleted: v),
                     );
                   },
                 ),
@@ -174,18 +168,18 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
           ElevatedButton(
             onPressed: _currentIndex > 0
                 ? () => _pageController.previousPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    )
                 : null,
             child: const Text('Thẻ trước'),
           ),
           ElevatedButton(
             onPressed: _currentIndex < totalCards - 1
                 ? () => _pageController.nextPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    )
                 : null,
             child: const Text('Thẻ tiếp'),
           ),
@@ -194,6 +188,8 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 }
+
+// ================= CARD =================
 
 class CardWidget extends StatelessWidget {
   final FlashcardCard card;
@@ -244,7 +240,6 @@ class CardWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: FlipCard(
               key: ValueKey("flip_${card.id}"),
-              direction: FlipDirection.HORIZONTAL,
               front: _content(card.question, true),
               back: _content(card.answer, false),
             ),
@@ -258,7 +253,9 @@ class CardWidget extends StatelessWidget {
             children: [
               IconButton(
                 icon: Icon(
-                  isMarked ? Icons.bookmark : Icons.bookmark_border,
+                  isMarked
+                      ? Icons.bookmark
+                      : Icons.bookmark_border,
                   color: Colors.orange,
                   size: 30,
                 ),
@@ -267,7 +264,9 @@ class CardWidget extends StatelessWidget {
               const SizedBox(width: 40),
               IconButton(
                 icon: Icon(
-                  isCompleted ? Icons.check_circle : Icons.circle_outlined,
+                  isCompleted
+                      ? Icons.check_circle
+                      : Icons.circle_outlined,
                   color: isCompleted ? Colors.green : Colors.grey,
                   size: 30,
                 ),

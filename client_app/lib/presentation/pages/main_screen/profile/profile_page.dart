@@ -1,4 +1,5 @@
-import 'package:client_app/models/user.model.dart';
+import 'package:client_app/logic/models/user.model.dart';
+import 'package:client_app/models/user.model.dart' hide UserModel;
 import 'package:client_app/presentation/pages/main_screen/profile/edit_profile/edit_profile.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/setting/setting.dart';

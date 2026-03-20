@@ -1,5 +1,8 @@
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/controllers/course.controller.dart';
+import 'package:client_app/logic/controllers/course.controller.dart';
+import 'package:client_app/logic/models/course.model.dart';
+import 'package:client_app/logic/models/topic.model.dart';
 import 'package:client_app/models/course.model.dart';
 import 'package:client_app/models/topic.model.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
@@ -130,7 +133,7 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
   Widget _buildSearchHeader() {
     return Container(
       padding: EdgeInsets.only(top: 60.h, left: 20.w, right: 20.w, bottom: 20.h),
-      decoration: const BoxDecoration(color: AppColor.priAppbar),
+      decoration: BoxDecoration(color: AppColor.priAppbar),
       child: Container(
         height: 48.h,
         decoration: BoxDecoration(

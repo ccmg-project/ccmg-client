@@ -1,5 +1,6 @@
 import 'package:client_app/controllers/exam.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -50,7 +51,7 @@ class _TotalExamPageState extends State<TotalExamPage> {
         maxDurationMinutes: widget.durationMinutes,
       );
     } catch (e) {
-      print("Lỗi lưu kết quả: $e");
+      debugPrint("Lỗi lưu kết quả: $e");
     }
   }
 
@@ -66,16 +67,18 @@ class _TotalExamPageState extends State<TotalExamPage> {
         ? (widget.correctAnswers / widget.totalQuestions) * 10
         : 0;
 
+    final int maxTimeSeconds = widget.durationMinutes * 60;
+
     return Scaffold(
-      backgroundColor: AppColor.appBackground, // Nền xám nhạt toàn trang
+      backgroundColor: AppColor.background, // FIX
       appBar: AppBar(
-        backgroundColor: Colors.transparent, // AppBar trong suốt như bản đầu
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text(
+        title: const Text(
           "Kết quả bài kiểm tra",
           style: TextStyle(
-            color: AppColor.textPrimary,
+            color: AppColor.textpriCol,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -93,7 +96,7 @@ class _TotalExamPageState extends State<TotalExamPage> {
                 children: [
                   SizedBox(height: 30.h),
 
-                  // --- PHẦN TRÊN: Giữ như bản đầu (Thoáng, sạch sẽ) ---
+                  // 🎯 SCORE CIRCLE
                   Stack(
                     alignment: Alignment.center,
                     children: [
@@ -104,8 +107,8 @@ class _TotalExamPageState extends State<TotalExamPage> {
                           value: score / 10,
                           strokeWidth: 12,
                           strokeCap: StrokeCap.round,
-                          backgroundColor: AppColor.divider,
-                          valueColor: AlwaysStoppedAnimation<Color>(
+                          backgroundColor: AppColor.border, // FIX
+                          valueColor: const AlwaysStoppedAnimation<Color>(
                             AppColor.buttonprimaryCol,
                           ),
                         ),
@@ -117,36 +120,39 @@ class _TotalExamPageState extends State<TotalExamPage> {
                             style: TextStyle(
                               fontSize: 55.sp,
                               fontWeight: FontWeight.w900,
-                              color: AppColor.textPrimary,
+                              color: AppColor.textpriCol,
                             ),
                           ),
                           Text(
                             "/ 10",
                             style: TextStyle(
                               fontSize: 18.sp,
-                              color: AppColor.textSecondary,
+                              color: AppColor.textSecondCol,
                             ),
                           ),
                         ],
                       ),
                     ],
                   ),
+
                   SizedBox(height: 25.h),
+
                   Text(
                     score >= 8.0
                         ? "Tuyệt vời!"
                         : score >= 5.0
-                        ? "Khá tốt!"
-                        : "Cố gắng thêm nhé!",
+                            ? "Khá tốt!"
+                            : "Cố gắng thêm nhé!",
                     style: TextStyle(
                       fontSize: 22.sp,
-                      color: AppColor.primaryBlue,
+                      color: AppColor.buttonprimaryCol,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   SizedBox(height: 40.h),
 
-                  // --- PHẦN DƯỚI: Giữ bản sau (Có Icon, phân khối rõ ràng) ---
+                  // 📊 STATS
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Row(
@@ -155,41 +161,43 @@ class _TotalExamPageState extends State<TotalExamPage> {
                         _buildStatBox(
                           "Đúng",
                           widget.correctAnswers.toString(),
-                          AppColor.textCompleted,
+                          Colors.green,
                           Icons.check_circle_rounded,
                         ),
                         _buildStatBox(
                           "Sai",
                           (widget.totalQuestions - widget.correctAnswers)
                               .toString(),
-                          AppColor.textNotStarted,
+                          Colors.red,
                           Icons.cancel_rounded,
                         ),
                         _buildStatBox(
                           "Thời gian",
                           _formatTime(
-                            widget.actualTimeSaved > widget.durationMinutes
-                                ? widget.durationMinutes
+                            widget.actualTimeSaved > maxTimeSeconds
+                                ? maxTimeSeconds
                                 : widget.actualTimeSaved,
                           ),
-                          AppColor.textPrimary,
+                          AppColor.textpriCol,
                           Icons.timer_rounded,
                         ),
                       ],
                     ),
                   ),
+
                   SizedBox(height: 20.h),
                 ],
               ),
             ),
           ),
 
-          // Cụm Button cố định ở dưới
+          // 🔘 BUTTON
           Container(
             padding: EdgeInsets.fromLTRB(25.w, 20.h, 25.w, 40.h),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
+              borderRadius:
+                  BorderRadius.vertical(top: Radius.circular(30.r)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
@@ -202,8 +210,8 @@ class _TotalExamPageState extends State<TotalExamPage> {
               children: [
                 _buildActionButton(
                   "XEM LẠI BÀI LÀM",
-                  AppColor.statusCompleted,
-                  AppColor.textCompleted,
+                  Colors.green.shade100,
+                  Colors.green,
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -220,8 +228,8 @@ class _TotalExamPageState extends State<TotalExamPage> {
                 SizedBox(height: 12.h),
                 _buildActionButton(
                   "LÀM LẠI BÀI THI",
-                  AppColor.priAppbar,
-                  AppColor.textDrawer,
+                  AppColor.priAppbar ?? Colors.blue,
+                  AppColor.textpriCol,
                   () => Navigator.pop(context),
                   Icons.refresh_rounded,
                 ),
@@ -240,21 +248,14 @@ class _TotalExamPageState extends State<TotalExamPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color.withOpacity(0.8), size: 26.sp),
+          Icon(icon, color: color, size: 26.sp),
           SizedBox(height: 8.h),
           Text(
             label,
-            style: TextStyle(fontSize: 13.sp, color: AppColor.textSecondary),
+            style: TextStyle(fontSize: 13.sp, color: AppColor.textSecondCol),
           ),
           Text(
             value,
@@ -299,7 +300,6 @@ class _TotalExamPageState extends State<TotalExamPage> {
                 color: txtColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 16.sp,
-                letterSpacing: 0.8,
               ),
             ),
           ],

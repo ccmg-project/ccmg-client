@@ -1,6 +1,7 @@
-// exam_history_page.dart
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/controllers/exam.controller.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:client_app/models/exam_history.model.dart';
 import 'package:flutter/material.dart';
 
@@ -10,11 +11,8 @@ class ExamHistoryPage extends StatelessWidget {
 
   ExamHistoryPage({super.key, required this.examId, required this.examName});
 
-  // Khởi tạo Controller
-  final ExamController _controller =
-      ExamController(); // Đảm bảo constructor là const nếu không có tham số
+  final ExamController _controller = ExamController();
 
-  // Hàm phụ trợ để định dạng thời gian làm bài
   String _formatTime(int totalSeconds) {
     final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
@@ -24,9 +22,10 @@ class ExamHistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColor.background,
       appBar: AppBar(
         title: Text(
-          'Lịch sử làm bài: $examName',
+          'Lịch sử: $examName',
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w600,
@@ -36,7 +35,6 @@ class ExamHistoryPage extends StatelessWidget {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: StreamBuilder<List<ExamHistory>>(
-        // 🔥 Lấy lịch sử làm bài theo UID của người dùng hiện tại và examId
         stream: _controller.getExamHistoryStream(examId: examId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -44,42 +42,23 @@ class ExamHistoryPage extends StatelessWidget {
           }
 
           if (snapshot.hasError) {
-            // Kiểm tra lỗi nếu người dùng chưa đăng nhập
-            if (snapshot.error.toString().contains('User not logged in')) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(30.0),
-                  child: Text(
-                    'Vui lòng đăng nhập để xem lịch sử làm bài.',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              );
-            }
-            return Center(child: Text('Lỗi tải dữ liệu: ${snapshot.error}'));
+            return Center(child: Text('Lỗi: ${snapshot.error}'));
           }
 
-          final historyList = snapshot.data ?? [];
+          final list = snapshot.data ?? [];
 
-          if (historyList.isEmpty) {
+          if (list.isEmpty) {
             return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(30.0),
-                child: Text(
-                  'Bạn chưa làm bài thi này lần nào. Hãy bắt đầu làm bài để xem lại kết quả!',
-                  textAlign: TextAlign.center,
-                ),
-              ),
+              child: Text("Chưa có lịch sử làm bài"),
             );
           }
 
-          // 🔥 Hiển thị danh sách lịch sử làm bài
           return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16.0),
-            itemCount: historyList.length,
+            padding: const EdgeInsets.all(16),
+            itemCount: list.length,
             itemBuilder: (context, index) {
-              final history = historyList[index];
-              return _buildHistoryCard(context, history, index, historyList);
+              final h = list[index];
+              return _card(context, h, index, list.length);
             },
           );
         },
@@ -87,97 +66,61 @@ class ExamHistoryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryCard(
+  Widget _card(
     BuildContext context,
-    ExamHistory history,
+    ExamHistory h,
     int index,
-    List<ExamHistory> historyList,
+    int total,
   ) {
-    final double percentage = history.totalQuestions > 0
-        ? (history.correctCount / history.totalQuestions) * 100
+    final percent = h.totalQuestions > 0
+        ? (h.correctCount / h.totalQuestions) * 100
         : 0;
-    final bool isPassed = percentage >= 50; // Giả định qua bài là 50%
-    final Color scoreColor = isPassed
-        ? Colors.green.shade700
-        : Colors.red.shade700;
-    final String statusText = isPassed ? 'Hoàn thành' : 'Chưa đạt';
+
+    final passed = percent >= 50;
+
+    final color = passed ? Colors.green : Colors.red;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 15),
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
         leading: CircleAvatar(
-          radius: 25,
-          backgroundColor: scoreColor,
+          backgroundColor: color,
           child: Text(
-            '${percentage.round()}%',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+            '${percent.round()}%',
+            style: const TextStyle(color: Colors.white),
           ),
         ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        title: Text(
+          'Lần #${total - index}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text('Đúng: ${h.correctCount}/${h.totalQuestions}'),
+            Text('Thời gian: ${_formatTime(h.timeTakenSeconds)}'),
             Text(
-              'Lần làm bài #${historyList.length - index}', // Đếm ngược để lần mới nhất ở trên
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: scoreColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: scoreColor, width: 1),
-              ),
-              child: Text(
-                statusText,
-                style: TextStyle(
-                  color: scoreColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              '${h.submissionTime.day}/${h.submissionTime.month}/${h.submissionTime.year}',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Đúng: ${history.correctCount}/${history.totalQuestions} câu',
-                style: const TextStyle(fontSize: 14),
-              ),
-              Text(
-                'Thời gian: ${_formatTime(history.timeTakenSeconds)}',
-                style: const TextStyle(fontSize: 14),
-              ),
-              Text(
-                'Ngày làm: ${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year} lúc ${history.submissionTime.hour}:${history.submissionTime.minute.toString().padLeft(2, '0')}',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            ],
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1), // ✅ FIX
+            borderRadius: BorderRadius.circular(8),
           ),
-        ),
-        trailing: IconButton(
-          icon: const Icon(
-            Icons.history_toggle_off_rounded,
-            color: AppColor.buttonprimaryCol,
+          child: Text(
+            passed ? "Đạt" : "Chưa đạt",
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Tính năng xem lại chi tiết bài làm đang được phát triển!',
-                ),
-              ),
-            );
-          },
         ),
       ),
     );

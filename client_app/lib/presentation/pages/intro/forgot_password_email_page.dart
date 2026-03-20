@@ -1,6 +1,6 @@
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:client_app/presentation/atoms/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:client_app/common/app_button.dart';
 import 'package:iconsax/iconsax.dart';
@@ -10,10 +10,12 @@ class ForgotPasswordEmailPage extends StatefulWidget {
   const ForgotPasswordEmailPage({super.key});
 
   @override
-  State<ForgotPasswordEmailPage> createState() => _ForgotPasswordEmailPage();
+  State<ForgotPasswordEmailPage> createState() =>
+      _ForgotPasswordEmailPageState();
 }
 
-class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
+class _ForgotPasswordEmailPageState
+    extends State<ForgotPasswordEmailPage> {
   final TextEditingController _emailController = TextEditingController();
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
 
@@ -25,7 +27,7 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
 
   void _handleContinue() {
     if (_formkey.currentState!.validate()) {
-      String email = _emailController.text;
+      String email = _emailController.text.trim();
       debugPrint('Email to send code: $email');
 
       AppNavigator.push(context, const ForgotPasswordPage());
@@ -34,48 +36,54 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                AppNavigator.pop(context);
-              },
-              icon: Icon(
-                Iconsax.arrow_left,
-                size: 30,
-                color: AppColor.textpriCol,
-              ),
-            ),
-            Text(
-              'Forgot Password',
-              style: TextStyle(
-                color: AppColor.textpriCol,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 30),
-        child: Form(
-          key: _formkey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          titleSpacing: 0,
+          title: Row(
             children: [
-              const SizedBox(height: 40),
-              _titleSection(),
-              const SizedBox(height: 40),
-              _emailInput(),
-              const SizedBox(height: 40),
-              AppButton(content: 'Tiếp tục', onPressed: _handleContinue),
+              IconButton(
+                onPressed: () {
+                  AppNavigator.pop(context);
+                },
+                icon: Icon(
+                  Iconsax.arrow_left,
+                  size: 26,
+                  color: AppColor.textpriCol,
+                ),
+              ),
+              Text(
+                'Forgot Password',
+                style: TextStyle(
+                  color: AppColor.textpriCol,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                ),
+              ),
             ],
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 30),
+          child: Form(
+            key: _formkey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 40),
+                _titleSection(),
+                const SizedBox(height: 40),
+                _emailInput(),
+                const SizedBox(height: 40),
+                AppButton(
+                  content: 'Tiếp tục',
+                  onPressed: _handleContinue,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -96,9 +104,9 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Nhập email của bạn cần thay đổi mật khẩu để nhận mã xác thực.',
+          'Nhập email của bạn để nhận mã xác thực.',
           style: TextStyle(
-            color: AppColor.textpriCol.withValues(alpha: 0.7),
+            color: AppColor.textpriCol.withOpacity(0.7),
             fontWeight: FontWeight.w500,
             fontSize: 14,
           ),
@@ -113,10 +121,11 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
       keyboardType: TextInputType.emailAddress,
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return 'Please enter your email.';
+          return 'Vui lòng nhập email';
         }
-        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-          return 'Please enter a valid email address.';
+        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+            .hasMatch(value)) {
+          return 'Email không hợp lệ';
         }
         return null;
       },
@@ -127,26 +136,34 @@ class _ForgotPasswordEmailPage extends State<ForgotPasswordEmailPage> {
       ),
       decoration: InputDecoration(
         labelText: 'Email',
-        hintText: 'e.g., example@email.com',
+        hintText: 'example@email.com',
         labelStyle: TextStyle(
-          color: AppColor.textpriCol.withValues(alpha: 0.8),
+          color: AppColor.textpriCol.withOpacity(0.8),
         ),
-        prefixIcon: Icon(Iconsax.sms, color: AppColor.buttonprimaryCol),
+        prefixIcon:
+            Icon(Iconsax.sms, color: AppColor.buttonprimaryCol),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(
-            color: AppColor.textpriCol.withValues(alpha: 0.3),
+            color: AppColor.textpriCol.withOpacity(0.3),
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(
-            color: AppColor.textpriCol.withValues(alpha: 0.3),
+            color: AppColor.textpriCol.withOpacity(0.3),
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColor.buttonprimaryCol, width: 2),
+          borderSide: BorderSide(
+            color: AppColor.buttonprimaryCol,
+            width: 2,
+          ),
         ),
       ),
     );

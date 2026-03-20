@@ -1,4 +1,7 @@
 import 'package:client_app/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/models/flashcard_card.model.dart';
+import 'package:client_app/logic/models/flashcard_set.model.dart';
 import 'package:client_app/models/flashcard_card.model.dart';
 import 'package:client_app/models/flashcard_set.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,7 +15,8 @@ class FlashcardSetDetailPage extends StatefulWidget {
   const FlashcardSetDetailPage({super.key, required this.set});
 
   @override
-  State<FlashcardSetDetailPage> createState() => _FlashcardSetDetailPageState();
+  State<FlashcardSetDetailPage> createState() =>
+      _FlashcardSetDetailPageState();
 }
 
 class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
@@ -27,7 +31,8 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     super.dispose();
   }
 
-  void _updateProgress(String cardId, {bool? isCompleted, bool? isMarked}) {
+  void _updateProgress(String cardId,
+      {bool? isCompleted, bool? isMarked}) {
     _flashcardService.updateProgress(
       cardId,
       isCompleted: isCompleted,
@@ -35,16 +40,16 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 
-  /// Stream chung: Cards + Progress gộp lại
+  // ================= STREAM =================
   Stream<Map<String, dynamic>> _combinedStream() {
     final cardsStream = _flashcardService.getCards(widget.set.id);
     final userId = _flashcardService.userId;
 
     if (userId == null) {
       return cardsStream.map((cards) => {
-        'cards': cards,
-        'progress': <String, dynamic>{}
-      });
+            'cards': cards,
+            'progress': <String, dynamic>{},
+          });
     }
 
     final progressStream = FirebaseFirestore.instance
@@ -56,20 +61,20 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     return Rx.combineLatest2(
       cardsStream,
       progressStream,
-          (cards, progressSnapshot) {
-            final progressMap = {
-              for (var doc in progressSnapshot.docs)
-                doc.id: {
-                  'isCompleted': (doc.data()).containsKey('isCompleted')
-                      ? doc['isCompleted']
-                      : false,
-                  'isMarked': (doc.data()).containsKey('isMarked')
-                      ? doc['isMarked']
-                      : false,
-                }
-            };
+      (List<FlashcardCard> cards, QuerySnapshot progressSnapshot) {
+        final progressMap = {
+          for (var doc in progressSnapshot.docs)
+            doc.id: {
+              'isCompleted': doc.data().toString().contains('isCompleted')
+                  ? doc['isCompleted'] ?? false
+                  : false,
+              'isMarked': doc.data().toString().contains('isMarked')
+                  ? doc['isMarked'] ?? false
+                  : false,
+            }
+        };
 
-            return {
+        return {
           'cards': cards,
           'progress': progressMap,
         };
@@ -77,69 +82,52 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 
-
+  // ================= UI =================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.set.title),
-        backgroundColor: Colors.blue.shade700,
+        backgroundColor: Colors.blue,
       ),
-
       body: StreamBuilder<Map<String, dynamic>>(
         stream: _combinedStream(),
         builder: (context, snapshot) {
-          // print("=== 🔍 STREAM UPDATE 🔍 ===");
-          //
-          // print("hasData: ${snapshot.hasData}");
-          // print("hasError: ${snapshot.hasError}");
-          // print("connectionState: ${snapshot.connectionState}");
-          //
-          // if (snapshot.hasError) {
-          //   print("🔥 ERROR: ${snapshot.error}");
-          // }
-          //
-          // if (!snapshot.hasData) {
-          //   print("⏳ Chưa có data – đang đợi stream...");
-          //   return const Center(
-          //     child: CircularProgressIndicator(),
-          //   );
-          // }
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text("Lỗi: ${snapshot.error}"));
+          }
+
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: Text("Không có dữ liệu"));
           }
 
           final cards = snapshot.data!['cards'] as List<FlashcardCard>;
-          final progress = snapshot.data!['progress'] as Map<String, dynamic>;
+          final progress =
+              snapshot.data!['progress'] as Map<String, dynamic>;
 
           if (cards.isEmpty) {
-            return const Center(child: Text('Bộ đề chưa có thẻ nào.'));
+            return const Center(child: Text('Chưa có thẻ nào'));
           }
-
-          final totalCards = cards.length;
 
           return Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Thẻ ${_currentIndex + 1} / $totalCards',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade700,
-                  ),
-                ),
+              const SizedBox(height: 10),
+              Text(
+                'Thẻ ${_currentIndex + 1} / ${cards.length}',
+                style: TextStyle(color: Colors.grey.shade700),
               ),
+              const SizedBox(height: 10),
 
+              // ================= CARD VIEW =================
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
-                  itemCount: totalCards,
-                  onPageChanged: (index) {
-                    setState(() => _currentIndex = index);
-                  },
+                  itemCount: cards.length,
+                  onPageChanged: (i) => setState(() => _currentIndex = i),
                   itemBuilder: (_, index) {
                     final card = cards[index];
                     final state = progress[card.id] ?? {};
@@ -149,14 +137,16 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
                       card: card,
                       isMarked: state['isMarked'] ?? false,
                       isCompleted: state['isCompleted'] ?? false,
-                      onToggleMarked: (v) => _updateProgress(card.id, isMarked: v),
-                      onToggleCompleted: (v) => _updateProgress(card.id, isCompleted: v),
+                      onToggleMarked: (v) =>
+                          _updateProgress(card.id, isMarked: v),
+                      onToggleCompleted: (v) =>
+                          _updateProgress(card.id, isCompleted: v),
                     );
                   },
                 ),
               ),
 
-              _buildControlBar(totalCards),
+              _buildControlBar(cards.length),
               const SizedBox(height: 16),
             ],
           );
@@ -165,29 +155,29 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     );
   }
 
-  Widget _buildControlBar(int totalCards) {
+  Widget _buildControlBar(int total) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           ElevatedButton(
             onPressed: _currentIndex > 0
                 ? () => _pageController.previousPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    )
                 : null,
-            child: const Text('Thẻ trước'),
+            child: const Text('Trước'),
           ),
           ElevatedButton(
-            onPressed: _currentIndex < totalCards - 1
+            onPressed: _currentIndex < total - 1
                 ? () => _pageController.nextPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    )
                 : null,
-            child: const Text('Thẻ tiếp'),
+            child: const Text('Sau'),
           ),
         ],
       ),
@@ -195,6 +185,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
   }
 }
 
+// ================= CARD =================
 class CardWidget extends StatelessWidget {
   final FlashcardCard card;
   final bool isMarked;
@@ -211,13 +202,13 @@ class CardWidget extends StatelessWidget {
     required this.onToggleCompleted,
   });
 
-  Widget _content(String text, bool front) {
+  Widget _content(String text, bool isFront) {
     return Card(
-      elevation: 8,
+      elevation: 6,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
-      color: front ? Colors.white : Colors.blue.shade100,
+      color: isFront ? Colors.white : Colors.blue.shade100,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -225,9 +216,9 @@ class CardWidget extends StatelessWidget {
             text,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: front ? Colors.black87 : Colors.blue.shade900,
+              color: isFront ? Colors.black : Colors.blue.shade900,
             ),
           ),
         ),
@@ -244,39 +235,39 @@ class CardWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: FlipCard(
               key: ValueKey("flip_${card.id}"),
-              direction: FlipDirection.HORIZONTAL,
               front: _content(card.question, true),
               back: _content(card.answer, false),
             ),
           ),
         ),
 
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16, top: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                icon: Icon(
-                  isMarked ? Icons.bookmark : Icons.bookmark_border,
-                  color: Colors.orange,
-                  size: 30,
-                ),
-                onPressed: () => onToggleMarked(!isMarked),
+        // ================= ACTION =================
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              icon: Icon(
+                isMarked ? Icons.bookmark : Icons.bookmark_border,
+                color: Colors.orange,
+                size: 30,
               ),
-              const SizedBox(width: 40),
-              IconButton(
-                icon: Icon(
-                  isCompleted ? Icons.check_circle : Icons.circle_outlined,
-                  color: isCompleted ? Colors.green : Colors.grey,
-                  size: 30,
-                ),
-                onPressed: () => onToggleCompleted(!isCompleted),
+              onPressed: () => onToggleMarked(!isMarked),
+            ),
+            const SizedBox(width: 40),
+            IconButton(
+              icon: Icon(
+                isCompleted ? Icons.check_circle : Icons.circle_outlined,
+                color: isCompleted ? Colors.green : Colors.grey,
+                size: 30,
               ),
-            ],
-          ),
+              onPressed: () => onToggleCompleted(!isCompleted),
+            ),
+          ],
         ),
+        const SizedBox(height: 20),
       ],
     );
   }
 }
+
+

@@ -1,5 +1,6 @@
 import 'package:client_app/common/app_button.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/presentation/atoms/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -11,18 +12,26 @@ class IntroPage extends StatefulWidget {
 }
 
 class _IntroPageState extends State<IntroPage> {
-  final pageController = PageController();
+  final PageController pageController = PageController();
   int currentIndex = 0;
+
+  @override
+  void dispose() {
+    pageController.dispose(); // 🔥 tránh leak
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        elevation: 0,
         actions: [
           TextButton(
             onPressed: () {
-              //To do Skip
+              pageController.jumpToPage(2); // skip tới trang cuối
             },
             child: Text(
               'Skip',
@@ -38,32 +47,33 @@ class _IntroPageState extends State<IntroPage> {
       body: Stack(
         children: [
           PageView(
+            controller: pageController,
             onPageChanged: (value) {
               setState(() {
                 currentIndex = value;
               });
             },
-            padEnds: true,
-            controller: pageController,
             children: [
               _screenIntro(
                 'Online Learning',
-                'We Provide Classes Online Classes and Pre Recorded Leactures.!',
+                'We provide online classes and pre-recorded lectures.',
               ),
               _screenIntro(
-                'Learn from Anytime',
-                'Booked or Same the Lectures for Future',
+                'Learn Anytime',
+                'Access your lessons anytime, anywhere.',
               ),
               _screenIntro(
-                'Get Online Certificate',
-                'Analyse your scores and Track your results',
+                'Get Certificate',
+                'Track your progress and get certified.',
               ),
             ],
           ),
+
+          /// 🔻 Bottom Section
           Positioned(
             left: 0,
             right: 0,
-            bottom: 50,
+            bottom: 40,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 25),
               child: Row(
@@ -71,14 +81,16 @@ class _IntroPageState extends State<IntroPage> {
                 children: [
                   _indicator(),
                   AppButton(
-                    content: 'Get Started',
+                    content:
+                        currentIndex == 2 ? 'Start' : 'Next',
                     onPressed: () {
                       if (currentIndex == 2) {
-                        //CARRY OUT TO MOVE ON NEW PAGE
+                        // TODO: chuyển sang login / home
                       } else {
                         pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.bounceInOut,
+                          duration:
+                              const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
                         );
                       }
                     },
@@ -107,24 +119,25 @@ class _IntroPageState extends State<IntroPage> {
 
   Widget _screenIntro(String title, String content) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             title,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColor.textpriCol,
               fontWeight: FontWeight.w700,
-              fontSize: 25,
+              fontSize: 24,
             ),
           ),
+          const SizedBox(height: 10),
           Text(
             content,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColor.textpriCol,
+              color: AppColor.textpriCol.withOpacity(0.7),
               fontWeight: FontWeight.w500,
               fontSize: 14,
             ),

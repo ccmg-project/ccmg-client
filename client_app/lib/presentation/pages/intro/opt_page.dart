@@ -1,6 +1,7 @@
 import 'package:client_app/common/app_button.dart';
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/presentation/atoms/app_button.dart';
 import 'package:flutter/material.dart';
 
 class OptPage extends StatelessWidget {

@@ -29,7 +29,7 @@ class AppButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(50),
             ),
             disabledBackgroundColor:
-                AppColor.buttonprimaryCol.withOpacity(0.7),
+                AppColor.buttonprimaryCol?.withOpacity(0.7),
           ),
           onPressed: isLoading ? null : onPressed,
           child: isLoading

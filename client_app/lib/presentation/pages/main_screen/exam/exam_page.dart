@@ -1,10 +1,10 @@
 import 'package:client_app/config/assets/app_vectors.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/course.controller.dart';
-import 'package:client_app/controllers/user.controller.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/course.model.dart';
-import 'package:client_app/models/exam_history.model.dart';
+import 'package:client_app/logic/controllers/course.controller.dart';
+import 'package:client_app/logic/controllers/user.controller.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/course.model.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/all_exam_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -5,14 +5,15 @@ class ListQuestionController {
   final FirebaseFirestore _db;
 
   ListQuestionController({FirebaseFirestore? firestore})
-      : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   // ===== Collection gốc =====
   CollectionReference<Map<String, dynamic>> get _coursesCol =>
       _db.collection('courses');
 
   CollectionReference<Map<String, dynamic>> _getListQuestionCol(
-      String courseId) {
+    String courseId,
+  ) {
     return _coursesCol.doc(courseId).collection('listquestion');
   }
 
@@ -34,9 +35,9 @@ class ListQuestionController {
     required ListQuestion question,
   }) async {
     try {
-      await _getListQuestionCol(courseId)
-          .doc(questionId)
-          .update(question.toJson());
+      await _getListQuestionCol(
+        courseId,
+      ).doc(questionId).update(question.toJson());
       return true;
     } catch (e) {
       print("Lỗi khi cập nhật câu hỏi: $e");
@@ -75,9 +76,7 @@ class ListQuestionController {
     required String questionId,
   }) async {
     try {
-      final doc = await _getListQuestionCol(courseId)
-          .doc(questionId)
-          .get();
+      final doc = await _getListQuestionCol(courseId).doc(questionId).get();
 
       if (!doc.exists || doc.data() == null) {
         return null;
@@ -103,12 +102,13 @@ class ListQuestionController {
       for (int i = 0; i < questionIds.length; i += 30) {
         final chunk = questionIds.skip(i).take(30).toList();
 
-        final snapshot = await _getListQuestionCol(courseId)
-            .where(FieldPath.documentId, whereIn: chunk)
-            .get();
+        final snapshot = await _getListQuestionCol(
+          courseId,
+        ).where(FieldPath.documentId, whereIn: chunk).get();
 
-        result.addAll(snapshot.docs
-            .map((doc) => ListQuestion.fromFirestore(doc)));
+        result.addAll(
+          snapshot.docs.map((doc) => ListQuestion.fromFirestore(doc)),
+        );
       }
 
       return result;
@@ -120,8 +120,7 @@ class ListQuestionController {
 
   Future<bool> hasQuestions(String courseId) async {
     try {
-      final snapshot =
-      await _getListQuestionCol(courseId).limit(1).get();
+      final snapshot = await _getListQuestionCol(courseId).limit(1).get();
       return snapshot.docs.isNotEmpty;
     } catch (e) {
       print("Lỗi khi kiểm tra câu hỏi: $e");

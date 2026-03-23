@@ -1,4 +1,4 @@
-import 'package:client_app/common/app_button.dart';
+import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +6,7 @@ import 'package:iconsax/iconsax.dart';
 
 class CreatePinPage extends StatelessWidget {
   const CreatePinPage({super.key});
-  
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -41,9 +41,9 @@ class CreatePinPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              const SizedBox(height: 80,),
-              _titlePage(), 
-              const SizedBox(height: 86,),
+              const SizedBox(height: 80),
+              _titlePage(),
+              const SizedBox(height: 86),
               _txtFiePinCode(context),
               Spacer(),
               Padding(
@@ -79,7 +79,7 @@ class CreatePinPage extends StatelessWidget {
           ),
           child: TextField(
             onChanged: (value) {
-              if(value.length == 1) {
+              if (value.length == 1) {
                 FocusScope.of(context).nextFocus();
               }
               if (value.isEmpty && index > 0) {
@@ -108,7 +108,7 @@ class CreatePinPage extends StatelessWidget {
                 borderSide: BorderSide(color: Colors.transparent),
                 borderRadius: BorderRadius.circular(10),
               ),
-    
+
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: AppColor.buttonprimaryCol),
                 borderRadius: BorderRadius.circular(10),

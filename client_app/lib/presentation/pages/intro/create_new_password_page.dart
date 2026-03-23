@@ -1,4 +1,4 @@
-import 'package:client_app/common/app_button.dart';
+import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
@@ -93,11 +93,7 @@ class CreateNewPasswordPage extends StatelessWidget {
           prefixIcon: Icon(Iconsax.lock, color: AppColor.textpriCol),
           suffixIcon: IconButton(
             onPressed: () {},
-            icon: Icon(
-              Iconsax.eye_slash,
-              color: AppColor.textpriCol,
-              size: 20,
-            ),
+            icon: Icon(Iconsax.eye_slash, color: AppColor.textpriCol, size: 20),
           ),
           border: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.transparent),
@@ -135,18 +131,11 @@ class CreateNewPasswordPage extends StatelessWidget {
         obscureText: true,
         style: TextStyle(color: Colors.black),
         decoration: InputDecoration(
-          hint: Text(
-            'Password',
-            style: TextStyle(color: AppColor.textpriCol),
-          ),
+          hint: Text('Password', style: TextStyle(color: AppColor.textpriCol)),
           prefixIcon: Icon(Iconsax.lock, color: AppColor.textpriCol),
           suffixIcon: IconButton(
             onPressed: () {},
-            icon: Icon(
-              Iconsax.eye_slash,
-              color: AppColor.textpriCol,
-              size: 20,
-            ),
+            icon: Icon(Iconsax.eye_slash, color: AppColor.textpriCol, size: 20),
           ),
           border: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.transparent),

@@ -1,14 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import '../models/dictionary.model.dart';
+import '../../logic/models/dictionary.model.dart';
 
 class TermHighlighter {
-  static List<InlineSpan> parse({ // 1. Đổi tên thành parse và trả về List
+  static List<InlineSpan> parse({
+    // 1. Đổi tên thành parse và trả về List
     required String fullText,
     required List<DictionaryTerm> terms,
     required Function(DictionaryTerm) onTermTap,
     TextStyle? normalStyle, // Thêm để nhận style từ ngoài truyền vào
-    TextStyle? termStyle,   // Thêm để nhận style cho thuật ngữ
+    TextStyle? termStyle, // Thêm để nhận style cho thuật ngữ
   }) {
     if (terms.isEmpty) return [TextSpan(text: fullText, style: normalStyle)];
 
@@ -28,14 +29,16 @@ class TermHighlighter {
       onMatch: (Match match) {
         final foundTermText = match[0]!;
         final termObj = sortedTerms.firstWhere(
-                (element) => element.term.toLowerCase() == foundTermText.toLowerCase()
+          (element) =>
+              element.term.toLowerCase() == foundTermText.toLowerCase(),
         );
 
         spans.add(
           TextSpan(
             text: foundTermText,
             style: termStyle, // Dùng style truyền vào
-            recognizer: TapGestureRecognizer()..onTap = () => onTermTap(termObj),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () => onTermTap(termObj),
           ),
         );
         return '';

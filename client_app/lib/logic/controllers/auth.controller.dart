@@ -1,4 +1,4 @@
-import 'package:client_app/models/user.model.dart';
+import 'package:client_app/logic/models/user.model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';

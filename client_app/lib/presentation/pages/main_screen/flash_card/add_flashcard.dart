@@ -1,6 +1,6 @@
-import 'package:client_app/controllers/flashcard.controller.dart';
-import 'package:client_app/models/flashcard_card.model.dart';
-import 'package:client_app/models/flashcard_set.model.dart';
+import 'package:client_app/logic/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/models/flashcard_card.model.dart';
+import 'package:client_app/logic/models/flashcard_set.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:confetti/confetti.dart'; // Thêm dependency: confetti: ^0.7.0 cho animation success

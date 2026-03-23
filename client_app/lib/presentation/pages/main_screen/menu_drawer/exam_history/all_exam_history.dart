@@ -2,8 +2,8 @@ import 'package:client_app/config/assets/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/exam_history.model.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:intl/intl.dart';
 
 class TotalHistoryPage extends StatefulWidget {

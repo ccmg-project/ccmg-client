@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
-import 'package:client_app/controllers/user.controller.dart';
-import 'package:client_app/models/user.model.dart';
+import 'package:client_app/logic/controllers/user.controller.dart';
+import 'package:client_app/logic/models/user.model.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
@@ -18,28 +18,25 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
 
-
   String? _validatePhone(String? v) {
-  if (v == null || v.trim().isEmpty) {
-    return 'Số điện thoại là bắt buộc';
+    if (v == null || v.trim().isEmpty) {
+      return 'Số điện thoại là bắt buộc';
+    }
+
+    final phone = v.trim();
+
+    // Chỉ cho phép số
+    if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
+      return 'Số điện thoại chỉ được chứa chữ số';
+    }
+
+    // SĐT 10 số, bắt đầu bằng 0
+    if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
+      return 'Số điện thoại không hợp lệ';
+    }
+
+    return null;
   }
-
-  final phone = v.trim();
-
-  // Chỉ cho phép số
-  if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
-    return 'Số điện thoại chỉ được chứa chữ số';
-  }
-
-  // SĐT 10 số, bắt đầu bằng 0
-  if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
-    return 'Số điện thoại không hợp lệ';
-  }
-
-  return null;
-}
-
- 
 
   // Controllers
   final _nameController = TextEditingController();
@@ -184,112 +181,133 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   // ... Widgets ...
 
- Widget _buildCustomTextField({
-  required TextEditingController controller,
-  required String labelText,
-  required String hintText,
-  FocusNode? focusNode,
-  IconData? prefixIcon,
-  IconData? suffixIcon,
-  TextInputType keyboardType = TextInputType.text,
-  bool readOnly = false,
-  VoidCallback? onTap,
-  String? Function(String?)? validator,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      // 1. Title nhỏ
-      Padding(
-        padding: EdgeInsets.only(left: 4.w, bottom: 8.h),
-        child: Text(
-          labelText,
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF64748B),
-          ),
-        ),
-      ),
-
-      // 2. Ô Input
-      Material(
-        color: Colors.transparent,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: TextFormField(
-            controller: controller,
-            focusNode: focusNode,
-            readOnly: readOnly,
-            onTap: onTap,
-            keyboardType: keyboardType,
-            validator: validator,
-            
-            // CHÌA KHÓA Ở ĐÂY: Tự động kiểm tra lỗi khi người dùng đang gõ
-            // Sau khi đã bấm nút Submit một lần, nó sẽ tự check để đổi từ Đỏ sang Xanh ngay lập tức
-            autovalidateMode: AutovalidateMode.onUserInteraction, 
-
-            style: TextStyle(color: const Color(0xFF1E293B), fontSize: 16.sp),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14.sp),
-              filled: true,
-              fillColor: Colors.white,
-              
-              prefixIcon: prefixIcon != null
-                  ? Icon(prefixIcon, color: AppColor.primaryBlue.withValues(alpha: 0.6), size: 20.sp)
-                  : null,
-              suffixIcon: suffixIcon != null
-                  ? Icon(suffixIcon, color: AppColor.primaryBlue.withValues(alpha: 0.6), size: 20.sp)
-                  : null,
-
-              // Viền khi bình thường (Xanh nhạt)
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: BorderSide(
-                  color: AppColor.primaryBlue.withValues(alpha: 0.2), 
-                  width: 1,
-                ),
-              ),
-
-              // Viền khi đang gõ (Xanh đậm)
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: BorderSide(
-                  color: AppColor.primaryBlue.withValues(alpha: 0.5), 
-                  width: 1.5,
-                ),
-              ),
-
-              // Viền khi có lỗi (Đỏ)
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(color: Colors.redAccent, width: 1),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-              ),
-
-              errorStyle: TextStyle(fontSize: 12.sp, color: Colors.redAccent),
-              contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
-              isDense: true,
+  Widget _buildCustomTextField({
+    required TextEditingController controller,
+    required String labelText,
+    required String hintText,
+    FocusNode? focusNode,
+    IconData? prefixIcon,
+    IconData? suffixIcon,
+    TextInputType keyboardType = TextInputType.text,
+    bool readOnly = false,
+    VoidCallback? onTap,
+    String? Function(String?)? validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Title nhỏ
+        Padding(
+          padding: EdgeInsets.only(left: 4.w, bottom: 8.h),
+          child: Text(
+            labelText,
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF64748B),
             ),
           ),
         ),
-      ),
-    ],
-  );
-} 
+
+        // 2. Ô Input
+        Material(
+          color: Colors.transparent,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: TextFormField(
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: readOnly,
+              onTap: onTap,
+              keyboardType: keyboardType,
+              validator: validator,
+
+              // CHÌA KHÓA Ở ĐÂY: Tự động kiểm tra lỗi khi người dùng đang gõ
+              // Sau khi đã bấm nút Submit một lần, nó sẽ tự check để đổi từ Đỏ sang Xanh ngay lập tức
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+
+              style: TextStyle(color: const Color(0xFF1E293B), fontSize: 16.sp),
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 14.sp,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+
+                prefixIcon: prefixIcon != null
+                    ? Icon(
+                        prefixIcon,
+                        color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                        size: 20.sp,
+                      )
+                    : null,
+                suffixIcon: suffixIcon != null
+                    ? Icon(
+                        suffixIcon,
+                        color: AppColor.primaryBlue.withValues(alpha: 0.6),
+                        size: 20.sp,
+                      )
+                    : null,
+
+                // Viền khi bình thường (Xanh nhạt)
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                  borderSide: BorderSide(
+                    color: AppColor.primaryBlue.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+
+                // Viền khi đang gõ (Xanh đậm)
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                  borderSide: BorderSide(
+                    color: AppColor.primaryBlue.withValues(alpha: 0.5),
+                    width: 1.5,
+                  ),
+                ),
+
+                // Viền khi có lỗi (Đỏ)
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                  borderSide: const BorderSide(
+                    color: Colors.redAccent,
+                    width: 1,
+                  ),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16.r),
+                  borderSide: const BorderSide(
+                    color: Colors.redAccent,
+                    width: 1.5,
+                  ),
+                ),
+
+                errorStyle: TextStyle(fontSize: 12.sp, color: Colors.redAccent),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                  vertical: 18.h,
+                ),
+                isDense: true,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _updateProfile() async {
     if (_uid == null) return;
 
@@ -551,10 +569,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     key: _formKey,
                     child: SingleChildScrollView(
                       // scrollDirection: Axis.vertical,
-                      padding: EdgeInsets.symmetric(
-                        
-                        vertical: 20.h,
-                      ),
+                      padding: EdgeInsets.symmetric(vertical: 20.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -605,7 +620,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                                               ?.userName
                                                               .isNotEmpty ==
                                                           true
-                                                      ? _originalUser!.userName[0]
+                                                      ? _originalUser!
+                                                            .userName[0]
                                                             .toUpperCase()
                                                       : 'U'),
                                             style: const TextStyle(
@@ -738,9 +754,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               ],
                             ),
                           ),
-            
+
                           // ---- Form Fields ----
-            
+
                           // _buildCustomTextField(
                           //   controller: _nicknameController,
                           //   focusNode: _nicknameFocus,
@@ -764,7 +780,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         },
                   child: Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 20.w),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 12.h,
+                      horizontal: 20.w,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColor.primaryBlue,
                       borderRadius: BorderRadius.circular(16.r),
@@ -776,13 +795,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         ),
                       ],
                     ),
-                    child: Text("Lưu thay đổi",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w600,
-                        )),
+                    child: Text(
+                      "Lưu thay đổi",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],

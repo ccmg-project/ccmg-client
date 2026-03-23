@@ -1,19 +1,26 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/models/exam.model.dart';
 import 'package:flutter/material.dart';
 
 class ExamInfo extends StatelessWidget {
-  final Exam exam;
+  final String title;
+  final int questionCount;
+  final int durationMinutes;
 
-  const ExamInfo({super.key, required this.exam});
+  const ExamInfo({
+    super.key,
+    required this.title,
+    required this.questionCount,
+    required this.durationMinutes,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          exam.name,
+          title,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -22,7 +29,7 @@ class ExamInfo extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          "${exam.questions.length} câu • ${exam.durationSeconds ~/ 60} phút",
+          "$questionCount câu • $durationMinutes phút",
           style: const TextStyle(fontSize: 13, color: AppColor.textSecondary),
         ),
       ],

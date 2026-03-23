@@ -2,7 +2,7 @@ import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:client_app/common/app_button.dart';
+import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:iconsax/iconsax.dart';
 import 'forgot_password_page.dart';
 

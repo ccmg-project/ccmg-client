@@ -4,9 +4,9 @@ import 'package:client_app/presentation/pages/main_screen/exam/total_exam_page.d
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/exam.model.dart';
-import 'package:client_app/models/listquestion.model.dart'; // Import model này
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam.model.dart';
+import 'package:client_app/logic/models/listquestion.model.dart'; // Import model này
 import 'dart:async';
 
 class InsideExamPage extends StatefulWidget {

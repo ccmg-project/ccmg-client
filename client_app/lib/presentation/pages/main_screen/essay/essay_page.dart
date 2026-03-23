@@ -1,5 +1,5 @@
 import 'package:client_app/config/assets/app_vectors.dart';
-import 'package:client_app/controllers/essay.controller.dart';
+import 'package:client_app/logic/controllers/essay.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

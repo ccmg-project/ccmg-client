@@ -1,5 +1,5 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/models/essay.model.dart';
+import 'package:client_app/logic/models/essay.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

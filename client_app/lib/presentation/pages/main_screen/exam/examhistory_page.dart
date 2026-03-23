@@ -1,6 +1,6 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/exam_history.model.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart'; // Đảm bảo import đúng
 import 'package:flutter/material.dart';
 
@@ -30,7 +30,10 @@ class ExamHistoryPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Lịch sử làm bài: $examName',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         backgroundColor: AppColor.buttonprimaryCol,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -73,17 +76,27 @@ class ExamHistoryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryCard(BuildContext context, ExamHistory history, int index, List<ExamHistory> historyList) {
-    final double percentage = history.totalQuestions > 0 ? (history.correctCount / history.totalQuestions) * 100 : 0;
+  Widget _buildHistoryCard(
+    BuildContext context,
+    ExamHistory history,
+    int index,
+    List<ExamHistory> historyList,
+  ) {
+    final double percentage = history.totalQuestions > 0
+        ? (history.correctCount / history.totalQuestions) * 100
+        : 0;
     final bool isPassed = percentage >= 50;
-    final Color scoreColor = isPassed ? Colors.green.shade700 : Colors.red.shade700;
+    final Color scoreColor = isPassed
+        ? Colors.green.shade700
+        : Colors.red.shade700;
     final String statusText = isPassed ? 'Hoàn thành' : 'Chưa đạt';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 15),
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: InkWell( // Bọc InkWell ở đây để toàn bộ Card có thể nhấn được
+      child: InkWell(
+        // Bọc InkWell ở đây để toàn bộ Card có thể nhấn được
         borderRadius: BorderRadius.circular(15),
         onTap: () {
           // 🔥 Chuyển đến trang ReviewExamPage
@@ -95,18 +108,26 @@ class ExamHistoryPage extends StatelessWidget {
                 examName: examName,
                 courseId: courseId,
                 examId: examId,
-                userAnswers: history.userAnswers,              ),
+                userAnswers: history.userAnswers,
+              ),
             ),
           );
         },
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 8,
+            horizontal: 16,
+          ),
           leading: CircleAvatar(
             radius: 25,
             backgroundColor: scoreColor,
             child: Text(
               '${percentage.round()}%',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
             ),
           ),
           title: Row(
@@ -114,7 +135,10 @@ class ExamHistoryPage extends StatelessWidget {
             children: [
               Text(
                 'Lần làm bài #${historyList.length - index}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
               _buildStatusBadge(statusText, scoreColor),
             ],
@@ -124,7 +148,9 @@ class ExamHistoryPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Đúng: ${history.correctCount}/${history.totalQuestions} câu'),
+                Text(
+                  'Đúng: ${history.correctCount}/${history.totalQuestions} câu',
+                ),
                 Text('Thời gian: ${_formatTime(history.timeTakenSeconds)}'),
                 Text(
                   'Ngày làm: ${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year}',
@@ -133,7 +159,11 @@ class ExamHistoryPage extends StatelessWidget {
               ],
             ),
           ),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+          trailing: const Icon(
+            Icons.arrow_forward_ios,
+            size: 16,
+            color: Colors.grey,
+          ),
         ),
       ),
     );
@@ -149,7 +179,11 @@ class ExamHistoryPage extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
       ),
     );
   }

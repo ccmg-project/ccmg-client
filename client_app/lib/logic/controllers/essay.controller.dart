@@ -64,10 +64,12 @@ class EssayController extends StateNotifier<EssayState> {
         .get();
 
     final list = snapshot.docs
-        .map((doc) => EssayModel.fromFirestore(
-      doc.data() as Map<String, dynamic>,
-      doc.id,
-    ))
+        .map(
+          (doc) => EssayModel.fromFirestore(
+            doc.data() as Map<String, dynamic>,
+            doc.id,
+          ),
+        )
         .toList();
 
     final newCache = Map<String, List<EssayModel>>.from(state.cache);

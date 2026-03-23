@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/auth.controller.dart';
-import 'package:client_app/controllers/user.controller.dart';
+import 'package:client_app/logic/controllers/auth.controller.dart';
+import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/presentation/pages/intro/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

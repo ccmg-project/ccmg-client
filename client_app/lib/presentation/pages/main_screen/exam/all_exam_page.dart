@@ -1,7 +1,7 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/exam.model.dart';
-import 'package:client_app/models/exam_history.model.dart'; // Đảm bảo import model history
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam.model.dart';
+import 'package:client_app/logic/models/exam_history.model.dart'; // Đảm bảo import model history
 import 'package:client_app/presentation/pages/main_screen/exam/detail_exam_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

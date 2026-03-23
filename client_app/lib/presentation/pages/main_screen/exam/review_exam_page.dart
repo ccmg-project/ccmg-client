@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:client_app/config/assets/app_icons.dart';
-import 'package:client_app/controllers/dictionary.controller.dart';
+import 'package:client_app/logic/controllers/dictionary.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/models/dictionary.model.dart';
-import 'package:client_app/models/exam_history.model.dart';
-import 'package:client_app/models/listquestion.model.dart'; // Đảm bảo import model này
+import 'package:client_app/logic/models/dictionary.model.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
+import 'package:client_app/logic/models/listquestion.model.dart'; // Đảm bảo import model này
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:client_app/controllers/exam.controller.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
-import 'package:client_app/providers/remote_config_provider.dart';
+import 'package:client_app/logic/providers/remote_config_provider.dart';
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;

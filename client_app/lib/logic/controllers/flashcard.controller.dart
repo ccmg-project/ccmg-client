@@ -19,10 +19,9 @@ class FlashcardService {
         .orderBy('question')
         .snapshots()
         .map(
-          (snapshot) =>
-              snapshot.docs
-                  .map((doc) => FlashcardCard.fromMap(doc.id, doc.data()))
-                  .toList(),
+          (snapshot) => snapshot.docs
+              .map((doc) => FlashcardCard.fromMap(doc.id, doc.data()))
+              .toList(),
         );
   }
 
@@ -97,11 +96,10 @@ class FlashcardService {
     if (setIds.isEmpty) return [];
 
     // Lấy tối đa 10 ID do giới hạn của whereIn
-    final setsSnapshot =
-        await _db
-            .collection('flashcard_sets')
-            .where(FieldPath.documentId, whereIn: setIds.take(30).toList())
-            .get();
+    final setsSnapshot = await _db
+        .collection('flashcard_sets')
+        .where(FieldPath.documentId, whereIn: setIds.take(30).toList())
+        .get();
 
     return setsSnapshot.docs
         .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
@@ -115,10 +113,9 @@ class FlashcardService {
         // Cần tạo Index cho trường creatorId trong Firestore
         .snapshots()
         .map(
-          (snapshot) =>
-              snapshot.docs
-                  .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
-                  .toList(),
+          (snapshot) => snapshot.docs
+              .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
+              .toList(),
         );
   }
 
@@ -139,8 +136,10 @@ class FlashcardService {
           );
     }
 
-    final cardsQuery =
-        _db.collection('flashcards').where('setId', isEqualTo: setId).get();
+    final cardsQuery = _db
+        .collection('flashcards')
+        .where('setId', isEqualTo: setId)
+        .get();
 
     return _db
         .collection('users')
@@ -176,15 +175,17 @@ class FlashcardService {
     if (uid == null) return {'total': 0, 'completed': 0, 'marked': 0};
 
     // Lấy danh sách card IDs trong bộ đề
-    final cards =
-        await _db
-            .collection('flashcards')
-            .where('setId', isEqualTo: setId)
-            .get();
+    final cards = await _db
+        .collection('flashcards')
+        .where('setId', isEqualTo: setId)
+        .get();
 
     // Lấy tiến độ của người dùng
-    final progressSnapshot =
-        await _db.collection('users').doc(uid).collection('progress').get();
+    final progressSnapshot = await _db
+        .collection('users')
+        .doc(uid)
+        .collection('progress')
+        .get();
 
     int total = cards.size;
     int completed = 0;
@@ -212,17 +213,19 @@ class FlashcardService {
         .where('isPublic', isEqualTo: true)
         .snapshots()
         .map(
-          (snapshot) =>
-              snapshot.docs
-                  .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
-                  .toList(),
+          (snapshot) => snapshot.docs
+              .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
+              .toList(),
         );
   }
 
   // Lấy sets đã lưu (Future)
   Future<List<FlashcardSet>> getSavedSetsFuture(String uid) async {
-    final savedSnapshot =
-        await _db.collection('users').doc(uid).collection('saved_sets').get();
+    final savedSnapshot = await _db
+        .collection('users')
+        .doc(uid)
+        .collection('saved_sets')
+        .get();
     final setIds = savedSnapshot.docs.map((e) => e.id).toList();
     if (setIds.isEmpty) return [];
 
@@ -232,11 +235,10 @@ class FlashcardService {
 
   // Lấy sets do user tạo (Future)
   Future<List<FlashcardSet>> getSetsCreatedByFuture(String uid) async {
-    final snapshot =
-        await _db
-            .collection('flashcard_sets')
-            .where('creatorId', isEqualTo: uid)
-            .get();
+    final snapshot = await _db
+        .collection('flashcard_sets')
+        .where('creatorId', isEqualTo: uid)
+        .get();
     return snapshot.docs
         .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
         .toList();
@@ -244,11 +246,10 @@ class FlashcardService {
 
   // Trong FlashcardService
   Future<List<FlashcardSet>> getPublicFlashcardSetsFuture() async {
-    final snapshot =
-        await _db
-            .collection('flashcard_sets')
-            .where('isPublic', isEqualTo: true)
-            .get();
+    final snapshot = await _db
+        .collection('flashcard_sets')
+        .where('isPublic', isEqualTo: true)
+        .get();
     return snapshot.docs
         .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
         .toList();
@@ -257,23 +258,20 @@ class FlashcardService {
   Future<List<FlashcardSet>> getAllFlashcardSetsFuture() async {
     final uid = userId;
 
-    final snapshot =
-        await _db
-            .collection('flashcard_sets')
-            .where('isPublic', isEqualTo: true)
-            .get();
+    final snapshot = await _db
+        .collection('flashcard_sets')
+        .where('isPublic', isEqualTo: true)
+        .get();
 
-    List<FlashcardSet> publicSets =
-        snapshot.docs
-            .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
-            .toList();
+    List<FlashcardSet> publicSets = snapshot.docs
+        .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
+        .toList();
 
     if (uid != null) {
-      final mySnapshot =
-          await _db
-              .collection('flashcard_sets')
-              .where('creatorId', isEqualTo: uid)
-              .get();
+      final mySnapshot = await _db
+          .collection('flashcard_sets')
+          .where('creatorId', isEqualTo: uid)
+          .get();
 
       publicSets.addAll(
         mySnapshot.docs.map((doc) => FlashcardSet.fromMap(doc.id, doc.data())),
@@ -288,28 +286,25 @@ class FlashcardService {
     final uid = userId;
 
     // 1. Tạo Stream cho các bộ Công khai
-    final publicStream =
-        _db
-            .collection('flashcard_sets')
-            .where('isPublic', isEqualTo: true)
-            .snapshots();
+    final publicStream = _db
+        .collection('flashcard_sets')
+        .where('isPublic', isEqualTo: true)
+        .snapshots();
 
     if (uid == null) {
       // Nếu chưa đăng nhập, chỉ trả về Stream của bộ Công khai
       return publicStream.map(
-        (snapshot) =>
-            snapshot.docs
-                .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
-                .toList(),
+        (snapshot) => snapshot.docs
+            .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
+            .toList(),
       );
     }
 
     // 2. Tạo Stream cho các bộ Của tôi
-    final mySetsStream =
-        _db
-            .collection('flashcard_sets')
-            .where('creatorId', isEqualTo: uid)
-            .snapshots();
+    final mySetsStream = _db
+        .collection('flashcard_sets')
+        .where('creatorId', isEqualTo: uid)
+        .snapshots();
 
     // 3. Kết hợp hai Stream và xử lý trùng lặp
     return publicStream.asyncMap((publicSnapshot) async {

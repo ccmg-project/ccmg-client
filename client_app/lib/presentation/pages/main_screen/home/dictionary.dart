@@ -1,7 +1,7 @@
 import 'package:client_app/config/assets/app_icons.dart';
 import 'package:client_app/config/assets/app_vectors.dart';
-import 'package:client_app/controllers/dictionary.controller.dart';
-import 'package:client_app/models/dictionary.model.dart';
+import 'package:client_app/logic/controllers/dictionary.controller.dart';
+import 'package:client_app/logic/models/dictionary.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:client_app/widget/modal/show_modal.dart';

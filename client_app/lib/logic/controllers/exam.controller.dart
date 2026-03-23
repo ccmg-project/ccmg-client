@@ -139,7 +139,9 @@ class ExamController {
     if (uid == null) throw Exception('User not logged in');
 
     // Logic chặn: Nếu làm lố (601, 602...) thì chỉ lấy đúng maxSeconds (600)
-    final int actualTimeSaved = timeTakenSeconds > maxDurationMinutes ? maxDurationMinutes : timeTakenSeconds;
+    final int actualTimeSaved = timeTakenSeconds > maxDurationMinutes
+        ? maxDurationMinutes
+        : timeTakenSeconds;
 
     final score = ((correctCount / totalQuestions) * 100).round();
 
@@ -165,10 +167,9 @@ class ExamController {
         .where('userId', isEqualTo: uid)
         .snapshots()
         .map(
-          (snap) =>
-              snap.docs
-                  .map((d) => ExamHistory.fromMap(d.id, d.data()))
-                  .toList(),
+          (snap) => snap.docs
+              .map((d) => ExamHistory.fromMap(d.id, d.data()))
+              .toList(),
         );
   }
 
@@ -182,10 +183,9 @@ class ExamController {
         .orderBy('submissionTime', descending: true)
         .snapshots()
         .map(
-          (snap) =>
-              snap.docs
-                  .map((d) => ExamHistory.fromMap(d.id, d.data()))
-                  .toList(),
+          (snap) => snap.docs
+              .map((d) => ExamHistory.fromMap(d.id, d.data()))
+              .toList(),
         );
   }
 }

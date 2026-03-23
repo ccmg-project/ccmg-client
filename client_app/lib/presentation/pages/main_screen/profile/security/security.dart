@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../../common/app_button.dart';
+import '../../../../atoms/button/app_button.dart';
 
 // Màu chính (được sử dụng cho các Switch và OutlinedButton)
 const Color primaryBlue = Color(0xFF1877F2);

@@ -1,7 +1,7 @@
 // exam_history_page.dart
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/exam.controller.dart';
-import 'package:client_app/models/exam_history.model.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
 import 'package:flutter/material.dart';
 
 class ExamHistoryPage extends StatelessWidget {

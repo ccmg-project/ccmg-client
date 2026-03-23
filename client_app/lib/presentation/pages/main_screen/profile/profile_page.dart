@@ -1,4 +1,4 @@
-import 'package:client_app/models/user.model.dart';
+import 'package:client_app/logic/models/user.model.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/edit_profile/edit_profile.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/setting/setting.dart';
@@ -19,13 +19,12 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       body: StreamBuilder<DocumentSnapshot>(
-        stream:
-            uid != null
-                ? FirebaseFirestore.instance
-                    .collection('users')
-                    .doc(uid)
-                    .snapshots()
-                : null,
+        stream: uid != null
+            ? FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(uid)
+                  .snapshots()
+            : null,
         builder: (context, snapshot) {
           // Default data while loading or if error
           String userName = 'User';
@@ -78,8 +77,7 @@ class ProfilePage extends StatelessWidget {
                       height: 140.h,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color:
-                            AppColor.priAppbar, // Dùng màu chung của App
+                        color: AppColor.priAppbar, // Dùng màu chung của App
                         borderRadius: BorderRadius.vertical(
                           bottom: Radius.circular(30),
                         ),
@@ -213,9 +211,8 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          EditProfilePage(user: userModel),
+                                  builder: (context) =>
+                                      EditProfilePage(user: userModel),
                                 ),
                               );
                             },
@@ -227,13 +224,13 @@ class ProfilePage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder:
-                                      (context) => const GeneralSettingsPage(),
+                                  builder: (context) =>
+                                      const GeneralSettingsPage(),
                                 ),
                               );
                             },
                           ),
-                          
+
                           // _buildProfileTile(
                           //   Icons.language_outlined,
                           //   'Ngôn ngữ',
@@ -248,7 +245,6 @@ class ProfilePage extends StatelessWidget {
                           //     );
                           //   },
                           // ),
-                         
                           _buildProfileTile(
                             Icons.receipt_long_outlined,
                             'Điều khoản & Điều kiện',
@@ -257,8 +253,8 @@ class ProfilePage extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   // SỬA DỤNG TRANG MỚI
-                                  builder:
-                                      (context) => const TermsConditionPage(),
+                                  builder: (context) =>
+                                      const TermsConditionPage(),
                                 ),
                               );
                             },

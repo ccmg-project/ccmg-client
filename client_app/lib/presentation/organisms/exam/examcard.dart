@@ -1,31 +1,29 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/models/exam.model.dart';
-import 'package:client_app/logic/providers/exam_history.dart';
-import 'package:client_app/presentation/atoms/exam/categoryBadge.dart';
 import 'package:client_app/presentation/atoms/exam/examnumberbox.dart';
 import 'package:client_app/presentation/atoms/exam/statusBadge.dart';
 import 'package:client_app/presentation/molecules/exam_info.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ExamCard extends ConsumerWidget {
-  final Exam exam;
+class ExamCard extends StatelessWidget {
+  final String title;
   final int index;
+  final bool isCompleted;
   final VoidCallback onClick;
+  final int questionCount;
+  final int durationMinutes;
 
   const ExamCard({
     super.key,
-    required this.exam,
+    required this.title,
     required this.index,
+    required this.isCompleted,
     required this.onClick,
+    required this.questionCount,
+    required this.durationMinutes,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final histories = ref.watch(examHistoryProvider);
-
-    final isCompleted = histories.any((h) => h.examId == exam.id);
-
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: onClick,
       borderRadius: BorderRadius.circular(12),
@@ -42,24 +40,21 @@ class ExamCard extends ConsumerWidget {
             ),
           ],
         ),
-        child: Stack(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              children: [
-                ExamNumberBox(index: index),
-                const SizedBox(width: 12),
+            ExamNumberBox(index: index),
+            const SizedBox(width: 12),
 
-                Expanded(child: ExamInfo(exam: exam)),
-
-                StatusBadge(isCompleted: isCompleted),
-              ],
+            Expanded(
+              child: ExamInfo(
+                title: title,
+                questionCount: questionCount,
+                durationMinutes: durationMinutes,
+              ),
             ),
 
-            // Positioned(
-            //   top: 0,
-            //   right: 0,
-            //   child: CategoryBadge(category: category),
-            // ),
+            StatusBadge(isCompleted: isCompleted),
           ],
         ),
       ),

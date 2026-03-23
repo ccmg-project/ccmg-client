@@ -16,15 +16,15 @@ class AppTypography {
     color: AppColor.textPrimary,
   );
 
-  static const body = TextStyle(
+  static const bodyLg = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
     color: AppColor.textPrimary,
   );
 
-  static const bodySm = TextStyle(fontSize: 14);
+  static const bodyMd = TextStyle(fontSize: 14);
 
-  static const bodyXs = TextStyle(fontSize: 12);
+  static const bodySm = TextStyle(fontSize: 12);
 
   static const caption = TextStyle(fontSize: 13, color: AppColor.textTertiary);
 }

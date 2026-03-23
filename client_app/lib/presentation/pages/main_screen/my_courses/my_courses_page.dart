@@ -1,14 +1,13 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/course.controller.dart';
-import 'package:client_app/models/course.model.dart';
-import 'package:client_app/models/topic.model.dart';
+import 'package:client_app/logic/controllers/course.controller.dart';
+import 'package:client_app/logic/models/course.model.dart';
+import 'package:client_app/logic/models/topic.model.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../config/assets/app_vectors.dart';
-
 
 class MyCoursesPage extends StatefulWidget {
   const MyCoursesPage({super.key});
@@ -54,11 +53,13 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
       }).toList();
     });
   }
-  
+
   // Logic bỏ dấu đơn giản
   String toUnsigned(String text) {
-    var signedChars = "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
-    var unsignedChars = "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
+    var signedChars =
+        "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ";
+    var unsignedChars =
+        "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd";
     // Logic replace từng ký tự...
     return text;
   }
@@ -103,22 +104,24 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : RefreshIndicator(
-                onRefresh: _taiDuLieuBanDau,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 15.h), // Khoảng cách top
-                      _buildCourseToggle(),
-                      SizedBox(height: 15.h), // Khoảng cách giữa Toggle và List (Điều chỉnh ở đây)
-                      _buildTopicList(),
-                      SizedBox(height: 30.h),
-                    ],
-                  ),
-                ),
-              ),
+                      onRefresh: _taiDuLieuBanDau,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 15.h), // Khoảng cách top
+                            _buildCourseToggle(),
+                            SizedBox(
+                              height: 15.h,
+                            ), // Khoảng cách giữa Toggle và List (Điều chỉnh ở đây)
+                            _buildTopicList(),
+                            SizedBox(height: 30.h),
+                          ],
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -129,7 +132,12 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
   // Header
   Widget _buildSearchHeader() {
     return Container(
-      padding: EdgeInsets.only(top: 60.h, left: 20.w, right: 20.w, bottom: 20.h),
+      padding: EdgeInsets.only(
+        top: 60.h,
+        left: 20.w,
+        right: 20.w,
+        bottom: 20.h,
+      ),
       decoration: const BoxDecoration(color: AppColor.priAppbar),
       child: Container(
         height: 48.h,
@@ -146,15 +154,22 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
               padding: EdgeInsets.all(12.w),
               child: SvgPicture.asset(
                 AppVector.iconSearch,
-                colorFilter: const ColorFilter.mode(AppColor.textSecondary, BlendMode.srcIn),
+                colorFilter: const ColorFilter.mode(
+                  AppColor.textSecondary,
+                  BlendMode.srcIn,
+                ),
               ),
             ),
             // Thêm nút xóa nhanh từ khóa
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
-              icon: const Icon(Icons.clear, color: AppColor.textDisabled, size: 20),
-              onPressed: () => _searchController.clear(),
-            )
+                    icon: const Icon(
+                      Icons.clear,
+                      color: AppColor.textDisabled,
+                      size: 20,
+                    ),
+                    onPressed: () => _searchController.clear(),
+                  )
                 : null,
             border: InputBorder.none,
             contentPadding: EdgeInsets.symmetric(vertical: 12.h),
@@ -188,7 +203,14 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 decoration: BoxDecoration(
                   color: isSelected ? AppColor.surface : Colors.transparent,
                   borderRadius: BorderRadius.circular(12.r),
-                  boxShadow: isSelected ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)] : [],
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 5,
+                          ),
+                        ]
+                      : [],
                 ),
                 child: Center(
                   child: Text(
@@ -196,7 +218,9 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
-                      color: isSelected ? AppColor.textPrimary : AppColor.textSecondary,
+                      color: isSelected
+                          ? AppColor.textPrimary
+                          : AppColor.textSecondary,
                     ),
                   ),
                 ),
@@ -268,7 +292,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   child: Center(
                     child: Text(
                       (index + 1).toString().padLeft(2, '0'),
-                      style: TextStyle(fontSize: 21.sp, fontWeight: FontWeight.bold, color: AppColor.textDisabled),
+                      style: TextStyle(
+                        fontSize: 21.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColor.textDisabled,
+                      ),
                     ),
                   ),
                 ),
@@ -276,7 +304,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                 Expanded(
                   child: Text(
                     topic.name,
-                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.bold, color: AppColor.textPrimary),
+                    style: TextStyle(
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColor.textPrimary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -292,7 +324,11 @@ class _MyCoursesPageState extends State<MyCoursesPage> {
                   child: Center(
                     child: Text(
                       statusText,
-                      style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: textColor),
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.bold,
+                        color: textColor,
+                      ),
                     ),
                   ),
                 ),

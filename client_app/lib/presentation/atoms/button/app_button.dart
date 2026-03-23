@@ -28,8 +28,7 @@ class AppButton extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(50),
             ),
-            disabledBackgroundColor:
-                AppColor.buttonprimaryCol.withOpacity(0.7),
+            disabledBackgroundColor: AppColor.buttonprimaryCol.withOpacity(0.7),
           ),
           onPressed: isLoading ? null : onPressed,
           child: isLoading
@@ -72,4 +71,3 @@ class AppButton extends StatelessWidget {
     );
   }
 }
-

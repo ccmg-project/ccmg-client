@@ -1,10 +1,13 @@
 import 'package:client_app/config/remote_config.dart';
 import 'package:client_app/config/themes/app_theme.dart';
-import 'package:client_app/providers/remote_config_provider.dart';
-import 'package:client_app/views/intro/fill_profile_page.dart';
-import 'package:client_app/views/intro/login_form.dart';
-import 'package:client_app/views/intro/signin_page.dart';
-import 'package:client_app/views/main_screen/main_screen.dart';
+import 'package:client_app/pagetest.dart';
+import 'package:client_app/presentation/pages/intro/login_form.dart';
+import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
+import 'package:client_app/logic/providers/remote_config_provider.dart';
+import 'package:client_app/presentation/pages/intro/fill_profile_page.dart';
+import 'package:client_app/presentation/pages/intro/login_form.dart';
+import 'package:client_app/presentation/pages/intro/signin_page.dart';
+import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -84,7 +87,7 @@ class AuthChecker extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          return const  MainScreen();         
+          return const ExamCardPreviewPage();
         } else {
           return const LoginForm();
         }

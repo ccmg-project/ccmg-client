@@ -1,4 +1,4 @@
-import 'package:client_app/models/announcement.model.dart';
+import 'package:client_app/logic/models/announcement.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AnnouncementController {
@@ -7,7 +7,7 @@ class AnnouncementController {
   Stream<List<Announcement>> getActiveAnnouncements() {
     return _firestore
         .collection('announcements')
-        .where('isActive', isEqualTo: true) 
+        .where('isActive', isEqualTo: true)
         .orderBy('priority', descending: true)
         .snapshots()
         .map((snapshot) {

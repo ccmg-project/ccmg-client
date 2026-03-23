@@ -1,8 +1,8 @@
-import 'package:client_app/common/app_button.dart';
+import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:client_app/config/assets/app_images.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/controllers/auth.controller.dart';
+import 'package:client_app/logic/controllers/auth.controller.dart';
 import 'package:client_app/presentation/pages/intro/signin_page.dart'; // Import trang Signin
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -8,8 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
-import '../../models/dictionary.model.dart';
-import '../../models/listquestion.model.dart';
+import '../../logic/models/dictionary.model.dart';
+import '../../logic/models/listquestion.model.dart';
 import '../smarttexr.dart';
 import '../youtube_video_section.dart';
 
@@ -282,7 +282,7 @@ Future<void> showBackModalExam(BuildContext context) async {
                 },
                 style: TextButton.styleFrom(
                   backgroundColor: AppColor.priexit, // Màu nền
-                  foregroundColor: Colors.white,   // Màu chữ
+                  foregroundColor: Colors.white, // Màu chữ
                   // fixedSize: const Size(100, 40),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20), // Bo góc
@@ -290,10 +290,7 @@ Future<void> showBackModalExam(BuildContext context) async {
                 ),
                 child: const Text(
                   'Rời đi',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -325,7 +322,8 @@ Widget _buildAnswerButton({
       bgColor = AppColor.reviewCorrectText;
       textColor = AppColor.reviewText;
       border = null;
-    } else if (index == userSelectedIndex && userSelectedIndex != correctIndex) {
+    } else if (index == userSelectedIndex &&
+        userSelectedIndex != correctIndex) {
       // Nếu người dùng chọn index này nhưng nó không phải đáp án đúng -> Màu đỏ
       bgColor = AppColor.reviewIncorrectText;
       textColor = AppColor.reviewText;
@@ -361,17 +359,19 @@ Widget _buildAnswerButton({
 }
 
 Future<void> showListAnswerBottomSheet(
-    BuildContext context, {
-      required List<ListQuestion> questions, // Danh sách model câu hỏi
-      required Map<String, String?> userAnswers, // Câu trả lời của user
-      required int currentQuestionIndex,
-      required Set<int> flaggedQuestions,
-      required Function(int index) onJumpToQuestion,
-      bool isReview = false, // Biến flag để phân biệt chế độ
-    }) async {
+  BuildContext context, {
+  required List<ListQuestion> questions, // Danh sách model câu hỏi
+  required Map<String, String?> userAnswers, // Câu trả lời của user
+  required int currentQuestionIndex,
+  required Set<int> flaggedQuestions,
+  required Function(int index) onJumpToQuestion,
+  bool isReview = false, // Biến flag để phân biệt chế độ
+}) async {
   final double itemHeight = 65.h;
   final ScrollController scrollController = ScrollController(
-    initialScrollOffset: currentQuestionIndex > 3 ? (currentQuestionIndex - 2) * itemHeight : 0,
+    initialScrollOffset: currentQuestionIndex > 3
+        ? (currentQuestionIndex - 2) * itemHeight
+        : 0,
   );
 
   return showModalBottomSheet<void>(
@@ -393,13 +393,22 @@ Future<void> showListAnswerBottomSheet(
                   margin: EdgeInsets.only(top: 12.h),
                   width: 40.w,
                   height: 4.h,
-                  decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 20.h),
                   child: Text(
-                    isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi (${userAnswers.length}/${questions.length})",
-                    style: TextStyle(color: AppColor.textPrimary, fontWeight: FontWeight.w800, fontSize: 18.sp),
+                    isReview
+                        ? "Kết quả chi tiết"
+                        : "Danh sách câu hỏi (${userAnswers.length}/${questions.length})",
+                    style: TextStyle(
+                      color: AppColor.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18.sp,
+                    ),
                   ),
                 ),
                 const Divider(height: 1),
@@ -412,7 +421,9 @@ Future<void> showListAnswerBottomSheet(
                     itemBuilder: (context, index) {
                       final question = questions[index];
                       final String? userChoiceStr = userAnswers[question.id];
-                      final int? userChoiceIdx = userChoiceStr != null ? int.tryParse(userChoiceStr) : null;
+                      final int? userChoiceIdx = userChoiceStr != null
+                          ? int.tryParse(userChoiceStr)
+                          : null;
                       final bool isCurrent = index == currentQuestionIndex;
                       final bool isFlagged = flaggedQuestions.contains(index);
 
@@ -431,11 +442,19 @@ Future<void> showListAnswerBottomSheet(
                       }
 
                       return Container(
-                        margin: EdgeInsets.symmetric(horizontal: 15.w, vertical: 4.h),
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 15.w,
+                          vertical: 4.h,
+                        ),
                         decoration: BoxDecoration(
                           color: rowBgColor,
                           borderRadius: BorderRadius.circular(15.r),
-                          border: isCurrent ? Border.all(color: AppColor.buttonprimaryCol, width: 1.5) : null,
+                          border: isCurrent
+                              ? Border.all(
+                                  color: AppColor.buttonprimaryCol,
+                                  width: 1.5,
+                                )
+                              : null,
                         ),
                         child: Row(
                           children: [
@@ -447,7 +466,9 @@ Future<void> showListAnswerBottomSheet(
                                   "Câu ${index + 1}",
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: isCurrent ? AppColor.buttonprimaryCol : Colors.black87,
+                                    color: isCurrent
+                                        ? AppColor.buttonprimaryCol
+                                        : Colors.black87,
                                   ),
                                 ),
                               ),
@@ -459,7 +480,8 @@ Future<void> showListAnswerBottomSheet(
                                   onJumpToQuestion(index);
                                 },
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
                                   children: List.generate(4, (i) {
                                     return _buildAnswerButton(
                                       label: String.fromCharCode(65 + i),
@@ -477,19 +499,27 @@ Future<void> showListAnswerBottomSheet(
                               IconButton(
                                 onPressed: () {
                                   setModalState(() {
-                                    if (isFlagged) flaggedQuestions.remove(index);
-                                    else flaggedQuestions.add(index);
+                                    if (isFlagged)
+                                      flaggedQuestions.remove(index);
+                                    else
+                                      flaggedQuestions.add(index);
                                   });
                                   onJumpToQuestion(currentQuestionIndex);
                                 },
                                 icon: Icon(
-                                  isFlagged ? Icons.flag_rounded : Icons.outlined_flag_rounded,
-                                  color: isFlagged ? Colors.orange : Colors.grey.shade400,
+                                  isFlagged
+                                      ? Icons.flag_rounded
+                                      : Icons.outlined_flag_rounded,
+                                  color: isFlagged
+                                      ? Colors.orange
+                                      : Colors.grey.shade400,
                                   size: 20.sp,
                                 ),
                               )
                             else
-                              SizedBox(width: 45.w), // Padding giữ layout khi không có nút flag
+                              SizedBox(
+                                width: 45.w,
+                              ), // Padding giữ layout khi không có nút flag
                           ],
                         ),
                       );
@@ -553,7 +583,8 @@ Future<void> showSuccessModalExam(
                 onPressed: () => {Navigator.pop(context)},
                 child: const Text(
                   "Quay lại",
-                  style: TextStyle(color: AppColor.buttonprimaryCol,
+                  style: TextStyle(
+                    color: AppColor.buttonprimaryCol,
                     fontSize: 18,
                   ),
                 ),
@@ -626,7 +657,10 @@ Future<void> showExplanationModal(
                 SmartText(
                   text: explanation,
                   dictionary: dictionary,
-                  onTermTap: (term) => showTermDetailModal(context, term), // Tận dụng popup chi tiết
+                  onTermTap: (term) => showTermDetailModal(
+                    context,
+                    term,
+                  ), // Tận dụng popup chi tiết
                   style: const TextStyle(
                     fontSize: 15,
                     height: 1.6,
@@ -690,7 +724,8 @@ void showTermDetailModal(BuildContext context, DictionaryTerm term) {
             const SizedBox(height: 12),
 
             // PHẦN CUỘN NẰM Ở ĐÂY
-            Flexible( // Dùng Flexible để bọc SingleChildScrollView trong Column
+            Flexible(
+              // Dùng Flexible để bọc SingleChildScrollView trong Column
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: Text(
@@ -769,7 +804,7 @@ class _FullPageAdContent extends StatefulWidget {
 }
 
 class _FullPageAdContentState extends State<_FullPageAdContent> {
-  int _secondsToClose = 5;    // 5s để hiện nút đóng
+  int _secondsToClose = 5; // 5s để hiện nút đóng
   int _totalSecondsLeft = 30; // 30s để tự đóng video
   Timer? _timer;
   VideoPlayerController? _videoController;
@@ -783,20 +818,25 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
 
   Future<void> _initializeVideo() async {
     try {
-      final storageRef = FirebaseStorage.instance.ref().child(widget.videoMp4Url);
+      final storageRef = FirebaseStorage.instance.ref().child(
+        widget.videoMp4Url,
+      );
       final String downloadUrl = await storageRef.getDownloadURL();
 
-      _videoController = VideoPlayerController.networkUrl(Uri.parse(downloadUrl));
+      _videoController = VideoPlayerController.networkUrl(
+        Uri.parse(downloadUrl),
+      );
       await _videoController!.initialize();
 
       if (!mounted) return;
 
       setState(() => _isStarted = true);
-      _videoController!..setLooping(true)..play();
+      _videoController!
+        ..setLooping(true)
+        ..play();
 
       // Bắt đầu đếm ngược đồng thời cả 2 mốc thời gian
       _startTimers();
-
     } catch (e) {
       debugPrint("Lỗi: $e");
       _closeAd();
@@ -847,16 +887,20 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
             onTap: () => openTikTok(widget.tiktokUrl),
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 500),
-              opacity: _isStarted ? 1.0 : 0.0, // Mờ dần khi chưa xong, hiện lên khi đã play
-              child: _videoController != null && _videoController!.value.isInitialized
+              opacity: _isStarted
+                  ? 1.0
+                  : 0.0, // Mờ dần khi chưa xong, hiện lên khi đã play
+              child:
+                  _videoController != null &&
+                      _videoController!.value.isInitialized
                   ? FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController!.value.size.width,
-                  height: _videoController!.value.size.height,
-                  child: VideoPlayer(_videoController!),
-                ),
-              )
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: _videoController!.value.size.width,
+                        height: _videoController!.value.size.height,
+                        child: VideoPlayer(_videoController!),
+                      ),
+                    )
                   : const SizedBox.shrink(),
             ),
           ),
@@ -876,7 +920,10 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
               alignment: Alignment.bottomCenter,
               child: Container(
                 margin: const EdgeInsets.only(bottom: 30),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(12),
@@ -894,9 +941,9 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
                     Text(
                       "${_totalSecondsLeft}s",
                       style: TextStyle(
-                          color: Colors.orangeAccent,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.bold
+                        color: Colors.orangeAccent,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],

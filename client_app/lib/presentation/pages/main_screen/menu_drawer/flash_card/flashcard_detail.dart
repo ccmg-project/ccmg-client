@@ -1,6 +1,6 @@
-import 'package:client_app/controllers/flashcard.controller.dart';
-import 'package:client_app/models/flashcard_card.model.dart';
-import 'package:client_app/models/flashcard_set.model.dart';
+import 'package:client_app/logic/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/models/flashcard_card.model.dart';
+import 'package:client_app/logic/models/flashcard_set.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flip_card/flip_card.dart';
 import 'package:flutter/material.dart';
@@ -41,10 +41,9 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
     final userId = _flashcardService.userId;
 
     if (userId == null) {
-      return cardsStream.map((cards) => {
-        'cards': cards,
-        'progress': <String, dynamic>{}
-      });
+      return cardsStream.map(
+        (cards) => {'cards': cards, 'progress': <String, dynamic>{}},
+      );
     }
 
     final progressStream = FirebaseFirestore.instance
@@ -53,30 +52,27 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
         .collection('progress')
         .snapshots();
 
-    return Rx.combineLatest2(
-      cardsStream,
-      progressStream,
-          (cards, progressSnapshot) {
-            final progressMap = {
-              for (var doc in progressSnapshot.docs)
-                doc.id: {
-                  'isCompleted': (doc.data() as Map<String, dynamic>).containsKey('isCompleted')
-                      ? doc['isCompleted']
-                      : false,
-                  'isMarked': (doc.data() as Map<String, dynamic>).containsKey('isMarked')
-                      ? doc['isMarked']
-                      : false,
-                }
-            };
+    return Rx.combineLatest2(cardsStream, progressStream, (
+      cards,
+      progressSnapshot,
+    ) {
+      final progressMap = {
+        for (var doc in progressSnapshot.docs)
+          doc.id: {
+            'isCompleted':
+                (doc.data() as Map<String, dynamic>).containsKey('isCompleted')
+                ? doc['isCompleted']
+                : false,
+            'isMarked':
+                (doc.data() as Map<String, dynamic>).containsKey('isMarked')
+                ? doc['isMarked']
+                : false,
+          },
+      };
 
-            return {
-          'cards': cards,
-          'progress': progressMap,
-        };
-      },
-    );
+      return {'cards': cards, 'progress': progressMap};
+    });
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -106,9 +102,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
           //   );
           // }
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final cards = snapshot.data!['cards'] as List<FlashcardCard>;
@@ -126,10 +120,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   'Thẻ ${_currentIndex + 1} / $totalCards',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey.shade700,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
                 ),
               ),
 
@@ -149,8 +140,10 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
                       card: card,
                       isMarked: state['isMarked'] ?? false,
                       isCompleted: state['isCompleted'] ?? false,
-                      onToggleMarked: (v) => _updateProgress(card.id, isMarked: v),
-                      onToggleCompleted: (v) => _updateProgress(card.id, isCompleted: v),
+                      onToggleMarked: (v) =>
+                          _updateProgress(card.id, isMarked: v),
+                      onToggleCompleted: (v) =>
+                          _updateProgress(card.id, isCompleted: v),
                     );
                   },
                 ),
@@ -174,18 +167,18 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
           ElevatedButton(
             onPressed: _currentIndex > 0
                 ? () => _pageController.previousPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  )
                 : null,
             child: const Text('Thẻ trước'),
           ),
           ElevatedButton(
             onPressed: _currentIndex < totalCards - 1
                 ? () => _pageController.nextPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-            )
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  )
                 : null,
             child: const Text('Thẻ tiếp'),
           ),
@@ -214,9 +207,7 @@ class CardWidget extends StatelessWidget {
   Widget _content(String text, bool front) {
     return Card(
       elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       color: front ? Colors.white : Colors.blue.shade100,
       child: Center(
         child: Padding(

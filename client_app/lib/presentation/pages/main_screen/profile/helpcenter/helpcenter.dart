@@ -14,7 +14,7 @@ class HelpCenterPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Trung tâm Trợ giúp",
+          "Chăm sóc khách hàng",
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,

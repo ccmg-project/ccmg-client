@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:client_app/config/assets/app_icons.dart';
-import 'package:client_app/config/assets/app_vectors.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart';
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';

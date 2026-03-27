@@ -1,4 +1,4 @@
-import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';

@@ -1,4 +1,4 @@
-import 'package:client_app/config/assets/app_vectors.dart';
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -261,11 +261,13 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
             ),
             SizedBox(height: 20.h),
             Center(
-              child: Text("Phiên bản 1.0.0",
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: AppColor.textpriCol.withOpacity(0.6),
-                  )),
+              child: Text(
+                "Phiên bản 1.0.0",
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppColor.textpriCol.withOpacity(0.6),
+                ),
+              ),
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/total_exam_page.dart';
 import 'package:client_app/widget/modal/show_modal.dart';

@@ -1,5 +1,5 @@
 import 'package:client_app/presentation/atoms/button/app_button.dart';
-import 'package:client_app/config/assets/app_logo.dart';
+import 'package:client_app/presentation/atoms/assets/app_logo.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/intro/signin_page.dart';
 import 'package:client_app/presentation/pages/intro/signup_page.dart';

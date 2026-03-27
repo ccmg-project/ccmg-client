@@ -120,25 +120,26 @@ class _EssayPageState extends ConsumerState<EssayPage> {
               itemCount: state.filteredList.length,
               separatorBuilder: (context, index) => SizedBox(height: 14.h),
               itemBuilder: (context, index) {
-                final item = state.filteredList[index];
-                // Truyền index + 1 để hiển thị số thứ tự thay cho rawIndex
-                return _buildEssayCard(item, index + 1);
+                // SỬA Ở ĐÂY: Truyền toàn bộ list và index hiện tại
+                return _buildEssayCard(state.filteredList, index);
               },
             ),
     );
   }
 
-  Widget _buildEssayCard(dynamic item, int displayIndex) {
+  // SỬA HÀM NÀY: Nhận vào list và index thay vì chỉ nhận 1 item
+  Widget _buildEssayCard(List<dynamic> list, int index) {
+    final item = list[index];
+    final displayIndex = index + 1; // Số thứ tự hiển thị bắt đầu từ 1
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.45),
-            // Độ lan của bóng
-            blurRadius: 5,
-            // Hướng và độ lệch của bóng Offset(x, y)
+            color: Colors.black.withOpacity(0.05), // Giảm độ đậm của bóng cho giống Material 3
+            blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
@@ -146,7 +147,12 @@ class _EssayPageState extends ConsumerState<EssayPage> {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => EssayDetailPage(essay: item)),
+          MaterialPageRoute(
+            builder: (_) => EssayDetailPage(
+              essayList: list.cast(), // Truyền toàn bộ danh sách để vuốt trái/phải
+              initialIndex: index,    // Bắt đầu từ câu hỏi được click
+            ),
+          ),
         ),
         borderRadius: BorderRadius.circular(15.r),
         child: Padding(
@@ -166,7 +172,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
-                      "Câu $displayIndex", // Sử dụng số thứ tự tự động
+                      "Câu $displayIndex", 
                       style: TextStyle(
                         color: AppColor.buttonprimaryCol,
                         fontWeight: FontWeight.bold,

@@ -1,14 +1,11 @@
-import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
-import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/course.controller.dart';
-import 'package:client_app/logic/controllers/user.controller.dart';
-import 'package:client_app/logic/controllers/exam.controller.dart';
-import 'package:client_app/logic/models/course.model.dart';
-import 'package:client_app/logic/models/exam_history.model.dart';
-import 'package:client_app/presentation/pages/main_screen/exam/all_exam_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/controllers/course.controller.dart';
+import 'package:client_app/logic/models/exam.model.dart';
+import 'package:client_app/logic/models/exam_history.model.dart';
+import 'detail_exam_page.dart';
 
 class ExamPage extends StatefulWidget {
   const ExamPage({super.key});
@@ -17,349 +14,265 @@ class ExamPage extends StatefulWidget {
   State<ExamPage> createState() => _ExamPageState();
 }
 
-class _ExamPageState extends State<ExamPage> {
-  final _userCtrl = UserController();
-  final _courseCtrl = CourseController();
-  final _examCtrl = ExamController(); // Controller để lấy stream lịch sử
+class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  final ExamController _examCtrl = ExamController();
+  final CourseController _courseCtrl = CourseController();
 
-  String _displayName = '';
+  List<Exam> _examList = [];
+  List<String> _courseIds = [];
   bool _loading = true;
-  List<Course> _coursesWithExams = [];
+  String _search = '';
+  int _currentTab = 0;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _tabController = TabController(length: 2, vsync: this);
+    _loadCourses();
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging) return;
+      setState(() => _currentTab = _tabController.index);
+      if (_courseIds.isNotEmpty) _loadData(_courseIds[_currentTab]);
+    });
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-    });
-
-    final name = await _userCtrl.getDisplayName();
+  Future<void> _loadCourses() async {
     final courses = await _courseCtrl.getCoursesWithExams();
-
     if (!mounted) return;
+    setState(() => _courseIds = courses.map((e) => e.id).toList());
+    if (_courseIds.isNotEmpty) _loadData(_courseIds[0]);
+  }
 
+  Future<void> _loadData(String courseId) async {
+    setState(() => _loading = true);
+    final exams = await _examCtrl.getExamsByCourse(courseId);
+    if (!mounted) return;
     setState(() {
-      _displayName = (name ?? 'Guest').trim();
-      _coursesWithExams = courses;
+      _examList = exams;
       _loading = false;
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final title = _loading
-        ? 'Hi, ...'
-        : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}';
-    return Scaffold(
-      appBar: AppBar(
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
-        backgroundColor: AppColor.priAppbar,
-        toolbarHeight: 80,
-        automaticallyImplyLeading: false,
-        title: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Tự tin làm bài bạn nhé!',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
-              ],
-            ),
+  // --- HÀM FIX: GIỐNG 100% ẢNH CHỤP MÀN HÌNH (DỒN HẾT VỀ TRÁI, KHÔNG KHOẢNG TRỐNG) ---
+  void showQuestionsGrid(BuildContext context, Exam exam) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
           ),
-        ),
-      ),
+          child: DraggableScrollableSheet(
+            initialChildSize: 0.75,
+            maxChildSize: 0.95,
+            minChildSize: 0.5,
+            expand: false,
+            builder: (context, scrollController) {
+              return Column(
+                children: [
+                  SizedBox(height: 12.h),
+                  Container(
+                    width: 45.w,
+                    height: 5.h,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  Text(
+                    "Danh sách câu hỏi",
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      itemCount: exam.questions.length,
+                      itemBuilder: (context, index) {
+                        return Container(
+                          margin: EdgeInsets.only(bottom: 12.h),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20.r),
+                            border: Border.all(
+                              color: const Color(0xFFF1F5F9),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            // BẮT BUỘC LÀ START ĐỂ KHÔNG BỊ HỞ KHOẢNG TRỐNG
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // 1. Icon Bookmark (Màu xám nhạt như hình)
+                              Icon(
+                                Icons.bookmark_outline_rounded,
+                                color: const Color(0xFFCBD5E1),
+                                size: 24.sp,
+                              ),
+                              SizedBox(width: 12.w), // Khoảng cách từ icon đến chữ
+                              
+                              // 2. Chữ "Câu X" (Cố định độ rộng để các dòng thẳng hàng)
+                              SizedBox(
+                                width: 55.w, 
+                                child: Text(
+                                  "Câu ${index + 1}",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15.sp,
+                                    color: const Color(0xFF1E293B),
+                                  ),
+                                ),
+                              ),
 
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Flexible(
-                flex: 1,
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _coursesWithExams.isEmpty
-                    ? const Center(child: Text('Không có khóa học nào.'))
-                    : ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _coursesWithExams.length,
-                        itemBuilder: (context, index) {
-                          final course = _coursesWithExams[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: SizedBox(
-                              width: 250,
-                              child: tagLesson(
-                                course.name,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => AllExamPage(
-                                        courseId: course.id,
-                                        courseName: course.name,
+                              // 3. KHOẢNG CÁCH NHỎ CỐ ĐỊNH GIỮA CHỮ "CÂU" VÀ NÚT "A"
+                              SizedBox(width: 8.w),
+
+                              // 4. Cụm nút A B C D màu xám xanh
+                              ...List.generate(4, (i) {
+                                final label = String.fromCharCode(65 + i);
+                                return Container(
+                                  margin: EdgeInsets.only(right: 12.w), // Khoảng cách giữa A và B
+                                  width: 38.w,
+                                  height: 38.w,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color(0xFFE2E8F0), // Nền xám xanh (Light Slate) giống hệt hình
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFF1E293B), // Chữ đậm màu đen
                                       ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<ExamHistory>>(
+      stream: _examCtrl.getAllExamHistoryStream(),
+      builder: (context, snapshot) {
+        final history = snapshot.data ?? [];
+        final filtered = _examList.where((e) => e.name.toLowerCase().contains(_search.toLowerCase())).toList();
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF8FAFC),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFFF8FAFC),
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            centerTitle: true,
+            title: Text(
+              "Bộ đề tổng hợp",
+              style: TextStyle(color: const Color(0xFF1E293B), fontWeight: FontWeight.w800, fontSize: 20.sp),
+            ),
+            bottom: TabBar(
+              controller: _tabController,
+              indicatorColor: AppColor.buttonprimaryCol,
+              indicatorWeight: 4,
+              indicatorSize: TabBarIndicatorSize.label,
+              labelColor: AppColor.buttonprimaryCol,
+              unselectedLabelColor: const Color(0xFF94A3B8),
+              labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp),
+              tabs: const [Tab(text: "Cơ sở"), Tab(text: "Chuyên môn")],
+            ),
+          ),
+          body: Column(
+            children: [
+              // Thống kê
+              Container(
+                margin: EdgeInsets.all(20.w),
+                padding: EdgeInsets.symmetric(vertical: 24.h),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColor.buttonprimaryCol, AppColor.buttonprimaryCol.withOpacity(0.85)],
+                    begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(child: Column(children: [Text("Tổng số đề", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(_examList.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
+                    Container(width: 1, height: 40, color: Colors.white24),
+                    Expanded(child: Column(children: [Text("Đã hoàn thành", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(history.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
+                  ],
+                ),
+              ),
+              // Search
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: TextField(
+                  onChanged: (v) => setState(() => _search = v),
+                  decoration: InputDecoration(
+                    hintText: "Tìm kiếm đề thi của bạn...",
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true, fillColor: Colors.white,
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: AppColor.buttonprimaryCol)),
+                  ),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView.builder(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, i) {
+                          final e = filtered[i];
+                          return Container(
+                            margin: EdgeInsets.only(bottom: 16.h),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.r)),
+                            child: ListTile(
+                              contentPadding: EdgeInsets.all(16.w),
+                              leading: Container(
+                                width: 54.w, height: 54.w,
+                                decoration: BoxDecoration(color: AppColor.buttonprimaryCol.withOpacity(0.08), borderRadius: BorderRadius.circular(16.r)),
+                                child: Center(child: Text((i + 1).toString().padLeft(2, '0'), style: TextStyle(fontWeight: FontWeight.w800, color: AppColor.buttonprimaryCol))),
                               ),
+                              title: Text(e.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp)),
+                              subtitle: Text("${e.questions.length} câu hỏi • 120 phút"),
+                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailExamPage(examId: e.id, examName: e.name, courseId: _courseIds[_currentTab]))),
                             ),
                           );
                         },
                       ),
               ),
-              Flexible(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Thống kê tuần này",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 40),
-                      // Sử dụng StreamBuilder để đổ dữ liệu thật vào BoxView
-                      StreamBuilder<List<ExamHistory>>(
-                        stream: _examCtrl.getAllExamHistoryStream(),
-                        builder: (context, snapshot) {
-                          final historyList = snapshot.data ?? [];
-
-                          // Logic lọc theo tuần
-                          final now = DateTime.now();
-                          final startOfWeek = now.subtract(
-                            Duration(days: now.weekday - 1),
-                          );
-                          final beginningOfToday = DateTime(
-                            startOfWeek.year,
-                            startOfWeek.month,
-                            startOfWeek.day,
-                          );
-
-                          final weeklyHistory = historyList.where((item) {
-                            return item.submissionTime.isAfter(
-                              beginningOfToday,
-                            );
-                          }).toList();
-
-                          // Tính các thông số
-                          int totalExams = weeklyHistory.length;
-                          int totalCorrect = weeklyHistory.fold(
-                            0,
-                            (sum, item) => sum + item.correctCount,
-                          );
-                          int totalMinutes =
-                              weeklyHistory.fold(
-                                0,
-                                (sum, item) => sum + item.timeTakenSeconds,
-                              ) ~/
-                              60;
-
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              boxView(
-                                AppColor.buttonprimaryCol,
-                                AppVector.iconDone,
-                                "Bài tập\nĐã làm",
-                                value: totalExams.toString(),
-                              ),
-                              boxView(
-                                AppColor.buttomSecondCol,
-                                AppVector.iconQuestion,
-                                "Câu hỏi\nLàm đúng",
-                                value: totalCorrect.toString(),
-                              ),
-                              boxView(
-                                AppColor.buttomThirdCol,
-                                AppVector.iconOclock,
-                                "Thời gian\n  Đã làm",
-                                value: totalMinutes.toString(),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // GIỮ NGUYÊN GIAO DIỆN BOXVIEW NHƯ CODE SAU CỦA BẠN
-  Widget boxView(Color? color, String icon, String text, {String value = "0"}) {
-    return Container(
-      width: 105,
-      height: 140,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color?.withOpacity(0.1) ?? Colors.grey.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: SvgPicture.asset(
-              icon,
-              width: 24,
-              height: 24,
-              colorFilter: ColorFilter.mode(
-                color ?? Colors.black,
-                BlendMode.srcIn,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color ?? Colors.black,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.grey,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // GIỮ NGUYÊN GIAO DIỆN TAGLESSON NHƯ CODE SAU CỦA BẠN
-  Widget tagLesson(String courses, {VoidCallback? onTap}) {
-    return Container(
-      width: 260,
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Column(
-          children: [
-            Container(
-              height: 120,
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.class_outlined,
-                  color: Colors.white,
-                  size: 40,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "BÀI KIỂM TRA",
-                    style: TextStyle(
-                      color: AppColor.buttonprimaryCol,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          courses,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColor.buttomSecondCol.withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 14,
-                          color: AppColor.buttomSecondCol,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

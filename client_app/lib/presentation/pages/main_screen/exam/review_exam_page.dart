@@ -5,7 +5,7 @@ import 'package:client_app/logic/controllers/dictionary.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/models/dictionary.model.dart';
 import 'package:client_app/logic/models/exam_history.model.dart';
-import 'package:client_app/logic/models/listquestion.model.dart'; // Đảm bảo import model này
+import 'package:client_app/logic/models/listquestion.model.dart'; 
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,11 +17,8 @@ import 'package:client_app/logic/providers/remote_config_provider.dart';
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
   final String examId;
-
   final ExamHistory? history;
   final String examName;
-
-  // userAnswers lưu: { "question_id": "index_chuỗi" } ví dụ {"id1": "0"}
   final Map<String, String?> userAnswers;
 
   const ReviewExamPage({
@@ -42,12 +39,19 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   final DictionaryController _dictController = DictionaryController();
 
   int _currentQuestionIndex = 0;
-  Set<int> flaggedQuestions = {};
+  bool _showExplanation = false; 
 
-  // THAY ĐỔI LOGIC TẢI DỮ LIỆU CÂU HỎI
   late Future<Map<String, dynamic>> _dataFuture;
   List<ListQuestion> _questions = [];
   List<DictionaryTerm> _dictionary = [];
+
+  static const Color correctGreen = Color(0xFF22C55E);
+  static const Color correctBg = Color(0xFFF0FDF4); 
+  static const Color wrongRed = Color(0xFFEF4444);
+  static const Color wrongBg = Color(0xFFFEF2F2); 
+  static const Color explanationYellow = Color(0xFFFEF9C3); 
+  static const Color explanationBorder = Color(0xFFFDE047); 
+  static const Color circleBlueGray = Color(0xFFD0DEE8); // Màu xanh lơ nhạt
 
   @override
   void initState() {
@@ -56,10 +60,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   }
 
   Future<Map<String, dynamic>> _loadInitialData() async {
-    // Chạy song song cả load câu hỏi và load từ điển để tối ưu tốc độ
     final results = await Future.wait([
       _loadQuestions(),
-      _dictController.getAllTerms(), // Giả định bạn có hàm này trong controller
+      _dictController.getAllTerms(),
     ]);
 
     return {
@@ -68,15 +71,12 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     };
   }
 
-  // Logic tải câu hỏi từ sub-collection listquestion
   Future<List<ListQuestion>> _loadQuestions() async {
     final exam = await _examController.getExamDetails(
       courseId: widget.courseId,
       examId: widget.examId,
     );
     if (exam == null || exam.questions.isEmpty) return [];
-
-    // Lấy nội dung chi tiết dựa trên ID trong mảng questions của Exam
     return await _examController.getQuestionsByIds(
       courseId: widget.courseId,
       questionIds: exam.questions.keys.toList(),
@@ -87,6 +87,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     if (_currentQuestionIndex < _questions.length - 1) {
       setState(() {
         _currentQuestionIndex++;
+        _showExplanation = false; 
       });
     }
   }
@@ -95,8 +96,199 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     if (_currentQuestionIndex > 0) {
       setState(() {
         _currentQuestionIndex--;
+        _showExplanation = false;
       });
     }
+  }
+
+  void _onLightbulbTapped(ListQuestion currentQuestion) {
+    if (_showExplanation) {
+      setState(() => _showExplanation = false);
+      return;
+    }
+    final remoteConfig = ref.read(remoteConfigProvider);
+    void action() {
+      if (mounted) setState(() => _showExplanation = true);
+    }
+    if (!remoteConfig.showAd) {
+      action();
+      return;
+    }
+    try {
+      final String rawJson = remoteConfig.videoUrl;
+      List<dynamic> videoPaths = jsonDecode(rawJson);
+      if (videoPaths.isNotEmpty) {
+        String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
+        showTikTokAd(context, selectedPath.trim(), remoteConfig.openUrl, action);
+      } else {
+        action();
+      }
+    } catch (e) {
+      action(); 
+    }
+  }
+
+  void _showQuestionsSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          ),
+          child: DraggableScrollableSheet(
+            initialChildSize: 0.75,
+            maxChildSize: 0.95,
+            minChildSize: 0.5,
+            expand: false,
+            builder: (context, scrollController) {
+              return Column(
+                children: [
+                  SizedBox(height: 12.h),
+                  Container(width: 45.w, height: 5.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10.r))),
+                  SizedBox(height: 20.h),
+                  Text("Danh sách câu hỏi", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
+                  SizedBox(height: 20.h),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      itemCount: _questions.length,
+                      itemBuilder: (context, index) {
+                        final q = _questions[index];
+                        final selectedIdxStr = widget.userAnswers[q.id];
+                        final userIdx = selectedIdxStr != null ? int.tryParse(selectedIdxStr) : null;
+
+                        final bool isAnswered = userIdx != null;
+                        final bool isCorrect = isAnswered && userIdx == q.correctIndex;
+                        final bool isWrong = isAnswered && userIdx != q.correctIndex;
+                        final bool isCurrent = index == _currentQuestionIndex;
+
+                        Color rowBgColor = Colors.white;
+                        Color rowBorderColor = const Color(0xFFF1F5F9);
+                        if (isCurrent) {
+                          rowBgColor = const Color(0xFFFEF3C7);
+                          rowBorderColor = const Color(0xFFFBBF24);
+                        } else if (isCorrect) {
+                          rowBgColor = const Color(0xFFF0FDF4);
+                          rowBorderColor = const Color(0xFF22C55E);
+                        } else if (isWrong) {
+                          rowBgColor = const Color(0xFFFEF2F2);
+                          rowBorderColor = const Color(0xFFEF4444);
+                        }
+
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _currentQuestionIndex = index;
+                              _showExplanation = false;
+                            });
+                            Navigator.pop(context);
+                          },
+                          child: Container(
+                            margin: EdgeInsets.only(bottom: 12.h),
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                            decoration: BoxDecoration(
+                              color: rowBgColor,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: rowBorderColor, width: 1.5),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  isCurrent ? Icons.bookmark : Icons.bookmark_border_rounded, 
+                                  color: isCurrent ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1), 
+                                  size: 24.sp,
+                                ),
+                                SizedBox(width: 12.w),
+                                SizedBox(
+                                  width: 55.w,
+                                  child: Text(
+                                    "Câu ${index + 1}",
+                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.sp, color: const Color(0xFF1E293B)),
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                ...List.generate(4, (i) {
+                                  final label = String.fromCharCode(65 + i);
+                                  bool isCorrectOpt = i == q.correctIndex;
+                                  bool isSelected = i == userIdx;
+
+                                  Color circleBg = circleBlueGray;
+                                  Color textColor = const Color(0xFF1E293B);
+                                  Color borderCol = Colors.transparent;
+
+                                  if (isCorrectOpt) {
+                                    circleBg = correctGreen;
+                                    textColor = Colors.white;
+                                    borderCol = correctGreen;
+                                  } else if (isSelected && !isCorrectOpt) {
+                                    circleBg = wrongRed;
+                                    textColor = Colors.white;
+                                    borderCol = wrongRed;
+                                  }
+
+                                  return Container(
+                                    margin: EdgeInsets.only(right: 12.w), 
+                                    width: 38.w,
+                                    height: 38.w,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: circleBg,
+                                      border: borderCol != Colors.transparent ? Border.all(color: borderCol, width: 1.2) : null,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        label, 
+                                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: textColor),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 30.h),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(30.r),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        decoration: BoxDecoration(
+                          color: circleBlueGray, 
+                          borderRadius: BorderRadius.circular(30.r),
+                        ),
+                        child: Center(
+                          child: Text(
+                            "ĐÓNG",
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF1E293B),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -105,309 +297,84 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       future: _dataFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(
-                color: AppColor.buttonprimaryCol,
-              ),
-            ),
-          );
+          return const Scaffold(body: Center(child: CircularProgressIndicator(color: AppColor.buttonprimaryCol)));
         }
-
         if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Scaffold(
-            body: Center(
-              child: Text(
-                "Lỗi tải kết quả bài thi hoặc không tìm thấy câu hỏi.",
-              ),
-            ),
-          );
+          return const Scaffold(body: Center(child: Text("Lỗi tải kết quả bài thi.")));
         }
-
         _questions = snapshot.data!['questions'];
         _dictionary = snapshot.data!['dictionary'];
-
         return _buildReviewContent(context);
       },
     );
   }
 
-  Widget _buildNotSelectedWarning(int? userSelectedIndex) {
-    // Nếu người dùng không chọn (null), hiển thị thông báo
-    if (userSelectedIndex == null) {
-      return Container(
-        width: double.infinity,
-        margin: EdgeInsets.symmetric(vertical: 10.h),
-        padding: EdgeInsets.all(12.h),
-        decoration: BoxDecoration(
-          color: Colors.orange.shade50,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.orange.shade300),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: Colors.orange.shade700,
-              size: 20,
-            ),
-            SizedBox(width: 10.w),
-            Text(
-              "Bạn chưa chọn đáp án cho câu hỏi này.",
-              style: TextStyle(
-                color: Colors.orange.shade800,
-                fontWeight: FontWeight.w600,
-                fontSize: 14.sp,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return const SizedBox.shrink(); // Nếu đã chọn thì không hiện gì cả
-  }
-
   Widget _buildReviewContent(BuildContext context) {
     if (_questions.isEmpty) return const SizedBox();
-
     final currentQuestion = _questions[_currentQuestionIndex];
-
-    // Lấy đáp án người dùng đã chọn dựa trên ID câu hỏi
     final String? selectedIndexStr = widget.userAnswers[currentQuestion.id];
-    final int? userSelectedIndex = selectedIndexStr != null
-        ? int.tryParse(selectedIndexStr)
-        : null;
+    final int? userSelectedIndex = selectedIndexStr != null ? int.tryParse(selectedIndexStr) : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xffD9D9D9),
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: 80,
-        backgroundColor: AppColor.buttonprimaryCol,
-        elevation: 4,
-        centerTitle: true, // Giúp tiêu đề "Câu X" luôn nằm chính giữa
-        // Phần nút quay lại
-        leading: IconButton(
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context);
-            }
-          },
-          icon: Image.asset(AppIcons.imgBack),
-        ),
-
-        // Phần hiển thị số câu (đếm từ 1)
-        // Bạn hãy thay 'index' bằng biến vị trí câu hỏi hiện tại trong code của bạn
-        title: Text(
-          "Câu ${_currentQuestionIndex + 1}",
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-
-        // Phần nút kiểm tra bên phải
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: InkWell(
-              onTap: () {
-                final remoteConfig = ref.read(remoteConfigProvider);
-                final String explanation =
-                    currentQuestion.explanation ??
-                    'Chưa có giải thích chi tiết.';
-
-                void action() {
-                  showExplanationModal(
-                    context,
-                    explanation,
-                    youtubeUrl: currentQuestion.youtubeUrl,
-                    dictionary: _dictionary,
-                  );
-                }
-
-                if (!remoteConfig.showAd) {
-                  action();
-                  return;
-                }
-
-                try {
-                  // 1. Lấy chuỗi JSON từ Remote Config (Key: video_list)
-                  final String rawJson =
-                      remoteConfig.videoUrl; // Đảm bảo đúng tên key bạn đặt
-
-                  // 2. Parse chuỗi thành List
-                  List<dynamic> videoPaths = jsonDecode(rawJson);
-
-                  if (videoPaths.isNotEmpty) {
-                    // 3. Random bốc 1 path
-                    String selectedPath =
-                        videoPaths[Random().nextInt(videoPaths.length)]
-                            .toString();
-
-                    showTikTokAd(
-                      context,
-                      selectedPath.trim(), // Truyền path xịn vào đây
-                      remoteConfig.openUrl,
-                      action,
-                    );
-                  } else {
-                    action();
-                  }
-                } catch (e) {
-                  debugPrint("Lỗi Parse JSON: $e");
-                  action(); // Có lỗi thì cho qua xem giải thích luôn cho lành
-                }
-              },
-              child: Image.asset(AppIcons.imgCheck),
-            ),
-          ),
-        ],
-
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(bottomLeft: Radius.circular(20)),
-        ),
+        backgroundColor: Colors.white, elevation: 0,
+        leading: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87, size: 20)),
+        title: const Text("Chi tiết bài làm", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(30, 10, 30, 0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildNotSelectedWarning(userSelectedIndex),
-
-                      // GIỮ NGUYÊN UI BOX CÂU HỎI
-                      Container(
-                        constraints: BoxConstraints(minHeight: 150.h),
-                        width: double.infinity,
-                        padding: EdgeInsets.all(20.h),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: const [
-                            BoxShadow(
-                              blurRadius: 6,
-                              color: Colors.black38,
-                              offset: Offset(0, 8),
-                              spreadRadius: 0,
-                            ),
-                          ],
-                          border: const Border(
-                            left: BorderSide(
-                              color: AppColor.buttonprimaryCol,
-                              width: 6,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          currentQuestion.content,
-                          style: TextStyle(fontSize: 18.sp),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // HIỂN THỊ KẾT QUẢ DỰA TRÊN INDEX TRONG answers
-                      ...List.generate(currentQuestion.answers.length, (index) {
-                        final String label = String.fromCharCode(
-                          65 + index,
-                        ); // A, B, C...
-                        final String content =
-                            "$label. ${currentQuestion.answers[index]}";
-
-                        return _buildReviewAnswerBox(
-                          index: index,
-                          answer: content,
-                          userSelectedIndex: userSelectedIndex,
-                          correctIndex: currentQuestion.correctIndex,
-                        );
-                      }).toList(),
-                    ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Câu hỏi ${_currentQuestionIndex + 1} :", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  GestureDetector(
+                    onTap: () => _onLightbulbTapped(currentQuestion),
+                    child: Icon(_showExplanation ? Icons.highlight_off : Icons.lightbulb_outline, color: Colors.orange, size: 28),
                   ),
-                ),
+                ],
               ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity, padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
+                child: Text(currentQuestion.content, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
+              ),
+              if (_showExplanation)
+                Container(
+                  margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: explanationYellow, border: Border.all(color: explanationBorder, width: 1.5), borderRadius: BorderRadius.circular(12)),
+                  child: Text(currentQuestion.explanation ?? 'Chưa có giải thích.', style: const TextStyle(fontSize: 14, height: 1.5)),
+                ),
+              const SizedBox(height: 24),
+              ...List.generate(currentQuestion.answers.length, (index) {
+                return _buildAnswerBox(
+                  index: index, label: String.fromCharCode(65 + index), answer: currentQuestion.answers[index],
+                  userSelectedIndex: userSelectedIndex, correctIndex: currentQuestion.correctIndex,
+                );
+              }),
             ],
           ),
         ),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(color: Colors.white),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 30),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration: BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Colors.grey.shade200))),
+        child: SafeArea(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: _currentQuestionIndex > 0
-                      ? AppColor.primaryBlue
-                      : Colors.grey,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  onPressed: _currentQuestionIndex > 0
-                      ? _goToPreviousQuestion
-                      : null,
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  // BIẾN ĐỔI: Chuyển index sang nhãn A, B để BottomSheet tô màu
-                  final List<String?> mappedAnswers = _questions.map((q) {
-                    final idxStr = widget.userAnswers[q.id];
-                    if (idxStr == null) return null;
-                    return String.fromCharCode(65 + int.parse(idxStr));
-                  }).toList();
-
-                  showListAnswerBottomSheet(
-                    context,
-                    questions: _questions, // Truyền cả danh sách Model
-                    userAnswers: widget.userAnswers, // Truyền Map dữ liệu gốc
-                    currentQuestionIndex: _currentQuestionIndex,
-                    flaggedQuestions: flaggedQuestions,
-                    isReview: true, // Chế độ đang làm bài
-                    onJumpToQuestion: (newIndex) {
-                      setState(() => _currentQuestionIndex = newIndex);
-                    },
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.buttonprimaryCol,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: const Text(
-                  "Danh sách câu hỏi",
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: _currentQuestionIndex < _questions.length - 1
-                      ? AppColor.primaryBlue
-                      : Colors.grey,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  onPressed: _currentQuestionIndex < _questions.length - 1
-                      ? _goToNextQuestion
-                      : null,
-                  icon: const Icon(
-                    Icons.arrow_forward,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+              _navBtn("Prev", Icons.arrow_back_ios_new_rounded, _currentQuestionIndex > 0 ? _goToPreviousQuestion : null),
+              Row(children: [
+                _circleNavButton(Icons.list_rounded, _showQuestionsSheet),
+                const SizedBox(width: 12),
+                _circleNavButton(Icons.bookmark_border_rounded, () {}),
+              ]),
+              _navBtn("Next", Icons.arrow_forward_ios_rounded, _currentQuestionIndex < _questions.length - 1 ? _goToNextQuestion : null, isNext: true),
             ],
           ),
         ),
@@ -415,65 +382,56 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     );
   }
 
-  // GIỮ NGUYÊN UI BOX ĐÁP ÁN
-  Widget _buildReviewAnswerBox({
-    required int index,
-    required String answer,
-    required int? userSelectedIndex,
-    required int correctIndex,
-  }) {
-    final bool isUserSelected = userSelectedIndex == index;
-    final bool isCorrectAnswer = correctIndex == index;
-
-    Color containerColor;
-    if (isCorrectAnswer) {
-      containerColor = Colors.green.shade100;
-    } else if (isUserSelected && !isCorrectAnswer) {
-      containerColor = Colors.red.shade100;
-    } else {
-      containerColor = Colors.white;
-    }
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.h),
+  // --- HÀM NAV BTN ĐƯỢC CHỈNH LẠI CÓ NỀN ---
+  Widget _navBtn(String txt, IconData ic, VoidCallback? fn, {bool isNext = false}) {
+    bool isActive = fn != null;
+    return InkWell(
+      onTap: fn,
+      borderRadius: BorderRadius.circular(12.r),
       child: Container(
-        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: containerColor,
-          borderRadius: BorderRadius.circular(20),
-          border: isCorrectAnswer
-              ? Border.all(color: Colors.green, width: 2)
-              : (isUserSelected
-                    ? Border.all(color: Colors.red, width: 2)
-                    : null),
-          boxShadow: const [
-            BoxShadow(
-              blurRadius: 8,
-              color: Colors.black38,
-              offset: Offset(0, 8),
-            ),
+          color: isActive ? circleBlueGray : Colors.grey.shade100, // Màu nền xanh lơ nhạt
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          children: [
+            if (!isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
+            if (!isNext) SizedBox(width: 6.w),
+            Text(txt, style: TextStyle(color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, fontWeight: FontWeight.bold, fontSize: 15.sp)),
+            if (isNext) SizedBox(width: 6.w),
+            if (isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
           ],
         ),
-        child: Padding(
-          padding: EdgeInsets.all(15.0.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  answer,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 18.sp,
-                    fontWeight: isUserSelected || isCorrectAnswer
-                        ? FontWeight.w700
-                        : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
+    );
+  }
+
+  Widget _circleNavButton(IconData icon, VoidCallback onTap) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 46.w, height: 46.w,
+      decoration: BoxDecoration(color: circleBlueGray, borderRadius: BorderRadius.circular(12.r)),
+      child: Icon(icon, color: const Color(0xFF1E293B), size: 24.sp),
+    ),
+  );
+
+  Widget _buildAnswerBox({required int index, required String label, required String answer, required int? userSelectedIndex, required int correctIndex}) {
+    final bool isUser = userSelectedIndex == index;
+    final bool isCorrect = correctIndex == index;
+    Color bg = Colors.white; Color border = Colors.grey.shade200; Color cBg = circleBlueGray; Color cText = const Color(0xFF1E293B); Color aText = Colors.black87;
+    if (isCorrect) { bg = correctBg; border = correctGreen; cBg = correctGreen; cText = Colors.white; aText = correctGreen; }
+    else if (isUser) { bg = wrongBg; border = wrongRed; cBg = wrongRed; cText = Colors.white; aText = wrongRed; }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 14.h),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: border, width: isCorrect || isUser ? 1.5 : 1.0)),
+      child: Row(children: [
+        Container(width: 38.w, height: 38.w, decoration: BoxDecoration(color: cBg, shape: BoxShape.circle), child: Center(child: Text(label, style: TextStyle(color: cText, fontWeight: FontWeight.bold, fontSize: 15.sp)))),
+        const SizedBox(width: 16),
+        Expanded(child: Text(answer, style: TextStyle(color: aText, fontSize: 15.sp, fontWeight: FontWeight.w600))),
+      ]),
     );
   }
 }

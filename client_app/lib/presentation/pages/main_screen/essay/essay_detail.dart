@@ -1,163 +1,300 @@
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/models/essay.model.dart';
+import 'package:client_app/logic/controllers/essay.controller.dart'; // Thêm dòng này để đọc state currentGroup
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EssayDetailPage extends ConsumerStatefulWidget {
-  final EssayModel essay;
-  const EssayDetailPage({super.key, required this.essay});
+  final List<EssayModel> essayList; 
+  final int initialIndex;
+
+  const EssayDetailPage({
+    super.key, 
+    required this.essayList, 
+    required this.initialIndex,
+  });
 
   @override
   ConsumerState<EssayDetailPage> createState() => _EssayDetailPageState();
 }
 
 class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
+  late PageController _pageController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: _currentIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Chỉ giữ lại view, không cần watch state chọn nữa
+    // Đọc trạng thái từ essayProvider để biết đang ở Tab "Cơ sở" hay "Chuyên môn"
+    final essayState = ref.watch(essayProvider);
+    String tagName = essayState.currentGroup.toLowerCase().contains("chuyên môn") 
+        ? "CHUYÊN MÔN" 
+        : "CƠ SỞ";
+
     return Scaffold(
-      backgroundColor: AppColor.appBackground,
+      backgroundColor: const Color(0xFFF1F5F9), // Nền xám nhạt
       appBar: AppBar(
-        backgroundColor: AppColor.appBackground,
+        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColor.textpriCol),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: const Text(
-          "Chi tiết câu hỏi",
-          style: TextStyle(
-            color: AppColor.textpriCol,
-            fontWeight: FontWeight.bold,
+        title: Column(
+          children: [
+            Text(
+              "Chi tiết câu hỏi",
+              style: TextStyle(
+                color: const Color(0xFF1E293B),
+                fontWeight: FontWeight.w800,
+                fontSize: 18.sp,
+              ),
+            ),
+            Text(
+              "CÂU ${_currentIndex + 1} / ${widget.essayList.length}",
+              style: TextStyle(
+                color: const Color(0xFF94A3B8),
+                fontWeight: FontWeight.w600,
+                fontSize: 12.sp,
+              ),
+            ),
+          ],
+        ),
+      ),
+      // --- NỘI DUNG VUỐT TRÁI PHẢI ---
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: widget.essayList.length,
+        onPageChanged: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        itemBuilder: (context, index) {
+          final essay = widget.essayList[index];
+          return _buildEssayContent(essay, tagName);
+        },
+      ),
+      // --- THANH ĐIỀU HƯỚNG PREV / NEXT BÊN DƯỚI ---
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        ),
+        child: SafeArea(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _navBtn(
+                "Prev", 
+                Icons.arrow_back_ios_new_rounded, 
+                _currentIndex > 0 ? () {
+                  _pageController.previousPage(
+                    duration: const Duration(milliseconds: 300), 
+                    curve: Curves.easeInOut,
+                  );
+                } : null,
+              ),
+              _navBtn(
+                "Next", 
+                Icons.arrow_forward_ios_rounded, 
+                _currentIndex < widget.essayList.length - 1 ? () {
+                  _pageController.nextPage(
+                    duration: const Duration(milliseconds: 300), 
+                    curve: Curves.easeInOut,
+                  );
+                } : null, 
+                isNext: true,
+              ),
+            ],
           ),
         ),
       ),
-      body: Column(
+    );
+  }
+
+  // --- HÀM VẼ NÚT PREV / NEXT Y HỆT BÊN EXAM PAGE ---
+  Widget _navBtn(String txt, IconData ic, VoidCallback? fn, {bool isNext = false}) {
+    bool isActive = fn != null;
+    return InkWell(
+      onTap: fn,
+      borderRadius: BorderRadius.circular(12.r),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFFD0DEE8) : Colors.grey.shade100, // Nền xanh lơ nhạt
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          children: [
+            if (!isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
+            if (!isNext) SizedBox(width: 6.w),
+            Text(
+              txt, 
+              style: TextStyle(
+                color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, 
+                fontWeight: FontWeight.bold, 
+                fontSize: 15.sp,
+              ),
+            ),
+            if (isNext) SizedBox(width: 6.w),
+            if (isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- HÀM VẼ NỘI DUNG TỪNG TRANG ---
+  Widget _buildEssayContent(EssayModel essay, String tagName) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // --- PHẦN NỘI DUNG CÂU HỎI ---
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: AppColor.priAppbar,
-                      borderRadius: BorderRadius.circular(15.r),
+          // 1. THẺ NỘI DUNG CÂU HỎI
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Tag Danh mục đã được sửa thành CƠ SỞ / CHUYÊN MÔN
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE0F2FE),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    tagName, // Sử dụng tagName lấy từ state
+                    style: TextStyle(
+                      color: const Color(0xFF0284C7),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.sp,
                     ),
-                    child: Column(
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                // Câu hỏi chính
+                Text(
+                  essay.content,
+                  style: TextStyle(
+                    fontSize: 17.sp,
+                    color: const Color(0xFF1E293B),
+                    fontWeight: FontWeight.w700,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          SizedBox(height: 20.h),
+
+          // 2. THẺ GỢI Ý
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(20.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.lightbulb_outline_rounded,
+                      color: const Color(0xFFEAB308),
+                      size: 24.sp,
+                    ),
+                    SizedBox(width: 10.w),
+                    Text(
+                      "Gợi ý",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF1E293B),
+                        fontSize: 18.sp,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 20.h),
+                
+                // Nội dung gợi ý (Gạch đầu dòng)
+                ...essay.keywords.map((key) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 16.h),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.essay.category.toUpperCase(),
-                          style: TextStyle(
-                            color: AppColor.buttonprimaryCol,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20.sp,
+                        Container(
+                          margin: EdgeInsets.only(top: 8.h),
+                          width: 8.w,
+                          height: 8.w,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF94A3B8), 
+                            shape: BoxShape.circle,
                           ),
                         ),
-                        SizedBox(height: 8.h),
-                        Text(
-                          widget.essay.content,
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            color: AppColor.textpriCol,
-                            fontWeight: FontWeight.w600,
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Text(
+                            key,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              color: const Color(0xFF475569),
+                              height: 1.6,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: 25.h),
-
-                  // --- DANH SÁCH CÁC Ý CHÍNH (DẠNG GẠCH ĐẦU DÒNG) ---
-                  Text(
-                    "DANH SÁCH Ý CHÍNH",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey[600],
-                      fontSize: 18.sp,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(15.r),
-                      border: Border.all(color: Colors.grey[200]!),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: widget.essay.keywords.map((key) {
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: 12.h),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "• ",
-                                style: TextStyle(
-                                  fontSize: 22.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColor.buttonprimaryCol,
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  key,
-                                  style: TextStyle(
-                                    fontSize: 16.sp,
-                                    color: AppColor.textpriCol,
-                                    height: 1.8,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  SizedBox(height: 30.h),
-                ],
-              ),
+                  );
+                }),
+              ],
             ),
           ),
-
-          // --- NÚT XÁC NHẬN DƯỚI CÙNG ---
-          Padding(
-            padding: EdgeInsets.all(16.w),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52.h,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColor.iconUnselected,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-                child: const Text(
-                  "XÁC NHẬN HỌC XONG",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          
+          SizedBox(height: 30.h),
         ],
       ),
     );

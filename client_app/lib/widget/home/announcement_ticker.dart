@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:client_app/logic/controllers/announcement.controller.dart';
-import 'package:client_app/logic/models/announcement.model.dart';
+import 'package:client_app/controllers/announcement.controller.dart';
+import 'package:client_app/models/announcement.model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:firebase_core/firebase_core.dart';

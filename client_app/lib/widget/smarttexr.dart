@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart'; // Dùng material thay vì cupertino để có DefaultTextStyle
-import '../core/tokens/app_color.dart';
-import '../logic/models/dictionary.model.dart';
-import '../core/utils/term_parser.dart';
+import '../config/themes/app_color.dart';
+import '../models/dictionary.model.dart';
+import '../utils/term_parser.dart';
 
 class SmartText extends StatelessWidget {
   final String text;

@@ -1,4 +1,4 @@
-import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/config/themes/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

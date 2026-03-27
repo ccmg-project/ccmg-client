@@ -1,5 +1,5 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/presentation/atoms/exam/examnumberbox.dart';
+import 'package:client_app/presentation/atoms/exam/numberbox.dart';
 import 'package:client_app/presentation/atoms/exam/statusBadge.dart';
 import 'package:client_app/presentation/molecules/exam_info.dart';
 import 'package:flutter/material.dart';

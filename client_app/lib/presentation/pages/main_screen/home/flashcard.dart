@@ -1,4 +1,4 @@
-import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/logic/controllers/flashcard.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/models/flashcard_set.model.dart';

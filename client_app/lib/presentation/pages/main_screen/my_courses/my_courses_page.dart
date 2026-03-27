@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../config/assets/app_vectors.dart';
+import '../../../atoms/assets/app_vectors.dart';
 
 class MyCoursesPage extends StatefulWidget {
   const MyCoursesPage({super.key});

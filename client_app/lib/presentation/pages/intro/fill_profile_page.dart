@@ -1,5 +1,5 @@
 import 'package:client_app/presentation/atoms/button/app_button.dart';
-import 'package:client_app/config/assets/app_images.dart';
+import 'package:client_app/presentation/atoms/assets/app_images.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/controllers/auth.controller.dart';

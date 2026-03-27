@@ -1,5 +1,5 @@
 import 'package:apptomate_custom_checkbox/apptomate_custom_checkbox.dart';
-import 'package:client_app/config/assets/app_icons.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/intro/fill_profile_page.dart';
 import 'package:client_app/presentation/pages/intro/signin_page.dart';

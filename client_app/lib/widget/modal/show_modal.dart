@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
-import 'package:client_app/config/assets/app_icons.dart';
-import 'package:client_app/config/assets/app_vectors.dart';
+// --- FIX: ĐÃ CẬP NHẬT ĐƯỜNG DẪN MỚI THEO NHÁNH FIX/STRUCTURE ---
+import 'package:client_app/presentation/atoms/assets/app_icons.dart'; 
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart'; 
+// ---------------------------------------------------------------
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -73,8 +73,9 @@ Future<void> showSuccessDialog(
 
   if (autoCloseAfter != null) {
     Future.delayed(autoCloseAfter, () {
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (navigator.canPop()) navigator.pop();
+      if (context.mounted) { 
+         Navigator.of(context, rootNavigator: true).pop();
+      }
     });
   }
 
@@ -199,11 +200,11 @@ Future<void> showRemoveBottomSheet(
   );
 }
 
-// --- POPUP THOÁT BÀI THI (Y HỆT HÌNH Screenshot 2026-03-25) ---
+// --- POPUP THOÁT BÀI THI ---
 Future<void> showBackModalExam(BuildContext context) async {
   await showDialog<void>(
     context: context,
-    barrierDismissible: true, // Cho phép bấm ra ngoài để đóng
+    barrierDismissible: true, 
     builder: (BuildContext dialogContext) {
       return Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -250,7 +251,7 @@ Future<void> showBackModalExam(BuildContext context) async {
   );
 }
 
-// --- POPUP NỘP BÀI (Y HỆT HÌNH Screenshot 2026-03-25) ---
+// --- POPUP NỘP BÀI ---
 Future<void> showSuccessModalExam(
   BuildContext context, {
   VoidCallback? onConfirm,
@@ -313,7 +314,7 @@ Future<void> showSuccessModalExam(
   );
 }
 
-// --- BOTTOM SHEET DANH SÁCH REVIEW (Y HỆT HÌNH image_7d1684.jpg) ---
+// --- BOTTOM SHEET DANH SÁCH CÂU HỎI LÚC REVIEW/LÀM BÀI ---
 Future<void> showListAnswerBottomSheet(
   BuildContext context, {
   required List<ListQuestion> questions,
@@ -356,11 +357,11 @@ Future<void> showListAnswerBottomSheet(
                     final userChoiceIdx = userChoiceStr != null ? int.tryParse(userChoiceStr) : null;
                     
                     // Nền dòng: Vàng nhạt (Đúng), Đỏ nhạt (Sai)
-                    Color rowBgColor = const Color(0xFFFFFBF0); // Vàng cam cực nhạt
+                    Color rowBgColor = const Color(0xFFFFFBF0); 
                     if (isReview && userChoiceIdx != null && userChoiceIdx != question.correctIndex) {
-                      rowBgColor = const Color(0xFFFFF0F0); // Đỏ nhạt
+                      rowBgColor = const Color(0xFFFFF0F0); 
                     } else if (!isReview) {
-                      rowBgColor = Colors.white; // Chế độ làm bài
+                      rowBgColor = Colors.white; 
                     }
 
                     return GestureDetector(
@@ -385,8 +386,6 @@ Future<void> showListAnswerBottomSheet(
                               ),
                             ),
                             const Spacer(),
-                            
-                            // 4 Vòng tròn A B C D (Mặc định trắng)
                             Row(
                               children: List.generate(4, (i) {
                                 final label = String.fromCharCode(65 + i);
@@ -398,10 +397,10 @@ Future<void> showListAnswerBottomSheet(
 
                                 if (isReview) {
                                   if (isCorrect) {
-                                    circleBg = const Color(0xFF22C55E); // Đúng -> Xanh lá
+                                    circleBg = const Color(0xFF22C55E); 
                                     textColor = Colors.white;
                                   } else if (isSelected) {
-                                    circleBg = const Color(0xFFEF4444); // Sai -> Đỏ
+                                    circleBg = const Color(0xFFEF4444); 
                                     textColor = Colors.white;
                                   }
                                 } else {
@@ -432,7 +431,6 @@ Future<void> showListAnswerBottomSheet(
                   },
                 ),
               ),
-              // Nút Đóng
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
                 child: InkWell(
@@ -618,9 +616,14 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(() {
-        if (_secondsToClose > 0) _secondsToClose--;
-        if (_totalSecondsLeft > 0) _totalSecondsLeft--;
-        else _closeAd();
+        if (_secondsToClose > 0) {
+           _secondsToClose--;
+        }
+        if (_totalSecondsLeft > 0) {
+           _totalSecondsLeft--;
+        } else {
+           _closeAd();
+        }
       });
     });
   }
@@ -668,7 +671,7 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
               child: Container(
                 margin: const EdgeInsets.only(bottom: 30),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(color: Colors.black.withOpacity(0.6), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

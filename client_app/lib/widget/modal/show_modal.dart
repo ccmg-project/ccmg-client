@@ -371,6 +371,15 @@ Future<void> showListAnswerBottomSheet(
       bool isReview = false,
       bool hideBookmark = false,
     }) async {
+
+  final double itemHeight = 70; // 👈 chỉnh nếu UI lệch
+
+  final ScrollController scrollController = ScrollController(
+    initialScrollOffset: currentQuestionIndex > 2
+        ? (currentQuestionIndex - 2) * itemHeight
+        : 0,
+  );
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -379,170 +388,197 @@ Future<void> showListAnswerBottomSheet(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) {
-      return StatefulBuilder(
-        builder: (context, setModalState) {
-          return DraggableScrollableSheet(
-            initialChildSize: 0.75,
-            maxChildSize: 0.95,
-            minChildSize: 0.5,
-            expand: false,
-            builder: (context, scrollController) {
-              return Column(
-                children: [
-                  const SizedBox(height: 12),
-                  Container(
-                    width: 40, height: 4,
-                    decoration: BoxDecoration(color: AppColor.gray300, borderRadius: BorderRadius.circular(10)),
-                  ),
-                  const SizedBox(height: 24),
+      return SizedBox(
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
 
-                  // Tiêu đề động tùy theo chế độ
-                  Text(
-                    isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColor.gray800),
-                  ),
-                  const SizedBox(height: 16),
+            // Thanh kéo
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColor.gray300,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
 
-                  Expanded(
-                    child: ListView.builder(
-                      controller: scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: questions.length,
-                      itemBuilder: (context, index) {
-                        final question = questions[index];
-                        final qId = question.id;
-                        final selectedIdx = userAnswers[qId];
-                        final isBookmarked = bookmarkedQuestions.contains(qId);
-                        final isCurrent = index == currentQuestionIndex;
+            const SizedBox(height: 24),
 
-                        // Logic màu nền
-                        Color rowBgColor = AppColor.backgroundPrimary;
-                        Color borderColor = isCurrent ? AppColor.brandPrimary : AppColor.gray200;
+            // Title
+            Text(
+              isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColor.gray800,
+              ),
+            ),
 
-                        if (isReview) {
-                          if (selectedIdx == null) {
-                            rowBgColor = AppColor.gray50;
-                          } else if (int.tryParse(selectedIdx) != question.correctIndex) {
-                            rowBgColor = AppColor.statusErrorBackground;
-                            if (isCurrent) borderColor = AppColor.statusErrorFill; // Viền đỏ nếu đang xem câu sai
-                          } else {
-                            rowBgColor = AppColor.statusSuccessBackground;
-                            if (isCurrent) borderColor = AppColor.statusSuccessFill; // Viền xanh nếu đang xem câu đúng
-                          }
-                        }
+            const SizedBox(height: 16),
 
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: rowBgColor,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: borderColor, width: isCurrent ? 1.8 : 1),
-                          ),
-                          child: Row(
-                            children: [
-                              hideBookmark
-                                ? const SizedBox(width: 48) // 👈 giữ khoảng trống như IconButton
-                                : IconButton(
-                                    icon: Icon(
-                                      isBookmarked
-                                          ? Icons.bookmark
-                                          : Icons.bookmark_border_rounded,
-                                      color: isBookmarked
-                                          ? AppColor.brandStar
-                                          : AppColor.gray400,
-                                    ),
-                                    onPressed: () {
-                                      setModalState(() => onToggleBookmark(qId));
-                                    },
-                                  ),
+            /// ================= LIST =================
+            Expanded(
+              child: ListView.builder(
+                controller: scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: questions.length,
+                itemExtent: itemHeight, // 👈 QUAN TRỌNG để scroll chuẩn
+                itemBuilder: (context, index) {
+                  final question = questions[index];
+                  final qId = question.id;
+                  final selectedIdx = userAnswers[qId];
+                  final isBookmarked = bookmarkedQuestions.contains(qId);
+                  final isCurrent = index == currentQuestionIndex;
 
-                              // 2. Phần nội dung chính (Click vào để nhảy câu)
-                              Expanded(
-                                child: InkWell(
-                                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(16)),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    onJumpToQuestion(index);
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                                    child: Row(
-                                      // Dùng spaceBetween ở đây để "Câu X" ở một bên và "A B C D" ở một bên
-                                      // NHƯNG cả hai cụm này đều sẽ thẳng hàng dọc
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        // Cố định độ rộng chữ "Câu X"
-                                        SizedBox(
-                                          width: 70, // Đủ rộng cho "Câu 100"
-                                          child: Text(
-                                            "Câu ${index + 1}",
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 18,
-                                              color: isCurrent ? (isReview ? AppColor.gray800 : AppColor.brandPrimary) : AppColor.gray800,
-                                            ),
-                                          ),
-                                        ),
+                  /// ====== COLOR LOGIC ======
+                  Color rowBgColor = AppColor.backgroundPrimary;
+                  Color borderColor =
+                  isCurrent ? AppColor.brandPrimary : AppColor.gray200;
 
-                                        // Cụm hiển thị trạng thái A B C D
-                                        // Không dùng Expanded ở đây nữa để nó không tự co giãn bậy bạ
-                                        Expanded(
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                            children: List.generate(4, (i) {
-                                              return _buildAnswerButton(
-                                                label: String.fromCharCode(65 + i),
-                                                index: i,
-                                                userSelectedIndex: selectedIdx,
-                                                correctIndex: question.correctIndex,
-                                                isReview: isReview,
-                                              );
-                                            }),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                  if (isReview) {
+                    if (selectedIdx == null) {
+                      rowBgColor = AppColor.gray50;
+                    } else if (int.tryParse(selectedIdx) !=
+                        question.correctIndex) {
+                      rowBgColor = AppColor.statusErrorBackground;
+                      if (isCurrent) {
+                        borderColor = AppColor.statusErrorFill;
+                      }
+                    } else {
+                      rowBgColor = AppColor.statusSuccessBackground;
+                      if (isCurrent) {
+                        borderColor = AppColor.statusSuccessFill;
+                      }
+                    }
+                  }
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: rowBgColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: borderColor,
+                        width: isCurrent ? 1.8 : 1,
+                      ),
                     ),
-                  ),
+                    child: Row(
+                      children: [
+                        /// ===== BOOKMARK =====
+                        if (!hideBookmark)
+                          IconButton(
+                            icon: Icon(
+                              isBookmarked
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_border_rounded,
+                              color: isBookmarked
+                                  ? AppColor.brandStar
+                                  : AppColor.gray400,
+                            ),
+                            onPressed: () {
+                              onToggleBookmark(qId);
+                            },
+                          )
+                        else
+                          const SizedBox(width: 48),
 
-                  // Nút đóng
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-                    child: InkWell(
-                      onTap: () => Navigator.pop(context),
-                      borderRadius: BorderRadius.circular(30),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          color: AppColor.gray100,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Center(
-                          child: Text(
-                            isReview ? "ĐÓNG" : "QUAY LẠI LÀM BÀI",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppColor.gray800,
+                        /// ===== CONTENT =====
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: const BorderRadius.horizontal(
+                              right: Radius.circular(16),
+                            ),
+                            onTap: () {
+                              Navigator.pop(context);
+                              onJumpToQuestion(index);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 8,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  /// Câu X
+                                  SizedBox(
+                                    width: 70,
+                                    child: Text(
+                                      "Câu ${index + 1}",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 18,
+                                        color: isCurrent
+                                            ? (isReview
+                                            ? AppColor.gray800
+                                            : AppColor.brandPrimary)
+                                            : AppColor.gray800,
+                                      ),
+                                    ),
+                                  ),
+
+                                  /// A B C D
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                      children: List.generate(4, (i) {
+                                        return _buildAnswerButton(
+                                          label:
+                                          String.fromCharCode(65 + i),
+                                          index: i,
+                                          userSelectedIndex: selectedIdx,
+                                          correctIndex:
+                                          question.correctIndex,
+                                          isReview: isReview,
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            /// ================= BUTTON =================
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    color: AppColor.gray100,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Center(
+                    child: Text(
+                      isReview ? "ĐÓNG" : "QUAY LẠI LÀM BÀI",
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColor.gray800,
                       ),
                     ),
-                  )
-                ],
-              );
-            },
-          );
-        },
+                  ),
+                ),
+              ),
+            )
+          ],
+        ),
       );
     },
   );

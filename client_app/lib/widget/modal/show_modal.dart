@@ -1,8 +1,6 @@
 import 'dart:async';
-// --- FIX: ĐÃ CẬP NHẬT ĐƯỜNG DẪN MỚI THEO NHÁNH FIX/STRUCTURE ---
 import 'package:client_app/presentation/atoms/assets/app_icons.dart'; 
-import 'package:client_app/presentation/atoms/assets/app_vectors.dart'; 
-// ---------------------------------------------------------------
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -314,136 +312,235 @@ Future<void> showSuccessModalExam(
   );
 }
 
-// --- BOTTOM SHEET DANH SÁCH CÂU HỎI LÚC REVIEW/LÀM BÀI ---
+Widget _buildAnswerButton({
+  required String label,
+  required int index,
+  required String? userSelectedIndex,
+  required int correctIndex,
+  required bool isReview,
+}) {
+  // --- MÀU SẮC THEO BẢNG MÀU BRAND ---
+  Color bgColor = AppColor.answerUnselectedCircle; // C8D9E6
+  Color textColor = AppColor.gray800; // 1E293B
+
+  if (isReview) {
+    // --- CHẾ ĐỘ XEM LẠI ---
+    if (index == correctIndex) {
+      bgColor = AppColor.statusSuccessFill; // Đúng -> Xanh lá
+      textColor = AppColor.textWhite;
+    } else if (userSelectedIndex == index.toString()) {
+      bgColor = AppColor.statusErrorFill; // Chọn sai -> Đỏ
+      textColor = AppColor.textWhite;
+    }
+  } else {
+    // --- CHẾ ĐỘ ĐANG LÀM BÀI ---
+    if (userSelectedIndex == index.toString()) {
+      bgColor = AppColor.brandPrimary; // Đã chọn -> Navy đậm
+      textColor = AppColor.textWhite;
+    }
+  }
+
+  return Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: bgColor,
+    ),
+    child: Center(
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: textColor,
+        ),
+      ),
+    ),
+  );
+}
+
 Future<void> showListAnswerBottomSheet(
-  BuildContext context, {
-  required List<ListQuestion> questions,
-  required Map<String, String?> userAnswers,
-  required int currentQuestionIndex,
-  required Set<int> flaggedQuestions,
-  required Function(int index) onJumpToQuestion,
-  bool isReview = false,
-}) async {
+    BuildContext context, {
+      required List<ListQuestion> questions,
+      required Map<String, String?> userAnswers,
+      required int currentQuestionIndex,
+      required Set<String> bookmarkedQuestions,
+      required Function(int index) onJumpToQuestion,
+      required Function(String qId) onToggleBookmark,
+      bool isReview = false,
+      bool hideBookmark = false,
+    }) async {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColor.backgroundPrimary,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) {
-      return DraggableScrollableSheet(
-        initialChildSize: 0.7,
-        maxChildSize: 0.9,
-        minChildSize: 0.4,
-        expand: false,
-        builder: (context, scrollController) {
-          return Column(
-            children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10)),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.builder(
-                  controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: questions.length,
-                  itemBuilder: (context, index) {
-                    final question = questions[index];
-                    final userChoiceStr = userAnswers[question.id];
-                    final userChoiceIdx = userChoiceStr != null ? int.tryParse(userChoiceStr) : null;
-                    
-                    // Nền dòng: Vàng nhạt (Đúng), Đỏ nhạt (Sai)
-                    Color rowBgColor = const Color(0xFFFFFBF0); 
-                    if (isReview && userChoiceIdx != null && userChoiceIdx != question.correctIndex) {
-                      rowBgColor = const Color(0xFFFFF0F0); 
-                    } else if (!isReview) {
-                      rowBgColor = Colors.white; 
-                    }
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          return DraggableScrollableSheet(
+            initialChildSize: 0.75,
+            maxChildSize: 0.95,
+            minChildSize: 0.5,
+            expand: false,
+            builder: (context, scrollController) {
+              return Column(
+                children: [
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 40, height: 4,
+                    decoration: BoxDecoration(color: AppColor.gray300, borderRadius: BorderRadius.circular(10)),
+                  ),
+                  const SizedBox(height: 24),
 
-                    return GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                        onJumpToQuestion(index);
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: rowBgColor,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 60,
-                              child: Text(
-                                "Câu ${index + 1}",
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+                  // Tiêu đề động tùy theo chế độ
+                  Text(
+                    isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColor.gray800),
+                  ),
+                  const SizedBox(height: 16),
+
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: questions.length,
+                      itemBuilder: (context, index) {
+                        final question = questions[index];
+                        final qId = question.id;
+                        final selectedIdx = userAnswers[qId];
+                        final isBookmarked = bookmarkedQuestions.contains(qId);
+                        final isCurrent = index == currentQuestionIndex;
+
+                        // Logic màu nền
+                        Color rowBgColor = AppColor.backgroundPrimary;
+                        Color borderColor = isCurrent ? AppColor.brandPrimary : AppColor.gray200;
+
+                        if (isReview) {
+                          if (selectedIdx == null) {
+                            rowBgColor = AppColor.gray50;
+                          } else if (int.tryParse(selectedIdx) != question.correctIndex) {
+                            rowBgColor = AppColor.statusErrorBackground;
+                            if (isCurrent) borderColor = AppColor.statusErrorFill; // Viền đỏ nếu đang xem câu sai
+                          } else {
+                            rowBgColor = AppColor.statusSuccessBackground;
+                            if (isCurrent) borderColor = AppColor.statusSuccessFill; // Viền xanh nếu đang xem câu đúng
+                          }
+                        }
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: rowBgColor,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: borderColor, width: isCurrent ? 1.8 : 1),
+                          ),
+                          child: Row(
+                            children: [
+                              hideBookmark
+                                ? const SizedBox(width: 48) // 👈 giữ khoảng trống như IconButton
+                                : IconButton(
+                                    icon: Icon(
+                                      isBookmarked
+                                          ? Icons.bookmark
+                                          : Icons.bookmark_border_rounded,
+                                      color: isBookmarked
+                                          ? AppColor.brandStar
+                                          : AppColor.gray400,
+                                    ),
+                                    onPressed: () {
+                                      setModalState(() => onToggleBookmark(qId));
+                                    },
+                                  ),
+
+                              // 2. Phần nội dung chính (Click vào để nhảy câu)
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(16)),
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    onJumpToQuestion(index);
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                                    child: Row(
+                                      // Dùng spaceBetween ở đây để "Câu X" ở một bên và "A B C D" ở một bên
+                                      // NHƯNG cả hai cụm này đều sẽ thẳng hàng dọc
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        // Cố định độ rộng chữ "Câu X"
+                                        SizedBox(
+                                          width: 70, // Đủ rộng cho "Câu 100"
+                                          child: Text(
+                                            "Câu ${index + 1}",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 18,
+                                              color: isCurrent ? (isReview ? AppColor.gray800 : AppColor.brandPrimary) : AppColor.gray800,
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Cụm hiển thị trạng thái A B C D
+                                        // Không dùng Expanded ở đây nữa để nó không tự co giãn bậy bạ
+                                        Expanded(
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                            children: List.generate(4, (i) {
+                                              return _buildAnswerButton(
+                                                label: String.fromCharCode(65 + i),
+                                                index: i,
+                                                userSelectedIndex: selectedIdx,
+                                                correctIndex: question.correctIndex,
+                                                isReview: isReview,
+                                              );
+                                            }),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  // Nút đóng
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(30),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        decoration: BoxDecoration(
+                          color: AppColor.gray100,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Center(
+                          child: Text(
+                            isReview ? "ĐÓNG" : "QUAY LẠI LÀM BÀI",
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColor.gray800,
                             ),
-                            const Spacer(),
-                            Row(
-                              children: List.generate(4, (i) {
-                                final label = String.fromCharCode(65 + i);
-                                bool isCorrect = isReview && (i == question.correctIndex);
-                                bool isSelected = userChoiceIdx == i;
-
-                                Color circleBg = Colors.white;
-                                Color textColor = Colors.black87;
-
-                                if (isReview) {
-                                  if (isCorrect) {
-                                    circleBg = const Color(0xFF22C55E); 
-                                    textColor = Colors.white;
-                                  } else if (isSelected) {
-                                    circleBg = const Color(0xFFEF4444); 
-                                    textColor = Colors.white;
-                                  }
-                                } else {
-                                  circleBg = const Color(0xFFE2E8F0);
-                                  if (isSelected) {
-                                    circleBg = const Color(0xFF1E3365);
-                                    textColor = Colors.white;
-                                  }
-                                }
-
-                                return Container(
-                                  margin: const EdgeInsets.only(left: 12),
-                                  width: 32, height: 32,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: circleBg,
-                                  ),
-                                  child: Center(
-                                    child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textColor)),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
-                child: InkWell(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(30)),
-                    child: const Center(child: Text("Đóng", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black54))),
-                  ),
-                ),
-              )
-            ],
+                    ),
+                  )
+                ],
+              );
+            },
           );
         },
       );

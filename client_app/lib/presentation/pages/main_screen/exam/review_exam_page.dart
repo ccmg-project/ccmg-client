@@ -13,6 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/logic/providers/remote_config_provider.dart';
+import 'package:dotted_border/dotted_border.dart';
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
@@ -128,168 +129,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     }
   }
 
-  void _showQuestionsSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-          ),
-          child: DraggableScrollableSheet(
-            initialChildSize: 0.75,
-            maxChildSize: 0.95,
-            minChildSize: 0.5,
-            expand: false,
-            builder: (context, scrollController) {
-              return Column(
-                children: [
-                  SizedBox(height: 12.h),
-                  Container(width: 45.w, height: 5.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10.r))),
-                  SizedBox(height: 20.h),
-                  Text("Danh sách câu hỏi", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800, color: const Color(0xFF1E293B))),
-                  SizedBox(height: 20.h),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: scrollController,
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      itemCount: _questions.length,
-                      itemBuilder: (context, index) {
-                        final q = _questions[index];
-                        final selectedIdxStr = widget.userAnswers[q.id];
-                        final userIdx = selectedIdxStr != null ? int.tryParse(selectedIdxStr) : null;
 
-                        final bool isAnswered = userIdx != null;
-                        final bool isCorrect = isAnswered && userIdx == q.correctIndex;
-                        final bool isWrong = isAnswered && userIdx != q.correctIndex;
-                        final bool isCurrent = index == _currentQuestionIndex;
-
-                        Color rowBgColor = Colors.white;
-                        Color rowBorderColor = const Color(0xFFF1F5F9);
-                        if (isCurrent) {
-                          rowBgColor = const Color(0xFFFEF3C7);
-                          rowBorderColor = const Color(0xFFFBBF24);
-                        } else if (isCorrect) {
-                          rowBgColor = const Color(0xFFF0FDF4);
-                          rowBorderColor = const Color(0xFF22C55E);
-                        } else if (isWrong) {
-                          rowBgColor = const Color(0xFFFEF2F2);
-                          rowBorderColor = const Color(0xFFEF4444);
-                        }
-
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _currentQuestionIndex = index;
-                              _showExplanation = false;
-                            });
-                            Navigator.pop(context);
-                          },
-                          child: Container(
-                            margin: EdgeInsets.only(bottom: 12.h),
-                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                            decoration: BoxDecoration(
-                              color: rowBgColor,
-                              borderRadius: BorderRadius.circular(16.r),
-                              border: Border.all(color: rowBorderColor, width: 1.5),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  isCurrent ? Icons.bookmark : Icons.bookmark_border_rounded, 
-                                  color: isCurrent ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1), 
-                                  size: 24.sp,
-                                ),
-                                SizedBox(width: 12.w),
-                                SizedBox(
-                                  width: 55.w,
-                                  child: Text(
-                                    "Câu ${index + 1}",
-                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.sp, color: const Color(0xFF1E293B)),
-                                  ),
-                                ),
-                                SizedBox(width: 8.w),
-                                ...List.generate(4, (i) {
-                                  final label = String.fromCharCode(65 + i);
-                                  bool isCorrectOpt = i == q.correctIndex;
-                                  bool isSelected = i == userIdx;
-
-                                  Color circleBg = circleBlueGray;
-                                  Color textColor = const Color(0xFF1E293B);
-                                  Color borderCol = Colors.transparent;
-
-                                  if (isCorrectOpt) {
-                                    circleBg = correctGreen;
-                                    textColor = Colors.white;
-                                    borderCol = correctGreen;
-                                  } else if (isSelected && !isCorrectOpt) {
-                                    circleBg = wrongRed;
-                                    textColor = Colors.white;
-                                    borderCol = wrongRed;
-                                  }
-
-                                  return Container(
-                                    margin: EdgeInsets.only(right: 12.w), 
-                                    width: 38.w,
-                                    height: 38.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: circleBg,
-                                      border: borderCol != Colors.transparent ? Border.all(color: borderCol, width: 1.2) : null,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        label, 
-                                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: textColor),
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 30.h),
-                    child: InkWell(
-                      onTap: () => Navigator.pop(context),
-                      borderRadius: BorderRadius.circular(30.r),
-                      child: Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        decoration: BoxDecoration(
-                          color: circleBlueGray, 
-                          borderRadius: BorderRadius.circular(30.r),
-                        ),
-                        child: Center(
-                          child: Text(
-                            "ĐÓNG",
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF1E293B),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                ],
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +184,29 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
                 child: Text(currentQuestion.content, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
               ),
+              if (userSelectedIndex == null)
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.orange),
+                  ),
+                  child: Row(
+                    children: const [
+                      Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                      SizedBox(width: 8),
+                      Text(
+                        "Bạn chưa chọn đáp án cho câu này",
+                        style: TextStyle(
+                          color: Colors.orange,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (_showExplanation)
                 Container(
                   margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
@@ -369,11 +232,31 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _navBtn("Prev", Icons.arrow_back_ios_new_rounded, _currentQuestionIndex > 0 ? _goToPreviousQuestion : null),
-              Row(children: [
-                _circleNavButton(Icons.list_rounded, _showQuestionsSheet),
-                const SizedBox(width: 12),
-                _circleNavButton(Icons.bookmark_border_rounded, () {}),
-              ]),
+              Row(
+                children: [
+                  // NÚT LIST: Gọi hàm showListAnswerBottomSheet
+                  _circleNavButton(Icons.list_rounded, () {
+                    showListAnswerBottomSheet(
+                      context,
+                      questions: _questions,
+                      userAnswers: widget.userAnswers,
+                      currentQuestionIndex: _currentQuestionIndex,
+                      bookmarkedQuestions: {}, // Truyền Set rỗng vì Review không cần bookmark
+                      isReview: true,        // Bật chế độ Review để hiện màu Đúng/Sai
+                      hideBookmark: true,   // Ẩn nút Bookmark
+                      onJumpToQuestion: (index) {
+                        setState(() {
+                          _currentQuestionIndex = index;
+                          _showExplanation = false;
+                        });
+                      },
+                      onToggleBookmark: (qId) {
+                        // Để trống vì không cần xử lý bookmark trong trang Review
+                      },
+                    );
+                  }),
+                ],
+              ),
               _navBtn("Next", Icons.arrow_forward_ios_rounded, _currentQuestionIndex < _questions.length - 1 ? _goToNextQuestion : null, isNext: true),
             ],
           ),

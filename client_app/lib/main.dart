@@ -87,7 +87,7 @@ class AuthChecker extends StatelessWidget {
         }
 
         if (snapshot.hasData) {
-          return const ExamCardPreviewPage();
+          return const MainScreen();
         } else {
           return const LoginForm();
         }

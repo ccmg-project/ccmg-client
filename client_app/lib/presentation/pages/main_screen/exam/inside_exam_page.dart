@@ -119,140 +119,6 @@ class _InsideExamPageState extends State<InsideExamPage> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  void _showQuestionsSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.75,
-          maxChildSize: 0.95,
-          minChildSize: 0.5,
-          expand: false,
-          builder: (context, scrollController) {
-            return Column(
-              children: [
-                const SizedBox(height: 12),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10)),
-                ),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: ListView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: _questions.length,
-                    itemBuilder: (context, index) {
-                      final qId = _questions[index].id;
-                      final selectedIdx = _userAnswers[qId];
-                      final isBookmarked = _bookmarkedQuestions.contains(qId);
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() => _currentQuestionIndex = index);
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.grey.shade200, width: 1.2), 
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Icon(
-                                isBookmarked ? Icons.bookmark : Icons.bookmark_border_rounded,
-                                color: isBookmarked ? bookmarkYellow : Colors.grey.shade400,
-                                size: 24,
-                              ),
-                              const SizedBox(width: 14), 
-                              SizedBox(
-                                width: 65,
-                                child: Text(
-                                  "Câu ${index + 1}",
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800, 
-                                    fontSize: 16, 
-                                    color: Color(0xFF1E293B)
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              ...List.generate(4, (i) {
-                                final label = String.fromCharCode(65 + i);
-                                final isThisSelected = selectedIdx == i.toString();
-
-                                return Container(
-                                  margin: const EdgeInsets.only(right: 12),
-                                  width: 38,
-                                  height: 38,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isThisSelected ? primaryNavy : circleBlueGray, 
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      label,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                        color: isThisSelected ? Colors.white : const Color(0xFF1E293B),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
-                  child: InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(30),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      decoration: BoxDecoration(
-                        color: circleBlueGray, 
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          "QUAY LẠI LÀM BÀI",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1E293B),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
@@ -388,27 +254,63 @@ class _InsideExamPageState extends State<InsideExamPage> {
                   ),
                 ),
               ),
-              
+
               Row(
                 children: [
                   // Nút List
-                  _circleNavButton(Icons.list_rounded, _showQuestionsSheet),
+                  _circleNavButton(
+                    Icons.list_rounded,
+                        () {
+                      // Giữ nguyên logic mở Bottom Sheet
+                      showListAnswerBottomSheet(
+                        context,
+                        questions: _questions,
+                        userAnswers: _userAnswers,
+                        currentQuestionIndex: _currentQuestionIndex,
+                        bookmarkedQuestions: _bookmarkedQuestions,
+                        onJumpToQuestion: (index) {
+                          setState(() => _currentQuestionIndex = index);
+                        },
+                        onToggleBookmark: (qId) {
+                          setState(() {
+                            if (_bookmarkedQuestions.contains(qId)) {
+                              _bookmarkedQuestions.remove(qId);
+                            } else {
+                              _bookmarkedQuestions.add(qId);
+                            }
+                          });
+                        },
+                        isReview: false,
+                      );
+                    },
+                    // Nếu hàm _circleNavButton hỗ trợ đổi màu, truyền màu vào đây
+                    // Ví dụ: color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : circleBlueGray,
+                  ),
+
                   const SizedBox(width: 12),
-                  // Nút Bookmark
+
+                  // Bookmark
                   GestureDetector(
                     onTap: () {
                       setState(() {
-                        if (isCurrentBookmarked) _bookmarkedQuestions.remove(currentQuestion.id);
-                        else _bookmarkedQuestions.add(currentQuestion.id);
+                        // currentQuestion.id là ID của câu hỏi hiện tại bạn đang xem
+                        if (isCurrentBookmarked) {
+                          _bookmarkedQuestions.remove(currentQuestion.id);
+                        } else {
+                          _bookmarkedQuestions.add(currentQuestion.id);
+                        }
                       });
                     },
                     child: Container(
-                      width: 46, height: 46,
+                      width: 46,
+                      height: 46,
                       decoration: BoxDecoration(
-                        color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : circleBlueGray, 
+                        // Đổi màu nền khi được bookmark
+                        color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : circleBlueGray,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
+                        // Đổi Icon từ rỗng sang đầy khi được bookmark
                         isCurrentBookmarked ? Icons.bookmark : Icons.bookmark_border_rounded,
                         color: isCurrentBookmarked ? bookmarkYellow : const Color(0xFF1E293B),
                         size: 24,

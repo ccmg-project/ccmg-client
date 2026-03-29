@@ -28,7 +28,7 @@ class ProfilePage extends StatelessWidget {
           title: Text(
             "Tài khoản",
             style: TextStyle(
-              fontSize: 20.sp,
+              fontSize: 25.sp,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
@@ -72,7 +72,7 @@ class ProfilePage extends StatelessWidget {
           return ListView(
             padding: EdgeInsets.only(bottom: 30.h),
             children: [
-              SizedBox(height: 20.h),
+              SizedBox(height: 15.h),
 
               // Avatar
               Center(
@@ -83,12 +83,20 @@ class ProfilePage extends StatelessWidget {
                     color: Colors.white,
                   ),
                   child: CircleAvatar(
-                    radius: 50.r,
+                    radius: 70.r,
                     backgroundColor: AppColor.avatarCircleBackground,//const Color(0xFFDCE6F1), // Màu xanh nhạt
-                    child: Icon(
-                      Icons.person_outline,
-                      size: 45.sp,
-                      color: const Color(0xFF4A657A), // Màu xanh đậm
+                    // child: Icon(
+                    //   Icons.person_outline,
+                    //   size: 70.sp,
+                    //   color: const Color(0xFF4A657A), // Màu xanh đậm
+                    // ),
+                    child: Text(
+                        initial,
+                        style: TextStyle(
+                          fontSize: 70.sp, // Bạn có thể chỉnh lại size cho vừa vặn với hình tròn
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF4A657A), // Màu chữ giống màu icon cũ
+                        ),
                     ),
                   ),
                 ),

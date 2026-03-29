@@ -44,13 +44,13 @@ class ProfileAvatar extends StatelessWidget {
                   backgroundColor: Colors.white,
                   child: CircleAvatar(
                     radius: 50.r,
-                    backgroundColor: AppColor.primaryBlue.withValues(alpha: 0.1),
+                    backgroundColor: AppColor.avatarCircleBackground,
                     child: Text(
                       _getInitial(),
                       style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E293B),
+                        color: Color(0xFF4A657A),
                       ),
                     ),
                   ),

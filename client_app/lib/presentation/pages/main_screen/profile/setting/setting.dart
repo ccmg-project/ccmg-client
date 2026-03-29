@@ -128,7 +128,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.priAppbar, // Nền sáng nhẹ cho hiện đại
+      backgroundColor: AppColor.appBackground, // Nền sáng nhẹ cho hiện đại
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarIconBrightness: Brightness.dark,

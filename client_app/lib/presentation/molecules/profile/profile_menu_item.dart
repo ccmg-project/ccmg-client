@@ -25,7 +25,7 @@ class ProfileTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(30.r), // Bo tròn thành viên thuốc
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+        contentPadding: EdgeInsets.only(left: 6.w, right: 16.w, top: 4.h, bottom: 4.h),
         leading: Container(
           padding: EdgeInsets.all(12.w),
           decoration: const BoxDecoration(

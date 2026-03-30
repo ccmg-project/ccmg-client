@@ -36,6 +36,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: Colors.white,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -79,6 +80,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      color: Colors.white,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => onChanged(!value), // Cho phép tap toàn bộ tile
@@ -94,7 +96,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                 ),
                 child: Icon(
                   icon,
-                  color: value ? primaryBlue : Color(0xff4A708B),
+                  color: value ? primaryBlue : AppColor.brandSecondary,
                   size: 24,
                 ),
               ),
@@ -128,7 +130,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.priAppbar, // Nền sáng nhẹ cho hiện đại
+      backgroundColor: AppColor.appBackground, // Nền sáng nhẹ cho hiện đại
       appBar: AppBar(
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarIconBrightness: Brightness.dark,

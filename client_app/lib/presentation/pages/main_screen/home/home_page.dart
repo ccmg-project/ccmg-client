@@ -4,10 +4,12 @@ import 'package:client_app/logic/controllers/course.controller.dart';
 import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/logic/models/course.model.dart';
 import 'package:client_app/logic/models/topic.model.dart';
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:marquee/marquee.dart';
 
 class HomePage extends StatefulWidget {
@@ -95,6 +97,54 @@ class _HomePageState extends State<HomePage> {
                             _buildPromotionBanner(),
                             SizedBox(height: 15.h),
                             _buildMainFeatureSlider(),
+                            SizedBox(
+                              child: GridView.count(
+                                shrinkWrap: true,
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1,
+                                physics: const NeverScrollableScrollPhysics(), // Tắt scroll của gridview
+                                children: [
+                                  _buildItem(
+                                    icon: AppVector.iconExam,
+                                    title: "Trắc nghiệm",
+                                    iconColor: Colors.blue,
+                                    bgColor: Colors.blue.withOpacity(0.2),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconEssay,
+                                    title: "Tự luận",
+                                    iconColor: Colors.green,
+                                    bgColor: Colors.green.withOpacity(0.2),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconOclock,
+                                    title: "Lịch sử",
+                                    iconColor: Colors.orange,
+                                    bgColor: Colors.orange.withOpacity(0.2),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconHelp,
+                                    title: "Hỗ trợ",
+                                    iconColor: Colors.purple,
+                                    bgColor: Colors.purple.withOpacity(0.2),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconWrong,
+                                    title: "Câu sai",
+                                    iconColor: Colors.red,
+                                    bgColor: Colors.red.withOpacity(0.2),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconTag,
+                                    title: "Đánh dấu",
+                                    iconColor: Colors.blueGrey,
+                                    bgColor: Colors.blueGrey.withOpacity(0.2),
+                                  ),
+                                ],
+                              ),
+                            ),
                             SizedBox(height: 20.h),
                             _buildSectionHeader(),
                             SizedBox(height: 15.h),
@@ -203,18 +253,16 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Slider
   Widget _buildMainFeatureSlider() {
-    // Danh sách hình ảnh mẫu
     final List<String> bannerImages = [
       'https://img.freepik.com/free-vector/online-exam-concept-illustration_114360-6345.jpg',
       'https://img.freepik.com/free-vector/learning-concept-illustration_114360-1103.jpg',
       'https://img.freepik.com/free-vector/education-technology-concept_114360-5621.jpg',
     ];
 
-    return Column(
+    return Stack( // Dùng Stack để chồng các lớp lên nhau
       children: [
-        // Banner Carousel
+        // 1. Lớp dưới cùng: CarouselSlider
         CarouselSlider(
           options: CarouselOptions(
             height: 160.h,
@@ -242,28 +290,82 @@ class _HomePageState extends State<HomePage> {
           }).toList(),
         ),
 
-        SizedBox(height: 12.h),
-
-        // Animated Indicator
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: bannerImages.asMap().entries.map((entry) {
-            bool isSelected = _currentBannerIndex == entry.key;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: isSelected ? 22.w : 8.w, // Dài ra khi active
-              height: 8.w,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColor.buttonPrimary
-                    : AppColor.buttonPrimary.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            );
-          }).toList(),
+        // 2. Lớp trên: Animated Indicator
+        Positioned(
+          bottom: 10.h, // Cách đáy slider 10 đơn vị
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: bannerImages.asMap().entries.map((entry) {
+              bool isSelected = _currentBannerIndex == entry.key;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: isSelected ? 22.w : 8.w,
+                height: 8.w,
+                decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColor.buttonPrimary
+                        : Colors.white.withOpacity(0.5), // Đổi sang màu trắng cho dễ nhìn trên nền ảnh
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [ // Thêm đổ bóng nhẹ để nổi bật trên ảnh
+                      if(isSelected) BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                      )
+                    ]
+                ),
+              );
+            }).toList(),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildItem({
+    required String icon,
+    required String title,
+    required Color iconColor,
+    required Color bgColor,
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColor.backgroundPrimary,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SvgPicture.asset(
+                icon as String,
+                colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                width: 26,
+                height: 26,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

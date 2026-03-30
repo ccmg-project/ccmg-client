@@ -23,4 +23,6 @@ class AppVector {
   static const String iconPayments = '${base}icon_payments$format';
   static const String iconCall = '${base}icon_call$format';
   static const String iconForum = '${base}icon_forum$format';
+  static const String iconWrong = '${base}icon_wrong$format';
+  static const String iconHelp = '${base}icon_help$format';
 }

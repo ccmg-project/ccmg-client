@@ -2,6 +2,7 @@ import 'package:client_app/logic/models/user.model.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/edit_profile/edit_profile.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/setting/setting.dart';
+import 'package:client_app/presentation/pages/main_screen/profile/language/language.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -183,6 +184,14 @@ class ProfilePage extends StatelessWidget {
                   ProfileTile(
                     icon: Icons.translate,
                     title: 'Ngôn ngữ',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LanguageSettingsPage(),
+                        ),
+                      );
+                    },
                   ),
                   ProfileTile(
                     icon: Icons.description,

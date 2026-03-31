@@ -46,6 +46,8 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   List<ListQuestion> _questions = [];
   List<DictionaryTerm> _dictionary = [];
 
+  final PageController _pageController = PageController(); // lướt trang
+
   static const Color correctGreen = Color(0xFF22C55E);
   static const Color correctBg = Color(0xFFF0FDF4); 
   static const Color wrongRed = Color(0xFFEF4444);
@@ -58,6 +60,12 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
   void initState() {
     super.initState();
     _dataFuture = _loadInitialData();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Future<Map<String, dynamic>> _loadInitialData() async {
@@ -84,23 +92,23 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
     );
   }
 
-  void _goToNextQuestion() {
-    if (_currentQuestionIndex < _questions.length - 1) {
-      setState(() {
-        _currentQuestionIndex++;
-        _showExplanation = false; 
-      });
-    }
-  }
+  // void _goToNextQuestion() {
+  //   if (_currentQuestionIndex < _questions.length - 1) {
+  //     setState(() {
+  //       _currentQuestionIndex++;
+  //       _showExplanation = false;
+  //     });
+  //   }
+  // }
 
-  void _goToPreviousQuestion() {
-    if (_currentQuestionIndex > 0) {
-      setState(() {
-        _currentQuestionIndex--;
-        _showExplanation = false;
-      });
-    }
-  }
+  // void _goToPreviousQuestion() {
+  //   if (_currentQuestionIndex > 0) {
+  //     setState(() {
+  //       _currentQuestionIndex--;
+  //       _showExplanation = false;
+  //     });
+  //   }
+  // }
 
   void _onLightbulbTapped(ListQuestion currentQuestion) {
     if (_showExplanation) {
@@ -151,9 +159,9 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   Widget _buildReviewContent(BuildContext context) {
     if (_questions.isEmpty) return const SizedBox();
-    final currentQuestion = _questions[_currentQuestionIndex];
-    final String? selectedIndexStr = widget.userAnswers[currentQuestion.id];
-    final int? userSelectedIndex = selectedIndexStr != null ? int.tryParse(selectedIndexStr) : null;
+    // final currentQuestion = _questions[_currentQuestionIndex];
+    // final String? selectedIndexStr = widget.userAnswers[currentQuestion.id];
+    // final int? userSelectedIndex = selectedIndexStr != null ? int.tryParse(selectedIndexStr) : null;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -163,66 +171,143 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
         title: const Text("Chi tiết bài làm", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: PageView.builder(
+          controller: _pageController,
+          itemCount: _questions.length,
+          onPageChanged: (index) {
+            setState(() {
+              _currentQuestionIndex = index;
+              _showExplanation = false; // Tự động đóng phần giải thích khi sang câu khác
+            });
+          },
+          itemBuilder: (context, index) {
+            final question = _questions[index];
+            final String? selectedIndexStr = widget.userAnswers[question.id];
+            final int? userSelectedIndex = selectedIndexStr != null ? int.tryParse(selectedIndexStr) : null;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Câu hỏi ${_currentQuestionIndex + 1} :", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  GestureDetector(
-                    onTap: () => _onLightbulbTapped(currentQuestion),
-                    child: Icon(_showExplanation ? Icons.highlight_off : Icons.lightbulb_outline, color: Colors.orange, size: 28),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                width: double.infinity, padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
-                child: Text(currentQuestion.content, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
-              ),
-              if (userSelectedIndex == null)
-                Container(
-                  margin: const EdgeInsets.only(top: 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.orange),
-                  ),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                      SizedBox(width: 8),
-                      Text(
-                        "Bạn chưa chọn đáp án cho câu này",
-                        style: TextStyle(
-                          color: Colors.orange,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Câu hỏi ${index + 1} :", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      GestureDetector(
+                        // Truyền đúng biến question của trang hiện tại
+                        onTap: () => _onLightbulbTapped(question),
+                        child: Icon(_showExplanation ? Icons.highlight_off : Icons.lightbulb_outline, color: Colors.orange, size: 28),
                       ),
                     ],
                   ),
-                ),
-              if (_showExplanation)
-                Container(
-                  margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: explanationYellow, border: Border.all(color: explanationBorder, width: 1.5), borderRadius: BorderRadius.circular(12)),
-                  child: Text(currentQuestion.explanation ?? 'Chưa có giải thích.', style: const TextStyle(fontSize: 14, height: 1.5)),
-                ),
-              const SizedBox(height: 24),
-              ...List.generate(currentQuestion.answers.length, (index) {
-                return _buildAnswerBox(
-                  index: index, label: String.fromCharCode(65 + index), answer: currentQuestion.answers[index],
-                  userSelectedIndex: userSelectedIndex, correctIndex: currentQuestion.correctIndex,
-                );
-              }),
-            ],
-          ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity, padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
+                    child: Text(question.content, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
+                  ),
+                  if (userSelectedIndex == null)
+                    Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.orange),
+                      ),
+                      child: Row(
+                        children: const [
+                          Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                          SizedBox(width: 8),
+                          Text(
+                            "Bạn chưa chọn đáp án cho câu này",
+                            style: TextStyle(
+                              color: Colors.orange,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (_showExplanation)
+                    Container(
+                      margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(color: explanationYellow, border: Border.all(color: explanationBorder, width: 1.5), borderRadius: BorderRadius.circular(12)),
+                      child: Text(question.explanation ?? 'Chưa có giải thích.', style: const TextStyle(fontSize: 14, height: 1.5)),
+                    ),
+                  const SizedBox(height: 24),
+                  ...List.generate(question.answers.length, (ansIndex) {
+                    return _buildAnswerBox(
+                      index: ansIndex, label: String.fromCharCode(65 + ansIndex), answer: question.answers[ansIndex],
+                      userSelectedIndex: userSelectedIndex, correctIndex: question.correctIndex,
+                    );
+                  }),
+                ],
+              ),
+            );
+          },
         ),
+        // child: SingleChildScrollView(
+        //   padding: const EdgeInsets.all(20),
+        //   child: Column(
+        //     crossAxisAlignment: CrossAxisAlignment.start,
+        //     children: [
+        //       Row(
+        //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //         children: [
+        //           Text("Câu hỏi ${_currentQuestionIndex + 1} :", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        //           GestureDetector(
+        //             onTap: () => _onLightbulbTapped(currentQuestion),
+        //             child: Icon(_showExplanation ? Icons.highlight_off : Icons.lightbulb_outline, color: Colors.orange, size: 28),
+        //           ),
+        //         ],
+        //       ),
+        //       const SizedBox(height: 16),
+        //       Container(
+        //         width: double.infinity, padding: const EdgeInsets.all(20),
+        //         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
+        //         child: Text(currentQuestion.content, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
+        //       ),
+        //       if (userSelectedIndex == null)
+        //         Container(
+        //           margin: const EdgeInsets.only(top: 12),
+        //           padding: const EdgeInsets.all(12),
+        //           decoration: BoxDecoration(
+        //             color: Colors.orange.shade50,
+        //             borderRadius: BorderRadius.circular(10),
+        //             border: Border.all(color: Colors.orange),
+        //           ),
+        //           child: Row(
+        //             children: const [
+        //               Icon(Icons.warning_amber_rounded, color: Colors.orange),
+        //               SizedBox(width: 8),
+        //               Text(
+        //                 "Bạn chưa chọn đáp án cho câu này",
+        //                 style: TextStyle(
+        //                   color: Colors.orange,
+        //                   fontWeight: FontWeight.w600,
+        //                 ),
+        //               ),
+        //             ],
+        //           ),
+        //         ),
+        //       if (_showExplanation)
+        //         Container(
+        //           margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
+        //           decoration: BoxDecoration(color: explanationYellow, border: Border.all(color: explanationBorder, width: 1.5), borderRadius: BorderRadius.circular(12)),
+        //           child: Text(currentQuestion.explanation ?? 'Chưa có giải thích.', style: const TextStyle(fontSize: 14, height: 1.5)),
+        //         ),
+        //       const SizedBox(height: 24),
+        //       ...List.generate(currentQuestion.answers.length, (index) {
+        //         return _buildAnswerBox(
+        //           index: index, label: String.fromCharCode(65 + index), answer: currentQuestion.answers[index],
+        //           userSelectedIndex: userSelectedIndex, correctIndex: currentQuestion.correctIndex,
+        //         );
+        //       }),
+        //     ],
+        //   ),
+        // ),
       ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -231,7 +316,16 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _navBtn("Prev", Icons.arrow_back_ios_new_rounded, _currentQuestionIndex > 0 ? _goToPreviousQuestion : null),
+              // _navBtn("Prev", Icons.arrow_back_ios_new_rounded, _currentQuestionIndex > 0 ? _goToPreviousQuestion : null),
+              _navBtn(
+                "Prev",
+                Icons.arrow_back_ios_new_rounded,
+                /* CŨ: _currentQuestionIndex > 0 ? _goToPreviousQuestion : null */
+                // THÊM MỚI: Dùng PageController
+                _currentQuestionIndex > 0 ? () {
+                  _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                } : null,
+              ),
               Row(
                 children: [
                   // NÚT LIST: Gọi hàm showListAnswerBottomSheet
@@ -245,10 +339,12 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                       isReview: true,        // Bật chế độ Review để hiện màu Đúng/Sai
                       hideBookmark: true,   // Ẩn nút Bookmark
                       onJumpToQuestion: (index) {
-                        setState(() {
-                          _currentQuestionIndex = index;
-                          _showExplanation = false;
-                        });
+                        // setState(() {
+                        //   _currentQuestionIndex = index;
+                        //   _showExplanation = false;
+                        // });
+                        _pageController.jumpToPage(index);
+                        setState(() => _showExplanation = false);
                       },
                       onToggleBookmark: (qId) {
                         // Để trống vì không cần xử lý bookmark trong trang Review
@@ -257,7 +353,17 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                   }),
                 ],
               ),
-              _navBtn("Next", Icons.arrow_forward_ios_rounded, _currentQuestionIndex < _questions.length - 1 ? _goToNextQuestion : null, isNext: true),
+              // _navBtn("Next", Icons.arrow_forward_ios_rounded, _currentQuestionIndex < _questions.length - 1 ? _goToNextQuestion : null, isNext: true),
+              _navBtn(
+                "Next",
+                Icons.arrow_forward_ios_rounded,
+                /* CŨ: _currentQuestionIndex < _questions.length - 1 ? _goToNextQuestion : null, */
+                // THÊM MỚI: Dùng PageController
+                _currentQuestionIndex < _questions.length - 1 ? () {
+                  _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                } : null,
+                isNext: true,
+              ),
             ],
           ),
         ),

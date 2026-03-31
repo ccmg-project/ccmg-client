@@ -54,12 +54,12 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
     });
   }
 
-  // --- HÀM FIX: GIỐNG 100% ẢNH CHỤP MÀN HÌNH (DỒN HẾT VỀ TRÁI, KHÔNG KHOẢNG TRỐNG) ---
   void showQuestionsGrid(BuildContext context, Exam exam) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      // backgroundColor: AppColor.appBackground,
       builder: (context) {
         return Container(
           decoration: BoxDecoration(
@@ -122,10 +122,10 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
                                 size: 24.sp,
                               ),
                               SizedBox(width: 12.w), // Khoảng cách từ icon đến chữ
-                              
+
                               // 2. Chữ "Câu X" (Cố định độ rộng để các dòng thẳng hàng)
                               SizedBox(
-                                width: 55.w, 
+                                width: 55.w,
                                 child: Text(
                                   "Câu ${index + 1}",
                                   style: TextStyle(
@@ -184,12 +184,15 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
       builder: (context, snapshot) {
         final history = snapshot.data ?? [];
         final filtered = _examList.where((e) => e.name.toLowerCase().contains(_search.toLowerCase())).toList();
+        final int completedExamsCount = _examList.where((exam) => history.any((h) => h.examId == exam.id)).length; // Đếm số lượng đề đã hoàn thành
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          // backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: AppColor.appBackground,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFF8FAFC),
+            // backgroundColor: const Color(0xFFF8FAFC),
             elevation: 0,
+            backgroundColor: AppColor.priAppbar,
             automaticallyImplyLeading: false,
             centerTitle: true,
             title: Text(
@@ -208,25 +211,53 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
             ),
           ),
           body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Thống kê
               Container(
                 margin: EdgeInsets.all(20.w),
                 padding: EdgeInsets.symmetric(vertical: 24.h),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColor.buttonprimaryCol, AppColor.buttonprimaryCol.withOpacity(0.85)],
-                    begin: Alignment.topLeft, end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(24.r),
+                  color: const Color(0xFFD6E4ED),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
+
+                // decoration: BoxDecoration(
+                //   gradient: LinearGradient(
+                //     colors: [AppColor.buttonprimaryCol, AppColor.buttonprimaryCol.withOpacity(0.85)],
+                //     begin: Alignment.topLeft, end: Alignment.bottomRight,
+                //   ),
+                //   borderRadius: BorderRadius.circular(24.r),
+                // ),
                 child: Row(
+                  // children: [
+                  //   Expanded(child: Column(children: [Text("Tổng số đề", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(_examList.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
+                  //   Container(width: 1, height: 40, color: Colors.white24),
+                  //   Expanded(child: Column(children: [Text("Đã hoàn thành", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(history.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
+                  // ],
                   children: [
-                    Expanded(child: Column(children: [Text("Tổng số đề", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(_examList.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
-                    Container(width: 1, height: 40, color: Colors.white24),
-                    Expanded(child: Column(children: [Text("Đã hoàn thành", style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13.sp)), SizedBox(height: 6.h), Text(history.length.toString(), style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w800, color: Colors.white))])),
+                    Expanded(
+                        child: Column(
+                            children: [
+                              Text("Tổng số đề", style: TextStyle(color: const Color(0xFF475569), fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                              SizedBox(height: 8.h),
+                              Text(_examList.length.toString(), style: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.w900, color: const Color(0xFF1E293B)))
+                            ]
+                        )
+                    ),
+                    Container(width: 1, height: 40.h, color: const Color(0xFF94A3B8)), // Đường kẻ dọc chia cách
+                    Expanded(
+                        child: Column(
+                            children: [
+                              Text("Đã hoàn thành", style: TextStyle(color: const Color(0xFF475569), fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                              SizedBox(height: 8.h),
+                              Text(completedExamsCount.toString(), style: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.w900, color: const Color(0xFF1E293B)))
+                            ]
+                        )
+                    ),
                   ],
                 ),
+
               ),
               // Search
               Padding(
@@ -235,10 +266,23 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
                   onChanged: (v) => setState(() => _search = v),
                   decoration: InputDecoration(
                     hintText: "Tìm kiếm đề thi của bạn...",
+                    hintStyle: TextStyle(color: const Color(0xFF94A3B8), fontSize: 15.sp),
                     prefixIcon: const Icon(Icons.search),
                     filled: true, fillColor: Colors.white,
+                    contentPadding: EdgeInsets.symmetric(vertical: 16.h),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
                     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r), borderSide: const BorderSide(color: AppColor.buttonprimaryCol)),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 24.h, bottom: 12.h),
+                child: Text(
+                  "Tất cả đề kiểm tra",
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF1E293B),
                   ),
                 ),
               ),
@@ -251,21 +295,113 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
                         itemCount: filtered.length,
                         itemBuilder: (context, i) {
                           final e = filtered[i];
-                          return Container(
-                            margin: EdgeInsets.only(bottom: 16.h),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.r)),
-                            child: ListTile(
-                              contentPadding: EdgeInsets.all(16.w),
-                              leading: Container(
-                                width: 54.w, height: 54.w,
-                                decoration: BoxDecoration(color: AppColor.buttonprimaryCol.withOpacity(0.08), borderRadius: BorderRadius.circular(16.r)),
-                                child: Center(child: Text((i + 1).toString().padLeft(2, '0'), style: TextStyle(fontWeight: FontWeight.w800, color: AppColor.buttonprimaryCol))),
+                          // Check xem trong lịch sử có bài làm của đề này chưa
+                          final bool isCompleted = history.any((h) => h.examId == e.id);
+                          return GestureDetector(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailExamPage(examId: e.id, examName: e.name, courseId: _courseIds[_currentTab]))),
+                            child: Container(
+                              margin: EdgeInsets.only(bottom: 16.h),
+                              padding: EdgeInsets.all(16.w),
+                              decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20.r)
                               ),
-                              title: Text(e.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp)),
-                              subtitle: Text("${e.questions.length} câu hỏi • 120 phút"),
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailExamPage(examId: e.id, examName: e.name, courseId: _courseIds[_currentTab]))),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Khối hiển thị số (01, 02...)
+                                  Container(
+                                    width: 60.w,
+                                    height: 60.w,
+                                    decoration: BoxDecoration(
+                                        color: const Color(0xFFF1F5F9), // Màu xám lơ nhạt
+                                        borderRadius: BorderRadius.circular(16.r)
+                                    ),
+                                    child: Center(
+                                        child: Text(
+                                            (i + 1).toString().padLeft(2, '0'),
+                                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20.sp, color: const Color(0xFF475569))
+                                        )
+                                    ),
+                                  ),
+                                  SizedBox(width: 16.w),
+                                  // Cột nội dung (Tên đề & Số lượng câu)
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          e.name,
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF1E293B)),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        SizedBox(height: 6.h),
+                                        Text(
+                                          "${e.questions.length} câu • 120 phút",
+                                          style: TextStyle(fontSize: 13.sp, color: const Color(0xFF64748B), fontWeight: FontWeight.w500),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  // Khối các nhãn (Tag)
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      // Nhãn Cơ Sở / Chuyên môn
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                                        decoration: BoxDecoration(
+                                          color: _currentTab == 0 ? Colors.blue.shade50 : Colors.purple.shade50,
+                                          borderRadius: BorderRadius.circular(8.r),
+                                        ),
+                                        child: Text(
+                                          _currentTab == 0 ? "CƠ SỞ" : "CHUYÊN MÔN",
+                                          style: TextStyle(
+                                              fontSize: 10.sp,
+                                              fontWeight: FontWeight.w800,
+                                              color: _currentTab == 0 ? Colors.blue.shade700 : Colors.purple.shade700
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: 12.h),
+                                      // Nhãn Đã làm / Chưa làm
+                                      Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                                        decoration: BoxDecoration(
+                                          color: isCompleted ? const Color(0xFF94A3B8) : const Color(0xFF64748B), // Màu Đã làm (nhạt hơn) / Chưa làm (đậm)
+                                          borderRadius: BorderRadius.circular(20.r),
+                                        ),
+                                        child: Text(
+                                          isCompleted ? "Đã làm" : "Chưa làm",
+                                          style: TextStyle(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           );
+                          // return Container(
+                          //   margin: EdgeInsets.only(bottom: 16.h),
+                          //   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.r)),
+                          //   child: ListTile(
+                          //     contentPadding: EdgeInsets.all(16.w),
+                          //     leading: Container(
+                          //       width: 54.w, height: 54.w,
+                          //       decoration: BoxDecoration(color: AppColor.buttonprimaryCol.withOpacity(0.08), borderRadius: BorderRadius.circular(16.r)),
+                          //       child: Center(child: Text((i + 1).toString().padLeft(2, '0'), style: TextStyle(fontWeight: FontWeight.w800, color: AppColor.buttonprimaryCol))),
+                          //     ),
+                          //     title: Text(e.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp)),
+                          //     subtitle: Text("${e.questions.length} câu hỏi • 120 phút"),
+                          //     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailExamPage(examId: e.id, examName: e.name, courseId: _courseIds[_currentTab]))),
+                          //   ),
+                          // );
                         },
                       ),
               ),

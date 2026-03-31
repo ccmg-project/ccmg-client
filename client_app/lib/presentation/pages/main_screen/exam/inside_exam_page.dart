@@ -35,6 +35,8 @@ class _InsideExamPageState extends State<InsideExamPage> {
   int _remainingSeconds = 0;
   late DateTime _startTime;
 
+  final PageController _pageController = PageController(); // lướt trang
+
   static const Color primaryNavy = Color(0xFF1E3365); 
   static const Color backgroundLight = Color(0xFFF4F6F9); 
   static const Color bookmarkYellow = Color(0xFFF59E0B); 
@@ -122,6 +124,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    _pageController.dispose(); // lướt trang
     super.dispose();
   }
 
@@ -132,7 +135,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
     }
 
     final currentQuestion = _questions[_currentQuestionIndex];
-    final selectedIdx = _userAnswers[currentQuestion.id];
+    // final selectedIdx = _userAnswers[currentQuestion.id];
     final isCurrentBookmarked = _bookmarkedQuestions.contains(currentQuestion.id);
 
     return Scaffold(
@@ -185,42 +188,97 @@ class _InsideExamPageState extends State<InsideExamPage> {
               ],
             ),
           ),
+      //     Expanded(
+      //       child: SingleChildScrollView(
+      //         padding: const EdgeInsets.all(20),
+      //         child: Column(
+      //           crossAxisAlignment: CrossAxisAlignment.start,
+      //           children: [
+      //             Text(
+      //               "Câu hỏi ${_currentQuestionIndex + 1}:",
+      //               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryNavy),
+      //             ),
+      //             const SizedBox(height: 16),
+      //             Container(
+      //               width: double.infinity,
+      //               padding: const EdgeInsets.all(20),
+      //               decoration: BoxDecoration(
+      //                 color: Colors.white,
+      //                 borderRadius: BorderRadius.circular(16),
+      //               ),
+      //               child: Text(
+      //                 currentQuestion.content,
+      //                 style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
+      //               ),
+      //             ),
+      //             const SizedBox(height: 24),
+      //             ...List.generate(currentQuestion.answers.length, (index) {
+      //               final label = String.fromCharCode(65 + index);
+      //               return _answerUI(
+      //                 index.toString(),
+      //                 label,
+      //                 currentQuestion.answers[index],
+      //                 selectedIdx,
+      //                 currentQuestion.id,
+      //               );
+      //             }),
+      //           ],
+      //         ),
+      //       ),
+      //     ),
+      //   ],
+      // ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Câu hỏi ${_currentQuestionIndex + 1}:",
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryNavy),
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: _questions.length,
+              onPageChanged: (index) {
+                // Cập nhật lại thanh điều hướng (Next/Prev) và trạng thái Bookmark khi vuốt trang
+                setState(() {
+                  _currentQuestionIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                final question = _questions[index];
+                final selectedAnsIdx = _userAnswers[question.id];
+
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Câu hỏi ${index + 1}:", // Sử dụng biến index của PageView
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryNavy),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          question.content,
+                          style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      ...List.generate(question.answers.length, (ansIndex) {
+                        final label = String.fromCharCode(65 + ansIndex);
+                        return _answerUI(
+                          ansIndex.toString(),
+                          label,
+                          question.answers[ansIndex],
+                          selectedAnsIdx, // Dùng biến cục bộ trong PageView
+                          question.id,
+                        );
+                      }),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      currentQuestion.content,
-                      style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  ...List.generate(currentQuestion.answers.length, (index) {
-                    final label = String.fromCharCode(65 + index);
-                    return _answerUI(
-                      index.toString(),
-                      label,
-                      currentQuestion.answers[index],
-                      selectedIdx,
-                      currentQuestion.id,
-                    );
-                  }),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -237,7 +295,13 @@ class _InsideExamPageState extends State<InsideExamPage> {
             children: [
               // --- NÚT PREV ---
               InkWell(
-                onTap: _currentQuestionIndex > 0 ? () => setState(() => _currentQuestionIndex--) : null,
+                // onTap: _currentQuestionIndex > 0 ? () => setState(() => _currentQuestionIndex--) : null,
+                onTap: _currentQuestionIndex > 0 ? () {
+                  _pageController.previousPage(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                } : null,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -269,7 +333,8 @@ class _InsideExamPageState extends State<InsideExamPage> {
                         currentQuestionIndex: _currentQuestionIndex,
                         bookmarkedQuestions: _bookmarkedQuestions,
                         onJumpToQuestion: (index) {
-                          setState(() => _currentQuestionIndex = index);
+                          // setState(() => _currentQuestionIndex = index);
+                          _pageController.jumpToPage(index);
                         },
                         onToggleBookmark: (qId) {
                           setState(() {
@@ -322,7 +387,13 @@ class _InsideExamPageState extends State<InsideExamPage> {
               
               // --- NÚT NEXT ---
               InkWell(
-                onTap: _currentQuestionIndex < _questions.length - 1 ? () => setState(() => _currentQuestionIndex++) : null,
+                // onTap: _currentQuestionIndex < _questions.length - 1 ? () => setState(() => _currentQuestionIndex++) : null,
+                onTap: _currentQuestionIndex < _questions.length - 1 ? () {
+                  _pageController.nextPage(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                } : null,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

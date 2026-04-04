@@ -65,6 +65,7 @@ flutter:
     - assets/logo/
     - assets/images/
     - assets/vector/
+    - assets/data/data.json
 
   fonts:
     - family: Inter

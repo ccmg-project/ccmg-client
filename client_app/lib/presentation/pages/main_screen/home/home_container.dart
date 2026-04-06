@@ -5,6 +5,9 @@ import 'package:client_app/presentation/pages/main_screen/home/dictionary.dart';
 import 'package:flutter/material.dart';
 import 'package:client_app/widget/drawer/home_drawer.dart';
 
+// --- IMPORT CHATBOT ---
+import 'package:client_app/widget/chatbot_sheet.dart'; 
+
 import '../menu_drawer/exam_history/all_exam_history.dart';
 
 typedef ToggleDrawerCallback = void Function();
@@ -18,7 +21,7 @@ class HomeContainer extends StatefulWidget {
 }
 
 class _HomeContainerState extends State<HomeContainer>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin { 
   int _selectedPage = 0;
   bool _drawerOpen = false;
   late AnimationController _drawerIconController;
@@ -26,8 +29,24 @@ class _HomeContainerState extends State<HomeContainer>
   late Animation<double> _barrierFadeAnimation;
   double _drawerWidth = 0;
 
-  // *** THAY ĐỔI: Bỏ const và khai báo List<Widget> trong initState/build thay vì khai báo hằng
   late List<Widget> _pages;
+
+  Offset _botPosition = const Offset(0, 0); 
+  bool _isBotInitialized = false; 
+  bool _isBotActive = false; 
+  bool _showBotIcon = true; 
+  bool _showHideArea = false; 
+  bool _isOverHideArea = false; 
+  
+  // --- TÍNH NĂNG MỚI: TRẠNG THÁI THU NHỎ (TAB SÁT MÉP) ---
+  bool _isBotMinimized = false;
+
+  final double _botIconSize = 70.0;
+  final double _hideAreaSize = 70.0;
+  final GlobalKey _hideAreaKey = GlobalKey(); 
+
+  late AnimationController _snapController;
+  late Animation<Offset> _snapAnimation;
 
   @override
   void initState() {
@@ -38,7 +57,6 @@ class _HomeContainerState extends State<HomeContainer>
           duration: const Duration(milliseconds: 300),
           reverseDuration: const Duration(milliseconds: 300),
         )..addStatusListener((status) {
-          // Rebuild khi animation kết thúc để loại bỏ Barrier khỏi cây widget
           if (status == AnimationStatus.dismissed ||
               status == AnimationStatus.completed) {
             setState(() {});
@@ -47,8 +65,8 @@ class _HomeContainerState extends State<HomeContainer>
 
     _drawerSlideAnimation =
         Tween<Offset>(
-          begin: const Offset(0, -1), // Bắt đầu từ bên trên màn hình
-          end: Offset.zero, // Kết thúc tại vị trí gốc
+          begin: const Offset(0, -1),
+          end: Offset.zero,
         ).animate(
           CurvedAnimation(
             parent: _drawerIconController,
@@ -63,30 +81,47 @@ class _HomeContainerState extends State<HomeContainer>
         curve: Curves.fastOutSlowIn,
       ),
     );
-  }
 
-  void _backToHomePage() {
-    if (_selectedPage != 0) {
-      // Đổi trang nội bộ, PageTransitionSwitcher sẽ tự chạy animation
-      setState(() => _selectedPage = 0);
-    }
+    _snapController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _snapController.addListener(() {
+      setState(() {
+        _botPosition = _snapAnimation.value;
+      });
+    });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _drawerWidth = MediaQuery.of(context).size.width; // Full screen width
+    _drawerWidth = MediaQuery.of(context).size.width;
+    
+    if (!_isBotInitialized) {
+      _botPosition = Offset(
+        MediaQuery.of(context).size.width - _botIconSize, 
+        MediaQuery.of(context).size.height - _botIconSize - 180, 
+      );
+      _isBotInitialized = true;
+    }
+  }
+
+  void _backToHomePage() {
+    if (_selectedPage != 0) {
+      setState(() => _selectedPage = 0);
+    }
   }
 
   @override
   void dispose() {
     _drawerIconController.dispose();
+    _snapController.dispose(); 
     super.dispose();
   }
 
   void closeDrawerIfOpen() {
     if (_drawerOpen) {
-      // Đặt state và chạy animation đóng
       setState(() {
         _drawerOpen = false;
       });
@@ -108,12 +143,10 @@ class _HomeContainerState extends State<HomeContainer>
   }
 
   void _onDrawerItemSelected(DrawerItem item) async {
-    // Đóng Drawer trước
     setState(() => _drawerOpen = false);
     widget.onDrawerStatusChanged?.call(false);
     await _drawerIconController.reverse();
 
-    // Sau khi Drawer đóng xong mới đổi trang
     switch (item) {
       case DrawerItem.home:
         setState(() => _selectedPage = 0);
@@ -132,33 +165,63 @@ class _HomeContainerState extends State<HomeContainer>
     }
   }
 
+  void _snapToEdge() {
+    if (!mounted) return;
+    final screenWidth = MediaQuery.of(context).size.width;
+    
+    double targetX = (_botPosition.dx + _botIconSize / 2 < screenWidth / 2)
+        ? 0 
+        : screenWidth - _botIconSize; 
+
+    _snapAnimation = Tween<Offset>(
+      begin: _botPosition,
+      end: Offset(targetX, _botPosition.dy), 
+    ).animate(CurvedAnimation(parent: _snapController, curve: Curves.easeOutBack));
+    
+    _snapController.forward(from: 0.0);
+  }
+
+  bool _checkIfOverHideArea() {
+    final RenderBox? hideAreaBox = _hideAreaKey.currentContext?.findRenderObject() as RenderBox?;
+    if (hideAreaBox != null) {
+      final hideAreaPosition = hideAreaBox.localToGlobal(Offset.zero);
+      
+      final botCenterX = _botPosition.dx + _botIconSize / 2;
+      final botCenterY = _botPosition.dy + _botIconSize / 2;
+      
+      final hideAreaCenterX = hideAreaPosition.dx + _hideAreaSize / 2;
+      final hideAreaCenterY = hideAreaPosition.dy + _hideAreaSize / 2;
+      
+      final double distance = (Offset(botCenterX, botCenterY) - Offset(hideAreaCenterX, hideAreaCenterY)).distance;
+      
+      return distance <= _hideAreaSize / 2 + 20;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // *** THAY ĐỔI: Khởi tạo _pages ở đây để truyền hàm _toggleDrawer
     _pages = [
-      HomePage(onOpenDrawer: _toggleDrawer), // Index 0 (Trang chủ)
+      HomePage(onOpenDrawer: _toggleDrawer),
       FlashcardPage(onBackToHome: _backToHomePage),
-      DictionaryPage(onBackToHome: _backToHomePage), // TuDienBDSPage()
+      DictionaryPage(onBackToHome: _backToHomePage),
       TotalHistoryPage(onBackToHome: _backToHomePage),
     ];
 
     return Stack(
       children: [
-        // Drawer luôn ở dưới
         Positioned(
           left: 0,
           top: 0,
           bottom: 0,
           width: _drawerWidth,
           child: HomeDrawer(
-            // displayName: 'Sang',
             loading: false,
             onClose: _toggleDrawer,
             onItemSelected: _onDrawerItemSelected,
           ),
         ),
 
-        // Trang chính Animated + overlay
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
@@ -171,60 +234,32 @@ class _HomeContainerState extends State<HomeContainer>
           ),
           child: Stack(
             children: [
-              // --- Page chính ---
+              // GIAO DIỆN CHÍNH
               AbsorbPointer(
                 absorbing: _drawerOpen,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(_drawerOpen ? 25 : 0),
                   child: Scaffold(
                     body: PageTransitionSwitcher(
-                      // Giảm thời gian transition xuống mức hợp lý
                       duration: const Duration(milliseconds: 1000),
                       reverse: false,
                       transitionBuilder: (child, animation, secondaryAnimation) {
-                        // Hiệu ứng Trượt vào từ trên xuống (giữ nguyên logic của bạn)
-                        final entryOffsetAnimation =
-                            Tween<Offset>(
-                              begin: const Offset(
-                                0,
-                                -0.1,
-                              ), // Bắt đầu từ trên xuống
-                              end: Offset.zero,
-                            ).animate(
-                              CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOutCubic,
-                              ),
-                            );
-
-                        // Hiệu ứng Mờ dần (Fade in) cho trang mới
-                        final entryFadeAnimation = CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOut,
+                        final entryOffsetAnimation = Tween<Offset>(
+                          begin: const Offset(0, -0.1),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+                        );
+                        final entryFadeAnimation = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+                        final exitFadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+                          CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOut),
                         );
 
-                        // Hiệu ứng làm mờ trang cũ đi ra
-                        // Tween đảo ngược độ mờ: 1.0 (hiện) -> 0.0 (mờ dần)
-                        final exitFadeAnimation =
-                            Tween<double>(begin: 1.0, end: 0.0).animate(
-                              CurvedAnimation(
-                                parent:
-                                    secondaryAnimation, // Dùng secondaryAnimation cho trang cũ
-                                curve: Curves.easeOut,
-                              ),
-                            );
-
                         return FadeTransition(
-                          // Áp dụng hiệu ứng mờ cho trang cũ đi ra
                           opacity: exitFadeAnimation,
                           child: SlideTransition(
-                            // Áp dụng hiệu ứng trượt vào cho trang mới
                             position: entryOffsetAnimation,
-                            child: FadeTransition(
-                              // Áp dụng hiệu ứng mờ vào cho trang mới (nếu cần thiết, nếu không có thể bỏ)
-                              opacity: entryFadeAnimation,
-                              child: child,
-                            ),
+                            child: FadeTransition(opacity: entryFadeAnimation, child: child),
                           ),
                         );
                       },
@@ -236,11 +271,149 @@ class _HomeContainerState extends State<HomeContainer>
                   ),
                 ),
               ),
+
+              // VÙNG THẢ ĐỂ ẨN
+              if (_showHideArea)
+                Positioned(
+                  bottom: 50.0,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          key: _hideAreaKey,
+                          width: _hideAreaSize,
+                          height: _hideAreaSize,
+                          decoration: BoxDecoration(
+                            color: _isOverHideArea 
+                                ? Colors.redAccent.withOpacity(0.9)
+                                : const Color(0xFF4B4C5D).withOpacity(0.9), 
+                            shape: BoxShape.circle,
+                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]
+                          ),
+                          child: const Icon(Icons.close, color: Colors.white, size: 36),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: _isOverHideArea 
+                                ? Colors.redAccent.withOpacity(0.9)
+                                : const Color(0xFF4B4C5D).withOpacity(0.9),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text("Thả để ẩn", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+
+              // BONG BÓNG BOT (KHI CHƯA BỊ THU NHỎ)
+              if (!_drawerOpen && _showBotIcon && !_isBotMinimized)
+                Positioned(
+                  left: _botPosition.dx,
+                  top: _botPosition.dy,
+                  child: GestureDetector(
+                    onPanStart: (details) {
+                      _snapController.stop(); 
+                      setState(() {
+                        _showHideArea = true; 
+                        _isBotActive = false; 
+                        _isOverHideArea = false; 
+                      });
+                    },
+                    onPanUpdate: (details) {
+                      setState(() {
+                        double newX = _botPosition.dx + details.delta.dx;
+                        double newY = _botPosition.dy + details.delta.dy;
+                        double screenWidth = MediaQuery.of(context).size.width;
+                        double screenHeight = MediaQuery.of(context).size.height;
+                        
+                        newY = newY.clamp(40.0, screenHeight - _botIconSize - 80.0);
+                        
+                        _botPosition = Offset(newX, newY);
+                        _isOverHideArea = _checkIfOverHideArea();
+                      });
+                    },
+                    onPanEnd: (details) {
+                      setState(() => _showHideArea = false); 
+
+                      if (_checkIfOverHideArea()) { 
+                        // THAY ĐỔI: Thay vì biến mất hoàn toàn, đổi sang trạng thái thu nhỏ
+                        setState(() {
+                           _isBotMinimized = true;
+                        }); 
+                      } else {
+                        _snapToEdge();
+                      }
+                    },
+                    onTap: () {
+                      setState(() => _isBotActive = true); 
+                      ChatBotSheet.show(context, onDismiss: () {
+                        if(mounted) {
+                          setState(() => _isBotActive = false);
+                        }
+                      });
+                    },
+                    child: ColorFiltered(
+                      colorFilter: ColorFilter.matrix(
+                        _isBotActive ? _normalMatrix : _grayscaleMatrix 
+                      ),
+                      child: Image.asset(
+                        'assets/logo/BOT_Final.png', 
+                        width: _botIconSize, 
+                        height: _botIconSize,
+                        fit: BoxFit.cover, 
+                      ),
+                    ),
+                  ),
+                ),
+                
+              // --- TÍNH NĂNG MỚI: TAB THU NHỎ SÁT MÉP PHẢI ---
+              if (!_drawerOpen && _showBotIcon && _isBotMinimized)
+                Positioned(
+                  right: 0, // Gắn sát mép phải
+                  top: _botPosition.dy, // Giữ nguyên chiều cao lúc thả
+                  child: GestureDetector(
+                    onTap: () {
+                      // Bấm vào để khôi phục lại Bot to
+                      setState(() {
+                        _isBotMinimized = false;
+                        // Gắn tọa độ về sát mép phải cho an toàn
+                        _botPosition = Offset(MediaQuery.of(context).size.width - _botIconSize, _botPosition.dy);
+                      });
+                    },
+                    child: Container(
+                      width: 44, // Rộng vừa đủ
+                      height: 52, // Cao vừa đủ
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        // Bo tròn 2 góc bên trái để dính vào tường bên phải
+                        borderRadius: BorderRadius.horizontal(left: Radius.circular(26)),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(-2, 2))
+                        ],
+                      ),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4.0),
+                          child: ColorFiltered(
+                            colorFilter: const ColorFilter.matrix(_grayscaleMatrix), // Hiển thị màu xám cho đỡ chói
+                            child: Image.asset('assets/logo/BOT_Final.png', width: 28, height: 28),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
 
-        // 2. Barrier (Lớp phủ tối) - Hiện khi Drawer mở
+        // BARRIER VÀ DRAWER
         if (_drawerOpen || _drawerIconController.isAnimating)
           Positioned.fill(
             child: FadeTransition(
@@ -250,12 +423,11 @@ class _HomeContainerState extends State<HomeContainer>
                 behavior: HitTestBehavior.opaque,
                 child: Container(
                   color: Colors.black54,
-                ), // Màu tối bán trong suốt
+                ),
               ),
             ),
           ),
 
-        // 3. Drawer (Top Layer) - Slide từ trên xuống
         if (_drawerOpen || _drawerIconController.isAnimating)
           Positioned(
             left: 0,
@@ -274,4 +446,18 @@ class _HomeContainerState extends State<HomeContainer>
       ],
     );
   }
+
+  static const List<double> _grayscaleMatrix = [
+    0.2126, 0.7152, 0.0722, 0, 0, 
+    0.2126, 0.7152, 0.0722, 0, 0, 
+    0.2126, 0.7152, 0.0722, 0, 0, 
+    0,      0,      0,      1, 0, 
+  ];
+
+  static const List<double> _normalMatrix = [
+    1, 0, 0, 0, 0, 
+    0, 1, 0, 0, 0, 
+    0, 0, 1, 0, 0, 
+    0, 0, 0, 1, 0, 
+  ];
 }

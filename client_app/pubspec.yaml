@@ -43,6 +43,8 @@ dependencies:
   showcaseview: ^5.0.1
   shared_preferences: ^2.5.5
   visibility_detector: ^0.4.0+2
+  http: ^1.6.0
+  flutter_markdown: ^0.7.7+1
 
 
 dev_dependencies:
@@ -69,6 +71,7 @@ flutter:
     - assets/images/
     - assets/vector/
     - assets/data/data.json
+    - assets/logo/BOT_Final.png
 
   fonts:
     - family: Inter

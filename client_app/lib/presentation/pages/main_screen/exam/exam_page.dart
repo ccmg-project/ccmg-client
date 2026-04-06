@@ -194,6 +194,10 @@ class _ExamPageState extends State<ExamPage> with SingleTickerProviderStateMixin
             elevation: 0,
             backgroundColor: AppColor.priAppbar,
             automaticallyImplyLeading: false,
+            leading: IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back, color: AppColor.textPrimary),
+            ),
             centerTitle: true,
             title: Text(
               "Bộ đề tổng hợp",

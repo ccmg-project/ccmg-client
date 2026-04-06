@@ -3,7 +3,13 @@ import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/controllers/course.controller.dart';
 import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
+import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
+import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
+import 'package:client_app/presentation/pages/main_screen/essay/essay_page.dart';
+import 'package:client_app/presentation/pages/main_screen/home/flashcard.dart';
+import 'package:client_app/presentation/pages/main_screen/menu_drawer/exam_history/all_exam_history.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
+import 'package:client_app/presentation/pages/main_screen/profile/helpcenter/helpcenter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -245,12 +251,66 @@ class _HomePageState extends State<HomePage> {
                                     childAspectRatio: 1,
                                     physics: const NeverScrollableScrollPhysics(),
                                     children: [
-                                      _buildItem(icon: AppVector.iconExam, title: "Trắc nghiệm", iconColor: Colors.blue, bgColor: Colors.blue.withOpacity(0.2)),
-                                      _buildItem(icon: AppVector.iconEssay, title: "Tự luận", iconColor: Colors.green, bgColor: Colors.green.withOpacity(0.2)),
-                                      _buildItem(icon: AppVector.iconOclock, title: "Lịch sử", iconColor: Colors.orange, bgColor: Colors.orange.withOpacity(0.2)),
-                                      _buildItem(icon: AppVector.iconHelp, title: "Hỗ trợ", iconColor: Colors.purple, bgColor: Colors.purple.withOpacity(0.2)),
-                                      _buildItem(icon: AppVector.iconWrong, title: "Câu sai", iconColor: Colors.red, bgColor: Colors.red.withOpacity(0.2)),
-                                      _buildItem(icon: AppVector.iconTag, title: "Đánh dấu", iconColor: Colors.blueGrey, bgColor: Colors.blueGrey.withOpacity(0.2)),
+                                      _buildItem(
+                                        icon: AppVector.iconExam,
+                                        title: "Trắc nghiệm",
+                                        iconColor: Colors.blue,
+                                        bgColor: Colors.blue.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const ExamPage()),
+                                        ),
+                                      ),
+                                      _buildItem(
+                                        icon: AppVector.iconEssay,
+                                        title: "Tự luận",
+                                        iconColor: Colors.green,
+                                        bgColor: Colors.green.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const EssayPage()),
+                                        ),
+                                      ),
+                                      _buildItem(
+                                        icon: AppVector.iconOclock,
+                                        title: "Lịch sử",
+                                        iconColor: Colors.orange,
+                                        bgColor: Colors.orange.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
+                                        ),
+                                      ),
+                                      _buildItem(
+                                        icon: AppVector.iconHelp,
+                                        title: "Hỗ trợ",
+                                        iconColor: Colors.purple,
+                                        bgColor: Colors.purple.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const HelpCenterPage()),
+                                        ),
+                                      ),
+                                      _buildItem(
+                                        icon: AppVector.iconWrong,
+                                        title: "Câu sai",
+                                        iconColor: Colors.red,
+                                        bgColor: Colors.red.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
+                                        ),
+                                      ),
+                                      _buildItem(
+                                        icon: AppVector.iconTag,
+                                        title: "Đánh dấu",
+                                        iconColor: Colors.blueGrey,
+                                        bgColor: Colors.blueGrey.withOpacity(0.2),
+                                        onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const FlashcardPage()),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),

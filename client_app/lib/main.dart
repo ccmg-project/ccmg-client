@@ -5,15 +5,16 @@ import 'package:client_app/presentation/pages/intro/login_form.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:client_app/logic/providers/remote_config_provider.dart';
 import 'package:client_app/presentation/pages/intro/fill_profile_page.dart';
-import 'package:client_app/presentation/pages/intro/login_form.dart';
-import 'package:client_app/presentation/pages/intro/signin_page.dart';
-import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
+// import 'package:client_app/presentation/pages/intro/signin_page.dart'; // Đã comment bớt trùng lặp
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+// --- IMPORT GLOBAL BOT WRAPPER VÀO ĐÂY ---
+import 'package:client_app/widget/global_bot_wrapper.dart'; 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +59,16 @@ class ClientApp extends StatelessWidget {
           title: 'Client App',
           theme: AppTheme.appTheme,
           debugShowCheckedModeBanner: false,
+          
+          // >>> TÍCH HỢP CHATBOT VÀO BUILDER CỦA APP <<<
+          builder: (context, widget) {
+            // Bao bọc toàn bộ widget (giao diện) của app bằng GlobalBotWrapper
+            return GlobalBotWrapper(
+              child: widget,
+            );
+          },
+          // >>> ================================== <<<
+
           home: child,
         );
       },

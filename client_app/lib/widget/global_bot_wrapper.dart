@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:client_app/widget/chatbot_sheet.dart'; // Đảm bảo import đúng đường dẫn nha
+import 'package:client_app/widget/chatbot_sheet.dart'; 
+// >>> ĐÃ THÊM: Import main.dart để dùng navigatorKey <<<
+import 'package:client_app/main.dart'; 
 
 class GlobalBotWrapper extends StatefulWidget {
-  final Widget? child; // Đây chính là giao diện toàn bộ app của bạn
+  final Widget? child; 
   const GlobalBotWrapper({super.key, this.child});
 
   @override
@@ -44,7 +46,6 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isBotInitialized) {
-      // Đặt bot ở góc dưới phải màn hình
       _botPosition = Offset(
         MediaQuery.of(context).size.width - _botIconSize,
         MediaQuery.of(context).size.height - _botIconSize - 120,
@@ -88,24 +89,19 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    // Dùng StreamBuilder lắng nghe Firebase Auth để biết có ẩn Bot không
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Nếu CHƯA ĐĂNG NHẬP (Ở màng hình Login) -> Chỉ trả về App, KHÔNG CÓ BOT
         if (!snapshot.hasData) {
           return widget.child ?? const SizedBox.shrink();
         }
 
-        // NẾU ĐÃ ĐĂNG NHẬP -> Hiện App kèm theo con Bot đè lên trên
         return Directionality(
-          textDirection: TextDirection.ltr, // Bắt buộc khi nằm ngoài Scaffold
+          textDirection: TextDirection.ltr, 
           child: Stack(
             children: [
-              // LỚP DƯỚI: Toàn bộ App (MainScreen, Bài thi, Học bài...)
               if (widget.child != null) widget.child!,
 
-              // LỚP TRÊN: Vùng X thả để ẩn
               if (_showHideArea)
                 Positioned(
                   bottom: 70.0,
@@ -140,7 +136,6 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                   ),
                 ),
 
-              // LỚP TRÊN: Bong bóng Bot
               if (_showBotIcon && !_isBotMinimized)
                 Positioned(
                   left: _botPosition.dx,
@@ -172,12 +167,20 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                         _snapToEdge();
                       }
                     },
+                    // >>> SỬA Ở ĐÂY: Dùng navigatorKey thay cho context <<<
                     onTap: () {
                       setState(() => _isBotActive = true);
-                      ChatBotSheet.show(context, onDismiss: () {
-                        if(mounted) setState(() => _isBotActive = false);
-                      });
+                      
+                      final navContext = navigatorKey.currentContext;
+                      if (navContext != null) {
+                        ChatBotSheet.show(navContext, onDismiss: () {
+                          if(mounted) setState(() => _isBotActive = false);
+                        });
+                      } else {
+                        setState(() => _isBotActive = false);
+                      }
                     },
+                    // >>> ========================================== <<<
                     child: ColorFiltered(
                       colorFilter: ColorFilter.matrix(_isBotActive ? _normalMatrix : _grayscaleMatrix),
                       child: Image.asset('assets/logo/BOT_Final.png', width: _botIconSize, height: _botIconSize, fit: BoxFit.cover),
@@ -185,7 +188,6 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                   ),
                 ),
 
-              // LỚP TRÊN: Bot thu nhỏ sát mép
               if (_showBotIcon && _isBotMinimized)
                 Positioned(
                   right: 0,

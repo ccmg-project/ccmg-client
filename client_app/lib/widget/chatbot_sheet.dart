@@ -41,7 +41,6 @@ class _ChatBotSheetState extends State<ChatBotSheet> {
   bool _isLoading = false;
   bool _isExpanded = false; 
 
-  // ĐÃ FIX 301: Thêm dấu "/" ở cuối cùng (Cực kỳ quan trọng với Backend)
   // Nếu vẫn lỗi, Trúc thử đổi thành: 'https://app-ccmg-service.automationland.vn/ai/chat/' nha
   final String _apiUrl = 'https://app-ccmg-service.automationland.vn/ai/chat/';
 

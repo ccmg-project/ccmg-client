@@ -45,6 +45,10 @@ dependencies:
   visibility_detector: ^0.4.0+2
   http: ^1.6.0
   flutter_markdown: ^0.7.7+1
+  remixicon: ^4.9.1
+  lottie: ^3.3.2
+  webview_flutter: ^4.13.1
+
 
 
 dev_dependencies:
@@ -71,6 +75,7 @@ flutter:
     - assets/images/
     - assets/vector/
     - assets/data/data.json
+    - assets/data/coming-soon.json
     - assets/logo/BOT_Final.png
 
   fonts:

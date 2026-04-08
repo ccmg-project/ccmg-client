@@ -21,6 +21,8 @@ import 'package:showcaseview/showcaseview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../../logic/models/promoitem.model.dart';
+
 class HomePage extends StatefulWidget {
   final void Function()? onOpenDrawer;
   const HomePage({super.key, this.onOpenDrawer});
@@ -502,21 +504,37 @@ class _HomePageState extends State<HomePage> {
           // SỬA: Đưa "Xem ngay" vào BÊN TRONG DraggablePromotionBanner
           Expanded(
             child: DraggablePromotionBanner(
-              text: "Kỳ thi CCQG sắp diễn ra vào ngày 15/1. Đăng ký ngay để nhận ưu đãi hấp dẫn!",
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const PromoWebViewBottomSheet(
-                    url: 'https://soxaydung.hochiminhcity.gov.vn',
-                    title: 'soxaydung.hochiminhcity...',
-                  ),
-                );
-              },
+              items: [
+                PromotionItem(
+                text: "Kỳ thi CCQG sắp diễn ra vào ngày 15/1. Đăng ký ngay để nhận ưu đãi hấp dẫn!",
+                onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const PromoWebViewBottomSheet(
+                        url: 'https://soxaydung.hochiminhcity.gov.vn',
+                        title: 'soxaydung.hochiminhcity...',
+                      ),
+                    );
+                  },
+                ),
+                PromotionItem(
+                  text: "Xem poster chương trình ưu đãi",
+                  onTap: () {
+                    // mở ảnh
+                    showDialog(
+                      context: context,
+                      builder: (_) => Dialog(
+                        child: Image.asset('assets/images/bankinfo.png'),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
-        ],
+        ]
       ),
     );
   }
@@ -829,13 +847,11 @@ class _HomePageState extends State<HomePage> {
 }
 
 class DraggablePromotionBanner extends StatefulWidget {
-  final String text;
-  final VoidCallback onTap; // THÊM callback
+  final List<PromotionItem> items;
 
   const DraggablePromotionBanner({
     super.key,
-    required this.text,
-    required this.onTap, // BẮT BUỘC truyền vào
+    required this.items,
   });
 
   @override
@@ -906,20 +922,22 @@ class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
       },
       child: GestureDetector(
         // THÊM: Bắt sự kiện tap vào toàn bộ vùng text đang chạy
-        onTap: widget.onTap,
         child: ListView.builder(
           controller: _scrollController,
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
+          itemCount: widget.items.length,
           itemBuilder: (context, index) {
+            final item = widget.items[index];
+
             return Container(
               alignment: Alignment.centerLeft,
-              padding: EdgeInsets.only(right: 50.w),
+              padding: EdgeInsets.only(right: 40.w), // khoảng cách giữa 2 block
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    widget.text,
+                    item.text,
                     style: TextStyle(
                       color: AppColor.textPrimary,
                       fontSize: 12.sp,
@@ -927,14 +945,17 @@ class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  // THÊM: Nút "Xem ngay" nằm NGAY SÁT text
-                  Text(
-                    "Xem ngay",
-                    style: TextStyle(
-                      color: AppColor.buttonWarning,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,
+
+                  GestureDetector(
+                    onTap: item.onTap,
+                    child: Text(
+                      "Xem ngay",
+                      style: TextStyle(
+                        color: AppColor.buttonWarning,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ],

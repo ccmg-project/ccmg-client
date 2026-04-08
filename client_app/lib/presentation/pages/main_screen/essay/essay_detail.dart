@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'essay_list.dart';
+
 class EssayDetailPage extends ConsumerStatefulWidget {
   final List<EssayModel> essayList; 
   final int initialIndex;
@@ -22,6 +24,7 @@ class EssayDetailPage extends ConsumerStatefulWidget {
 class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   late PageController _pageController;
   late int _currentIndex;
+  static const Color circleBlueGray = Color(0xFFD0DEE8); // Màu xanh lơ nhạt
 
   @override
   void initState() {
@@ -34,6 +37,24 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _showEssayBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent, // Để lộ bo góc nếu muốn
+      builder: (context) => const EssayListSheet(),
+    ).then((selectedIndex) {
+      // Nếu bạn muốn trả về index từ BottomSheet để nhảy trang
+      if (selectedIndex != null && selectedIndex is int) {
+        _pageController.animateToPage(
+          selectedIndex,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
+    });
   }
 
   @override
@@ -111,6 +132,12 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                   );
                 } : null,
               ),
+
+              _circleNavButton(
+                Icons.format_list_bulleted_rounded, // Hoặc Icons.layers_outlined
+                    () => _showEssayBottomSheet(context),
+              ),
+
               _navBtn(
                 "Next", 
                 Icons.arrow_forward_ios_rounded, 
@@ -125,6 +152,20 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _circleNavButton(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 46, height: 46,
+        decoration: BoxDecoration(
+          color: circleBlueGray,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: const Color(0xFF1E293B), size: 24),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/controllers/course.controller.dart';
@@ -520,7 +522,7 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
                 PromotionItem(
-                  text: "Xem poster chương trình ưu đãi",
+                  text: "Ủng hộ phát triển ứng dụng",
                   onTap: () {
                     // mở ảnh
                     showDialog(
@@ -861,10 +863,13 @@ class DraggablePromotionBanner extends StatefulWidget {
 class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
   final ScrollController _scrollController = ScrollController();
   bool _isInteracting = false;
+  late final List<PromotionItem> _loopItems;
 
   @override
   void initState() {
     super.initState();
+    _loopItems = [...widget.items, ...widget.items];
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () {
         if (mounted) _startAutoScroll();
@@ -872,25 +877,42 @@ class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
     });
   }
 
+  Timer? _timer;
+  bool _isPaused = false;
+  int _loopCount = 0;
+
   void _startAutoScroll() {
-    if (_isInteracting || !mounted || !_scrollController.hasClients) return;
+    _timer?.cancel();
 
-    double targetOffset = _scrollController.offset + 10000.0;
-    int durationMs = (10000.0 / 30.0 * 1000).toInt();
+    _timer = Timer.periodic(const Duration(milliseconds: 20), (timer) async {
+      if (_isInteracting || !_scrollController.hasClients || _isPaused) return;
 
-    _scrollController.animateTo(
-      targetOffset,
-      duration: Duration(milliseconds: durationMs),
-      curve: Curves.linear,
-    ).then((_) {
-      if (!_isInteracting && mounted) {
-        _startAutoScroll();
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      final half = maxScroll / 2;
+      final current = _scrollController.offset;
+
+      // 👇 reset muộn hơn để kịp bấm
+      if (current >= half + 80) {
+        _scrollController.jumpTo(current - half);
+        _loopCount++;
+
+        if (_loopCount >= 2) {
+          _isPaused = true;
+          _loopCount = 0;
+
+          await Future.delayed(const Duration(milliseconds: 1500));
+
+          _isPaused = false;
+        }
+      } else {
+        _scrollController.jumpTo(current + 0.5);
       }
     });
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -926,9 +948,9 @@ class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
           controller: _scrollController,
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
-          itemCount: widget.items.length,
+          itemCount: _loopItems.length,
           itemBuilder: (context, index) {
-            final item = widget.items[index];
+            final item = _loopItems[index];
 
             return Container(
               alignment: Alignment.centerLeft,

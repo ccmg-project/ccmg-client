@@ -6,7 +6,7 @@ class ListQuestion {
   final List<String> answers;
   final int correctIndex;
   final String? youtubeUrl;
-  final String? explanation;
+  final String?   explanation;
 
   ListQuestion({
     required this.id,

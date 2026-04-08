@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/inside_exam_page.dart';
@@ -6,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/logic/models/exam.model.dart';
 import 'package:client_app/logic/models/exam_history.model.dart';
+import 'package:flutter/services.dart'; // Để dùng rootBundle
 
 class DetailExamPage extends StatefulWidget {
   final String examId;
@@ -134,24 +138,50 @@ class _DetailExamPageState extends State<DetailExamPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: Image.asset(
-                                'assets/images/image_exam.png', // Tên ảnh theo yêu cầu của bạn
-                                height: 160,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                      height: 180,
-                                      color: AppColor.priAppbar,
-                                      child: const Icon(
-                                        Icons.image,
-                                        size: 50,
-                                        color: AppColor.primary,
-                                      ),
+                            // Thay thế ClipRRect cũ bằng FutureBuilder
+                            FutureBuilder<List<dynamic>>(
+                              future: rootBundle.loadString('assets/data/data.json').then((value) => json.decode(value)['banners']),
+                              builder: (context, snapshot) {
+                                // Trong khi chờ load file hoặc có lỗi, hiện Placeholder/Skeleton
+                                if (!snapshot.hasData) {
+                                  return Container(
+                                    height: 160,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: AppColor.gray100,
+                                      borderRadius: BorderRadius.circular(20),
                                     ),
-                              ),
+                                    child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                  );
+                                }
+
+                                final banners = snapshot.data!;
+                                // Random chọn 1 banner duy nhất cho lượt xem này
+                                final randomBanner = banners[Random().nextInt(banners.length)];
+
+                                return ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Image.network(
+                                    randomBanner['imageUrl'],
+                                    height: 160,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => Container(
+                                      height: 160,
+                                      color: AppColor.priAppbar,
+                                      child: const Icon(Icons.image, size: 50, color: AppColor.primary),
+                                    ),
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Container(
+                                        height: 160,
+                                        color: AppColor.gray100,
+                                        child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                      );
+                                    },
+                                  ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 16),
                             Text(

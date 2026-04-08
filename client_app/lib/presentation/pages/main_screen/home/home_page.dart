@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/controllers/course.controller.dart';
@@ -856,19 +858,21 @@ class _DraggablePromotionBannerState extends State<DraggablePromotionBanner> {
     });
   }
 
+  Timer? _timer;
+
   void _startAutoScroll() {
-    if (_isInteracting || !mounted || !_scrollController.hasClients) return;
+    _timer?.cancel();
 
-    double targetOffset = _scrollController.offset + 10000.0;
-    int durationMs = (10000.0 / 30.0 * 1000).toInt();
+    _timer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (_isInteracting || !_scrollController.hasClients) return;
 
-    _scrollController.animateTo(
-      targetOffset,
-      duration: Duration(milliseconds: durationMs),
-      curve: Curves.linear,
-    ).then((_) {
-      if (!_isInteracting && mounted) {
-        _startAutoScroll();
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      final current = _scrollController.offset;
+
+      if (current >= maxScroll) {
+        _scrollController.jumpTo(0); // loop lại
+      } else {
+        _scrollController.jumpTo(current + 1); // scroll chậm thôi
       }
     });
   }

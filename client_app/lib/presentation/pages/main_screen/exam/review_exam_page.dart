@@ -42,6 +42,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   int _currentQuestionIndex = 0;
   bool _showExplanation = false; 
+  DateTime? _lastAdTime; // Lưu thời gian hiển thị quảng cáo gần nhất trong session này
 
   late Future<Map<String, dynamic>> _dataFuture;
   List<ListQuestion> _questions = [];
@@ -124,17 +125,33 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       action();
       return;
     }
-    try {
-      final String rawJson = remoteConfig.videoUrl;
-      List<dynamic> videoPaths = jsonDecode(rawJson);
-      if (videoPaths.isNotEmpty) {
-        String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
-        showTikTokAd(context, selectedPath.trim(), remoteConfig.openUrl, action);
-      } else {
-        action();
+
+    final now = DateTime.now();
+    bool shouldShowAd = false;
+
+    // Lần click đầu tiên hoặc đã qua 5 phút
+    if (_lastAdTime == null) {
+      shouldShowAd = true;
+    } else if (now.difference(_lastAdTime!).inMinutes >= 5) {
+      shouldShowAd = true;
+    }
+
+    if (shouldShowAd) {
+      try {
+        final String rawJson = remoteConfig.videoUrl;
+        List<dynamic> videoPaths = jsonDecode(rawJson);
+        if (videoPaths.isNotEmpty) {
+          String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
+          showTikTokAd(context, selectedPath.trim(), remoteConfig.openUrl, action);
+          _lastAdTime = DateTime.now(); // Cập nhật thời gian xem quảng cáo
+        } else {
+          action();
+        }
+      } catch (e) {
+        action(); 
       }
-    } catch (e) {
-      action(); 
+    } else {
+      action(); // Bỏ qua quảng cáo nếu chưa đủ 5 phút
     }
   }
 

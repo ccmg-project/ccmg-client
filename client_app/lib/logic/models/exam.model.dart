@@ -16,7 +16,7 @@ class Exam {
     required this.durationSeconds,
   });
 
-  factory Exam.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+  factory Exam.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc, {String? courseId}) {
     final data = doc.data() ?? {};
 
     // Xử lý questions khi nó là Array trên Firestore
@@ -37,7 +37,7 @@ class Exam {
     return Exam(
       id: doc.id,
       name: (data['name'] ?? '').toString(),
-      courseId: (data['courseId'] ?? '').toString(),
+      courseId: courseId ?? (data['courseId'] ?? '').toString(),
       questions: rawQuestions,
       durationSeconds: duration,
     );

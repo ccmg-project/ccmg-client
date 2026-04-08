@@ -6,6 +6,7 @@ import 'package:client_app/presentation/pages/intro/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
 
 enum DrawerItem { home, flashcard, dictionary, examhistory, logout }
 
@@ -203,7 +204,11 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                                 Colors.blueAccent,
                               ],
                               onTap: () {
-                                widget.onItemSelected(DrawerItem.flashcard);
+                                // widget.onItemSelected(DrawerItem.flashcard);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                );
                                 // onClose();
                               },
                             ),
@@ -215,8 +220,12 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                               subtitle: "Thuật ngữ quan trọng",
                               gradient: [Colors.greenAccent, Colors.teal],
                               onTap: () {
-                                widget.onItemSelected(DrawerItem.dictionary);
+                                // widget.onItemSelected(DrawerItem.dictionary);
                                 // onClose();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                );
                               },
                             ),
 

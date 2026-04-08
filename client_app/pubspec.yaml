@@ -40,6 +40,15 @@ dependencies:
   email_validator: ^3.0.0
   firebase_storage: ^13.0.6
   dotted_border: ^3.1.0
+  showcaseview: ^5.0.1
+  shared_preferences: ^2.5.5
+  visibility_detector: ^0.4.0+2
+  http: ^1.6.0
+  flutter_markdown: ^0.7.7+1
+  remixicon: ^4.9.1
+  lottie: ^3.3.2
+  webview_flutter: ^4.13.1
+
 
 
 dev_dependencies:
@@ -66,6 +75,8 @@ flutter:
     - assets/images/
     - assets/vector/
     - assets/data/data.json
+    - assets/data/coming-soon.json
+    - assets/logo/BOT_Final.png
 
   fonts:
     - family: Inter

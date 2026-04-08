@@ -91,6 +91,7 @@ class _TotalHistoryPageState extends State<TotalHistoryPage> {
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: AppColor.appBackground,
         surfaceTintColor: Colors.transparent, // Fix lỗi đậm màu
         elevation: 0,

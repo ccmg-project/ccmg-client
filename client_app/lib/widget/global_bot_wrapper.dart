@@ -136,7 +136,7 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                   ),
                 ),
 
-              if (_showBotIcon && !_isBotMinimized)
+              if (_showBotIcon && !_isBotMinimized && !_isBotActive)
                 Positioned(
                   left: _botPosition.dx,
                   top: _botPosition.dy,
@@ -169,6 +169,14 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                     },
                     // >>> SỬA Ở ĐÂY: Dùng navigatorKey thay cho context <<<
                     onTap: () {
+                      if (_isBotActive) {
+                        final navContext = navigatorKey.currentContext;
+                        if (navContext != null && Navigator.canPop(navContext)) {
+                          Navigator.pop(navContext);
+                        }
+                        return;
+                      }
+
                       setState(() => _isBotActive = true);
                       
                       final navContext = navigatorKey.currentContext;

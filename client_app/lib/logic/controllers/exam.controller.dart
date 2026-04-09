@@ -89,6 +89,27 @@ class ExamController {
     }
   }
 
+  Future<Map<String, Exam>> getAllExamsMap() async {
+    try {
+      final map = <String, Exam>{};
+      final coursesSnap = await _coursesCol.get();
+      for (var courseDoc in coursesSnap.docs) {
+        final examsSnap = await courseDoc.reference.collection('exams').get();
+        for (var examDoc in examsSnap.docs) {
+          try {
+            map[examDoc.id] = Exam.fromFirestore(examDoc, courseId: courseDoc.id);
+          } catch (e) {
+            // Skip malformed exams
+          }
+        }
+      }
+      return map;
+    } catch (e) {
+      print('❌ getAllExamsMap error: $e');
+      return {};
+    }
+  }
+
   // Question
   /// 🔥 Load full Question từ list ID
   Future<List<ListQuestion>> getQuestionsByIds({

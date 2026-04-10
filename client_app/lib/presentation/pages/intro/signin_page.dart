@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
+import 'dart:io';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class SigninPage extends ConsumerStatefulWidget {
   const SigninPage({super.key});
@@ -80,6 +82,32 @@ class _SigninPageState extends ConsumerState<SigninPage> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _onAppleLogin() async {
+    setState(() => _loading = true);
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+            (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Đăng nhập Apple thất bại: $e')),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -315,58 +343,39 @@ class _SigninPageState extends ConsumerState<SigninPage> {
                               SizedBox(height: 24.h),
 
                               // Socials
-                              Row(
+                              Column(
                                 children: [
-                                  Expanded(
-                                    child: _socialButton(
-                                      label: "Google",
-                                      iconPath: AppIcons.googleIcon,
-                                      onTap: () {},
-                                    ),
-                                  ),
-                                  SizedBox(width: 16.w),
-                                  Expanded(
-                                    child: _socialButton(
-                                      label: "Facebook",
-                                      iconData: Icons.facebook,
-                                      iconColor: const Color(0xFF1877F2),
-                                      onTap: () {},
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 24.h),
-
-                              // Sign Up
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Chưa có tài khoản? ",
-                                    style: TextStyle(
-                                      color: const Color(
-                                        0xFF64748B,
-                                      ), // Slate-500
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => const SignupPage(),
-                                        ),
-                                      );
-                                    },
-                                    child: Text(
-                                      "Đăng ký ngay",
-                                      style: TextStyle(
-                                        color: AppColor.buttonprimaryCol,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14.sp,
+                                  if (Platform.isIOS) ...[
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: _socialButton(
+                                        label: "Tiếp tục với Apple",
+                                        iconData: Icons.apple,
+                                        iconColor: Colors.black,
+                                        onTap: _loading ? () {} : _onAppleLogin,
                                       ),
                                     ),
+                                    SizedBox(height: 16.h),
+                                  ],
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _socialButton(
+                                          label: "Google",
+                                          iconPath: AppIcons.googleIcon,
+                                          onTap: () {},
+                                        ),
+                                      ),
+                                      SizedBox(width: 16.w),
+                                      Expanded(
+                                        child: _socialButton(
+                                          label: "Facebook",
+                                          iconData: Icons.facebook,
+                                          iconColor: const Color(0xFF1877F2),
+                                          onTap: () {},
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

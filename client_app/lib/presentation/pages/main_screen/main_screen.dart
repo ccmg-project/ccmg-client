@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_svg/svg.dart';
 import 'essay/essay_page.dart';
+import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -136,6 +137,14 @@ class _MainScreenState extends State<MainScreen> {
                       );
                     }),
                     onTap: (i) {
+                      if (i == 1) { // Bài học
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                        );
+                        return;
+                      }
+
                       if (i == _currentIndex) {
                         if (i == 0 && homeContainerKey.currentState != null) {
                           // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE

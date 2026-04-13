@@ -150,11 +150,12 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
         elevation: 0,
         // centerTitle: true, // Căn giữa title cho đẹp
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Text(
               "Tài khoản",
               style: TextStyle(
@@ -273,6 +274,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

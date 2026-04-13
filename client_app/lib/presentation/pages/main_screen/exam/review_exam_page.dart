@@ -14,6 +14,7 @@ import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/logic/providers/remote_config_provider.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:flutter/gestures.dart';
 
 class ReviewExamPage extends ConsumerStatefulWidget {
   final String courseId;
@@ -41,6 +42,7 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
 
   int _currentQuestionIndex = 0;
   bool _showExplanation = false; 
+  DateTime? _lastAdTime; // Lưu thời gian hiển thị quảng cáo gần nhất trong session này
 
   late Future<Map<String, dynamic>> _dataFuture;
   List<ListQuestion> _questions = [];
@@ -123,21 +125,115 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
       action();
       return;
     }
-    try {
-      final String rawJson = remoteConfig.videoUrl;
-      List<dynamic> videoPaths = jsonDecode(rawJson);
-      if (videoPaths.isNotEmpty) {
-        String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
-        showTikTokAd(context, selectedPath.trim(), remoteConfig.openUrl, action);
-      } else {
-        action();
+
+    final now = DateTime.now();
+    bool shouldShowAd = false;
+
+    // Lần click đầu tiên hoặc đã qua 5 phút
+    if (_lastAdTime == null) {
+      shouldShowAd = true;
+    } else if (now.difference(_lastAdTime!).inMinutes >= 5) {
+      shouldShowAd = true;
+    }
+
+    if (shouldShowAd) {
+      try {
+        final String rawJson = remoteConfig.videoUrl;
+        List<dynamic> videoPaths = jsonDecode(rawJson);
+        if (videoPaths.isNotEmpty) {
+          String selectedPath = videoPaths[Random().nextInt(videoPaths.length)].toString();
+          showTikTokAd(context, selectedPath.trim(), remoteConfig.openUrl, action);
+          _lastAdTime = DateTime.now(); // Cập nhật thời gian xem quảng cáo
+        } else {
+          action();
+        }
+      } catch (e) {
+        action(); 
       }
-    } catch (e) {
-      action(); 
+    } else {
+      action(); // Bỏ qua quảng cáo nếu chưa đủ 5 phút
     }
   }
 
+  // Hàm băm chuỗi bằng Regex
+  List<InlineSpan> _parseExplanation(String text, BuildContext context) {
+    List<InlineSpan> spans = [];
 
+    // Regex mới: \s*-\s* giúp bắt được dấu gạch ngang dù có khoảng trắng hay không
+    final RegExp exp = RegExp(r"\{\{(.*?)\s*-\s*(.*?)\}\}");
+
+    int lastIndex = 0;
+
+    for (final Match match in exp.allMatches(text)) {
+      // 1. Text trước ngoặc
+      if (match.start > lastIndex) {
+        spans.add(TextSpan(
+          text: text.substring(lastIndex, match.start),
+          style: const TextStyle(color: Colors.black87, fontSize: 14, height: 1.5),
+        ));
+      }
+
+      // Group 1 là phần tên, Group 2 là ID
+      // .trim() để loại bỏ khoảng trắng thừa nếu có
+      final String displayTitle = (match.group(1) ?? "").trim();
+      final String dictId = (match.group(2) ?? "").trim();
+
+      // 2. Phần Link xanh
+      spans.add(
+        TextSpan(
+          text: displayTitle,
+          style: const TextStyle(
+            color: Colors.blue,
+            fontWeight: FontWeight.bold,
+            decoration: TextDecoration.underline,
+          ),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () {
+              _showDictionaryDetail(dictId);
+            },
+        ),
+      );
+
+      lastIndex = match.end;
+    }
+
+    // 3. Text còn lại
+    if (lastIndex < text.length) {
+      spans.add(TextSpan(
+        text: text.substring(lastIndex),
+        style: const TextStyle(color: Colors.black87, fontSize: 14, height: 1.5),
+      ));
+    }
+
+    return spans;
+  }
+
+  void _showDictionaryDetail(String id) {
+    // Tìm thuật ngữ trong list _dictionary đã có sẵn
+    final term = _dictionary.firstWhere(
+          (e) => e.id == id,
+      orElse: () => DictionaryTerm(id: '', term: 'Không tìm thấy', definition: 'Dữ liệu thuật ngữ này chưa được cập nhật.'),
+    );
+
+    // Hiển thị BottomSheet hoặc Dialog
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(term.term, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)),
+            const SizedBox(height: 12),
+            Text(term.definition, style: const TextStyle(fontSize: 15, height: 1.4)),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -232,9 +328,18 @@ class _ReviewExamPageState extends ConsumerState<ReviewExamPage> {
                     ),
                   if (_showExplanation)
                     Container(
-                      margin: const EdgeInsets.only(top: 16), padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: explanationYellow, border: Border.all(color: explanationBorder, width: 1.5), borderRadius: BorderRadius.circular(12)),
-                      child: Text(question.explanation ?? 'Chưa có giải thích.', style: const TextStyle(fontSize: 14, height: 1.5)),
+                      margin: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: explanationYellow,
+                        border: Border.all(color: explanationBorder, width: 1.5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: RichText(
+                        text: TextSpan(
+                          children: _parseExplanation(question.explanation ?? 'Chưa có giải thích.', context),
+                        ),
+                      ),
                     ),
                   const SizedBox(height: 24),
                   ...List.generate(question.answers.length, (ansIndex) {

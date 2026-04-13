@@ -1,5 +1,5 @@
-import 'package:client_app/config/remote_config.dart';
-import 'package:client_app/config/themes/app_theme.dart';
+import 'package:client_app/core/remote_config.dart';
+import 'package:client_app/core/themes/app_theme.dart';
 import 'package:client_app/pagetest.dart';
 import 'package:client_app/presentation/pages/intro/login_form.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';

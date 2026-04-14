@@ -1,16 +1,11 @@
 import 'dart:async';
-
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/course.controller.dart';
 import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
-import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
 import 'package:client_app/presentation/pages/main_screen/essay/essay_page.dart';
-import 'package:client_app/presentation/pages/main_screen/home/flashcard.dart';
 import 'package:client_app/presentation/pages/main_screen/menu_drawer/exam_history/all_exam_history.dart';
-import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/helpcenter/helpcenter.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +17,6 @@ import 'dart:convert';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
 import '../../../../logic/models/promoitem.model.dart';
 
 class HomePage extends StatefulWidget {
@@ -58,6 +52,21 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _taiDuLieu();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      bool hasSeen = prefs.getBool('tour_home_chuan_100') ?? false;
+
+      if (!hasSeen && mounted) {
+        ShowCaseWidget.of(context).startShowCase([
+          _menuKey,
+          _promoKey,
+          _gridKey,
+          _courseTitleKey
+        ]);
+
+        await prefs.setBool('tour_home_chuan_100', true);
+      }
+    });
   }
 
   void _showDevelopmentDialog(BuildContext context) {
@@ -285,23 +294,23 @@ class _HomePageState extends State<HomePage> {
       child: ShowCaseWidget(
         builder: (innerContext) {
 
-          // --- ĐỢI ĐÚNG 3 GIÂY SAU KHI VÀO APP LÀ BUNG HƯỚNG DẪN ---
-          if (!_tourStarted) {
-            _tourStarted = true;
-            Future.delayed(const Duration(seconds: 3), () async {
-              if (mounted) {
-                final prefs = await SharedPreferences.getInstance();
-                // Đổi key để test ngay lập tức
-                bool hasSeen = prefs.getBool('tour_home_chuan_100') ?? false;
-                if (!hasSeen) {
-                  ShowCaseWidget.of(innerContext).startShowCase([
-                    _menuKey, _promoKey, _gridKey, _courseTitleKey
-                  ]);
-                  await prefs.setBool('tour_home_chuan_100', true);
-                }
-              }
-            });
-          }
+          // // --- ĐỢI ĐÚNG 3 GIÂY SAU KHI VÀO APP LÀ BUNG HƯỚNG DẪN ---
+          // if (!_tourStarted) {
+          //   _tourStarted = true;
+          //   Future.delayed(const Duration(seconds: 3), () async {
+          //     if (mounted) {
+          //       final prefs = await SharedPreferences.getInstance();
+          //       // Đổi key để test ngay lập tức
+          //       bool hasSeen = prefs.getBool('tour_home_chuan_100') ?? false;
+          //       if (!hasSeen) {
+          //         ShowCaseWidget.of(innerContext).startShowCase([
+          //           _menuKey, _promoKey, _gridKey, _courseTitleKey
+          //         ]);
+          //         await prefs.setBool('tour_home_chuan_100', true);
+          //       }
+          //     }
+          //   });
+          // }
 
           return Scaffold(
             backgroundColor: AppColor.appBackground,

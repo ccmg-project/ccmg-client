@@ -43,7 +43,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
     final name = await _userCtrl.getDisplayName();
     if (!mounted) return;
     setState(() {
-      _displayName = (name ?? 'Guest').trim();
+      _displayName = (name != null && name.trim().isNotEmpty) ? name.trim() : 'User';
       _loading = false;
     });
   }
@@ -164,7 +164,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                         Text(
                           _loading
                               ? 'Hi, ...'
-                              : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
+                              : 'Hi, $_displayName',
                           style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,

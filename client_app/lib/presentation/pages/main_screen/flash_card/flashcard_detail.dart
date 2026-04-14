@@ -36,14 +36,15 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
   }
 
   /// Stream chung: Cards + Progress gộp lại
-  Stream<Map<String, dynamic>> _combinedStream() {
+  Stream<Map<String, dynamic>> _combinedStream() async* {
     final cardsStream = _flashcardService.getCards(widget.set.id);
-    final userId = _flashcardService.userId;
+    final userId = await _flashcardService.userId;
 
     if (userId == null) {
-      return cardsStream.map(
+      yield* cardsStream.map(
         (cards) => {'cards': cards, 'progress': <String, dynamic>{}},
       );
+      return;
     }
 
     final progressStream = FirebaseFirestore.instance
@@ -52,7 +53,7 @@ class _FlashcardSetDetailPageState extends State<FlashcardSetDetailPage> {
         .collection('progress')
         .snapshots();
 
-    return Rx.combineLatest2(cardsStream, progressStream, (
+    yield* Rx.combineLatest2(cardsStream, progressStream, (
       cards,
       progressSnapshot,
     ) {

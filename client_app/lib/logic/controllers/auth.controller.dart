@@ -1,25 +1,16 @@
 import 'package:client_app/logic/models/user.model.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:client_app/core/network/dio_client.dart';
+import 'package:client_app/core/services/token_service.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final authControllerProvider = Provider<AuthController>((ref) {
-  return AuthController(FirebaseAuth.instance, FirebaseFirestore.instance);
+  return AuthController();
 });
 
 class AuthController {
-  final FirebaseAuth _firebaseAuth;
-  final FirebaseFirestore _firestore;
-
-  AuthController(this._firebaseAuth, this._firestore);
-
-  UserModel _mapFirebaseUserToModel(User? user) {
-    if (user == null) {
-      throw Exception('Firebase User is null after successful operation.');
-    }
-    return UserModel.fromFirebaseUser(user);
-  }
+  final _dio = DioClient().dio;
 
   Future<UserModel> register({
     required String email,
@@ -30,43 +21,34 @@ class AuthController {
     required String gender,
   }) async {
     try {
-      // 1. Tạo account trên Firebase Auth
-      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      final firebaseUser = userCredential.user;
-      if (firebaseUser == null) {
-        throw Exception('FAIL_TO_GET_USER_INFO');
-      }
-
-      final uid = firebaseUser.uid;
-      debugPrint('Đăng ký thành công: Email $email, UID $uid');
-
-      // 2. Lưu thông tin người dùng vào Firestore (collection: users)
-      await _firestore.collection('users').doc(uid).set({
-        'uid': uid,
+      final response = await _dio.post('/v1/auth/register', data: {
         'email': email,
-        'userName': userName,
+        'password': password,
+        'name': userName,
         'phoneNumber': phoneNumber,
         'gender': gender,
-        'bod': Timestamp.fromDate(bod), // lưu DateTime thành Timestamp
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
+        'bod': bod.toIso8601String().split('T')[0], // yyyy-mm-dd
       });
 
-      debugPrint('Đã lưu thông tin user vào Firestore cho UID: $uid');
+      debugPrint('Register Response: ${response.data}');
 
-      // 3. Trả về UserModel tùy chỉnh
-      return _mapFirebaseUserToModel(firebaseUser);
-    } on FirebaseAuthException catch (e) {
-      throw _handleFirebaseAuthError(e);
-    } on FirebaseException catch (e) {
-      debugPrint('🔥 FIRESTORE ERROR: ${e.code} - ${e.message}');
-      throw Exception('FIRESTORE_ERROR: ${e.message}');
+      // Trả về UserModel từ payload đăng ký thay vì gọi signIn/getMe (bypass lỗi getMe báo 404)
+      final responseData = response.data['data'] ?? response.data;
+      final tokens = responseData['tokens'];
+
+      if (tokens != null) {
+        await TokenService.saveTokens(
+          accessToken: tokens['accessToken'],
+          refreshToken: tokens['refreshToken'],
+        );
+      }
+
+      return UserModel.fromJson(responseData['user']);
+    } on DioException catch (e) {
+      debugPrint('🔥 TẠO TÀI KHOẢN LỖI: ${e.response?.data}');
+      throw Exception('REGISTER_FAILED: ${e.response?.data?['message'] ?? e.message}');
     } catch (e) {
-      throw Exception('UNKNOWN_ERROR: ${e.toString()}');
+      throw Exception(e.toString());
     }
   }
 
@@ -75,41 +57,61 @@ class AuthController {
     required String password,
   }) async {
     try {
-      final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      debugPrint(
-        'Đăng nhập thành công: Email $email, UID ${userCredential.user?.uid}',
-      );
+      final response = await _dio.post('/v1/auth/login', data: {
+        'email': email,
+        'password': password,
+      });
 
-      return _mapFirebaseUserToModel(userCredential.user);
-    } on FirebaseAuthException catch (e) {
-      throw _handleFirebaseAuthError(e);
+      debugPrint('Login Response: ${response.data}');
+      
+      final responseData = response.data['data'] ?? response.data;
+      final tokens = responseData['tokens'];
+
+      String? accessToken;
+      String? refreshToken;
+
+      if (tokens != null) {
+        accessToken = tokens['accessToken'];
+        refreshToken = tokens['refreshToken'];
+      } else {
+        accessToken = responseData['accessToken'];
+        refreshToken = responseData['refreshToken'];
+      }
+
+      if (accessToken != null) {
+        await TokenService.saveTokens(accessToken: accessToken, refreshToken: refreshToken);
+      } else {
+        throw Exception('Không nhận được Access Token từ máy chủ');
+      }
+
+      return UserModel.fromJson(responseData['user']);
+    } on DioException catch (e) {
+      throw Exception('SIGNIN_FAILED: ${e.response?.data?['message'] ?? e.message}');
     } catch (e) {
-      throw Exception('UNKNOWN_ERROR: ${e.toString()}');
+      throw Exception(e.toString());
     }
   }
 
-  /// Phương thức Đăng xuất (Sign Out).
-  Future<void> signOut() async {
-    await _firebaseAuth.signOut();
+  Future<UserModel> getMe() async {
+    try {
+      final response = await _dio.get('/v1/auth/me');
+      final responseData = response.data['data'] ?? response.data;
+      final userData = responseData['user'] ?? responseData;
+      return UserModel.fromJson(userData);
+    } on DioException catch (e) {
+      throw Exception('GET_ME_FAILED: ${e.response?.data?['message'] ?? e.message}');
+    } catch (e) {
+      throw Exception(e.toString());
+    }
   }
 
-  Exception _handleFirebaseAuthError(FirebaseAuthException e) {
-    switch (e.code) {
-      case 'weak-password':
-        return Exception('WEAK_PASSWORD'); // Mật khẩu quá yếu
-      case 'email-already-in-use':
-        return Exception('EMAIL_IN_USE'); // Email đã được sử dụng
-      case 'user-not-found':
-        return Exception('USER_NOT_FOUND'); // Không tìm thấy người dùng
-      case 'wrong-password':
-        return Exception('WRONG_PASSWORD'); // Sai mật khẩu
-      case 'invalid-email':
-        return Exception('INVALID_EMAIL'); // Email không hợp lệ
-      default:
-        return Exception('AUTH_ERROR: ${e.message}');
+  Future<void> signOut() async {
+    try {
+      await _dio.post('/v1/auth/logout');
+    } catch (e) {
+      debugPrint('Lỗi khi gọi api logout, nhưng vẫn xoá token local: $e');
+    } finally {
+      await TokenService.clearTokens();
     }
   }
 }

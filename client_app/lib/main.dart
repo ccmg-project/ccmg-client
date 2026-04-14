@@ -11,13 +11,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:client_app/widget/global_bot_wrapper.dart'; 
+import 'package:client_app/widget/global_bot_wrapper.dart';
+import 'package:http/http.dart' as http;
+import 'package:client_app/config/app_config.dart';
+import 'package:client_app/core/services/token_service.dart';
 
 // >>> THÊM DÒNG NÀY: Tạo chìa khóa điều hướng toàn cục <<<
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Test connection to backend - added for terminal logging
+  try {
+    print('=============================================');
+    print('⏳ Đang thử kết nối đến Backend tại: ${ApiConfig.baseUrl} ...');
+    final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/api-docs')).timeout(const Duration(seconds: 5));
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      print('✅ KẾT NỐI BACKEND THÀNH CÔNG!');
+      print('✅ Mã trạng thái: ${response.statusCode}');
+      print('✅ Trả về: Đã gọi được đến Swagger UI API-DOCS của hệ thống');
+    } else {
+      print('⚠️ KẾT NỐI ĐƯỢC nhưng server trả về lỗi: ${response.statusCode}');
+    }
+  } catch (e) {
+    print('❌ LỖI KẾT NỐI TỚI BACKEND: $e');
+  }
+  print('=============================================');
 
   await Firebase.initializeApp();
 
@@ -74,32 +94,44 @@ class ClientApp extends StatelessWidget {
   }
 }
 
-class AuthChecker extends StatelessWidget {
+class AuthChecker extends StatefulWidget {
   const AuthChecker({super.key});
 
   @override
+  State<AuthChecker> createState() => _AuthCheckerState();
+}
+
+class _AuthCheckerState extends State<AuthChecker> {
+  bool _isLoading = true;
+  bool _isAuthenticated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuth();
+  }
+
+  Future<void> _checkAuth() async {
+    final token = await TokenService.getAccessToken();
+    if (!mounted) return;
+    setState(() {
+      _isAuthenticated = token != null && token.isNotEmpty;
+      _isLoading = false;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Scaffold(
-            body: Center(child: Text('Đã xảy ra lỗi kết nối.')),
-          );
-        }
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (snapshot.hasData) {
-          return const MainScreen();
-        } else {
-          return const LoginForm();
-        }
-      },
-    );
+    if (_isAuthenticated) {
+      return const MainScreen();
+    } else {
+      return const LoginForm();
+    }
   }
 }

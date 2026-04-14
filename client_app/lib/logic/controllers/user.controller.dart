@@ -1,144 +1,69 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_app/core/network/dio_client.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:client_app/logic/models/user.model.dart';
-
-class AppUser {
-  final String userId;
-  final String? userName;
-  final String? email;
-
-  AppUser({required this.userId, this.userName, this.email});
-
-  factory AppUser.fromFirestore(Map<String, dynamic> data, String userId) {
-    return AppUser(
-      userId: userId,
-      // Ưu tiên displayName, nếu không có thì dùng userName
-      userName: (data['displayName'] ?? data['userName']) as String?,
-      email: data['email'] as String?,
-    );
-  }
-}
 
 class UserController {
   static final UserController _instance = UserController._internal();
   factory UserController() => _instance;
 
-  UserController._internal()
-    : _auth = FirebaseAuth.instance,
-      _db = FirebaseFirestore.instance;
+  UserController._internal() : _dio = DioClient().dio;
 
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _db;
+  final Dio _dio;
 
-  String? get currentUserId => _auth.currentUser?.uid;
-
-  DocumentReference<Map<String, dynamic>> _currentUserDoc() {
-    final uid = currentUserId;
-    if (uid == null) {
-      throw Exception('Người dùng chưa đăng nhập.');
+  Future<UserModel?> getProfile() async {
+    try {
+      final response = await _dio.get('/v1/auth/me');
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = response.data['data'] ?? response.data;
+        final userData = responseData['user'] ?? responseData;
+        return UserModel.fromJson(userData);
+      }
+      return null;
+    } on DioException catch (e) {
+      debugPrint('🔥 Lỗi khi getProfile: ${e.response?.data}');
+      return null;
+    } catch (e) {
+      debugPrint('🔥 Lỗi khi getProfile: $e');
+      return null;
     }
-    return _db.collection('users').doc(uid);
   }
 
   Future<String?> getDisplayName() async {
-    final uid = currentUserId;
-
-    if (uid == null) {
-      debugPrint('getDisplayName: chưa có user đăng nhập.');
-      return null;
+    final profile = await getProfile();
+    if (profile != null) {
+      return profile.name;
     }
-
-    try {
-      final docRef = _currentUserDoc();
-      final docSnap = await docRef.get();
-
-      if (!docSnap.exists) {
-        debugPrint(
-          'getDisplayName: user $uid chưa có document trong Firestore (collection users).',
-        );
-        return null;
-      }
-
-      final data = docSnap.data();
-      debugPrint('getDisplayName: data = $data');
-
-      if (data == null) return null;
-
-      final name = (data['displayName'] ?? data['userName']) as String?;
-      if (name != null && name.trim().isNotEmpty) {
-        debugPrint('getDisplayName: found name = $name');
-        return name.trim();
-      }
-
-      debugPrint(
-        'getDisplayName: không tìm thấy field displayName hoặc userName hợp lệ.',
-      );
-      return null;
-    } catch (e, stack) {
-      debugPrint('🔥 Lỗi khi getDisplayName: $e');
-      debugPrint('STACK: $stack');
-      return null;
-    }
+    return null;
   }
 
   /// Cập nhật displayName trong Firestore (field "displayName")
+  /// Cập nhật displayName trong Database
   Future<void> updateDisplayName(String newName) async {
-    final uid = currentUserId;
-    if (uid == null) {
-      throw Exception('Người dùng chưa đăng nhập.');
-    }
-
     try {
-      await _currentUserDoc().set({
-        'displayName': newName,
-        'userName': newName, // Cập nhật cả userName nếu cần đồng bộ
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      debugPrint('✅ updateDisplayName OK cho user $uid');
-    } catch (e, stack) {
+      // Backend có API PATCH /v1/users/me với UpdateProfileRequestDto
+      await _dio.patch('/v1/users/me', data: {
+        'name': newName,
+      });
+      debugPrint('✅ updateDisplayName OK');
+    } catch (e) {
       debugPrint('🔥 Lỗi khi updateDisplayName: $e');
-      debugPrint('STACK: $stack');
       rethrow;
-    }
-  }
-
-  Future<UserModel?> getProfile() async {
-    final uid = currentUserId;
-    if (uid == null) return null;
-
-    try {
-      final snap = await _currentUserDoc().get();
-      if (!snap.exists || snap.data() == null) return null;
-      // Dùng UserModel.fromFirestore
-      return UserModel.fromFirestore(snap.data()!);
-    } catch (e, stack) {
-      debugPrint('🔥 Lỗi khi getProfile: $e');
-      debugPrint('STACK: $stack');
-      return null;
     }
   }
 
   /// Cập nhật toàn bộ thông tin profile
   Future<void> updateUserProfile(UserModel userModel) async {
-    final uid = currentUserId;
-    if (uid == null) {
-      throw Exception('Người dùng chưa đăng nhập.');
-    }
-    if (userModel.uid != uid) {
-      throw Exception('User ID không khớp.');
-    }
-
     try {
-      // Chuyển đổi sang map và lưu
-      await _currentUserDoc().set(
-        userModel.toFirestore(),
-        SetOptions(merge: true),
-      );
-      debugPrint('✅ updateUserProfile OK cho user $uid');
-    } catch (e, stack) {
+      await _dio.patch('/v1/users/me', data: {
+        'name': userModel.name,
+        'phoneNumber': userModel.phoneNumber,
+        'gender': userModel.gender,
+        'bod': userModel.bod?.split('T')[0],
+      });
+      debugPrint('✅ updateUserProfile OK');
+    } catch (e) {
       debugPrint('🔥 Lỗi khi updateUserProfile: $e');
-      debugPrint('STACK: $stack');
       rethrow;
     }
   }

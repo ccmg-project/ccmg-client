@@ -1,16 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_app/logic/controllers/user.controller.dart';
 import '../models/flashcard_card.model.dart';
 import '../models/flashcard_set.model.dart';
 
 class FlashcardService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // Lấy User hiện tại một cách an toàn
-  User? get currentUser => FirebaseAuth.instance.currentUser;
-
-  // Lấy UID một cách an toàn (trả về null nếu chưa đăng nhập)
-  String? get userId => currentUser?.uid;
+  // Cập nhật lấy User ID thông qua Backend
+  Future<String?> get userId async {
+    final user = await UserController().getProfile();
+    return user?.id ?? user?.uid;
+  }
 
   Stream<List<FlashcardCard>> getCards(String setId) {
     return _db
@@ -26,7 +26,7 @@ class FlashcardService {
   }
 
   Future<String> addFlashcardSet(FlashcardSet set) async {
-    final uid = userId;
+    final uid = await userId;
     if (uid == null) throw Exception("User not logged in"); // Yêu cầu đăng nhập
 
     final doc = await _db.collection('flashcard_sets').add({
@@ -41,7 +41,7 @@ class FlashcardService {
   }
 
   Future<void> addCard(String setId, FlashcardCard card) async {
-    final uid = userId; // Lấy ID người dùng hiện tại
+    final uid = await userId; // Lấy ID người dùng hiện tại
     if (uid == null) throw Exception("User not logged in");
 
     await _db.collection('flashcards').add({
@@ -56,7 +56,7 @@ class FlashcardService {
     bool? isMarked,
     bool? isCompleted,
   }) async {
-    final uid = userId;
+    final uid = await userId;
     if (uid == null) {
       return;
     }
@@ -74,7 +74,7 @@ class FlashcardService {
   }
 
   Future<void> toggleSaveSet(String setId) async {
-    final uid = userId;
+    final uid = await userId;
     if (uid == null) return;
 
     final ref = FirebaseFirestore.instance
@@ -119,10 +119,10 @@ class FlashcardService {
         );
   }
 
-  Stream<Map<String, int>> getProgressStreamOfSet(String setId) {
-    final uid = userId;
+  Stream<Map<String, int>> getProgressStreamOfSet(String setId) async* {
+    final uid = await userId;
     if (uid == null) {
-      return _db
+      yield* _db
           .collection('flashcards')
           .where('setId', isEqualTo: setId)
           .get() // Đổi từ snapshots() sang get() cho trường hợp Guest
@@ -134,6 +134,7 @@ class FlashcardService {
               'marked': 0,
             },
           );
+      return;
     }
 
     final cardsQuery = _db
@@ -141,7 +142,7 @@ class FlashcardService {
         .where('setId', isEqualTo: setId)
         .get();
 
-    return _db
+    yield* _db
         .collection('users')
         .doc(uid)
         .collection('progress')
@@ -171,7 +172,7 @@ class FlashcardService {
   }
 
   Future<Map<String, int>> getProgressOfSetFuture(String setId) async {
-    final uid = userId;
+    final uid = await userId;
     if (uid == null) return {'total': 0, 'completed': 0, 'marked': 0};
 
     // Lấy danh sách card IDs trong bộ đề
@@ -256,7 +257,7 @@ class FlashcardService {
   }
 
   Future<List<FlashcardSet>> getAllFlashcardSetsFuture() async {
-    final uid = userId;
+    final uid = await userId;
 
     final snapshot = await _db
         .collection('flashcard_sets')
@@ -282,8 +283,8 @@ class FlashcardService {
   }
 
   // Trong FlashcardService
-  Stream<List<FlashcardSet>> getAllFlashcardSetsStream() {
-    final uid = userId;
+  Stream<List<FlashcardSet>> getAllFlashcardSetsStream() async* {
+    final uid = await userId;
 
     // 1. Tạo Stream cho các bộ Công khai
     final publicStream = _db
@@ -293,11 +294,12 @@ class FlashcardService {
 
     if (uid == null) {
       // Nếu chưa đăng nhập, chỉ trả về Stream của bộ Công khai
-      return publicStream.map(
+      yield* publicStream.map(
         (snapshot) => snapshot.docs
             .map((doc) => FlashcardSet.fromMap(doc.id, doc.data()))
             .toList(),
       );
+      return;
     }
 
     // 2. Tạo Stream cho các bộ Của tôi
@@ -307,7 +309,7 @@ class FlashcardService {
         .snapshots();
 
     // 3. Kết hợp hai Stream và xử lý trùng lặp
-    return publicStream.asyncMap((publicSnapshot) async {
+    yield* publicStream.asyncMap((publicSnapshot) async {
       // Lấy dữ liệu mới nhất từ Stream các bộ của tôi (chỉ lấy 1 lần)
       final mySetsSnapshot = await mySetsStream.first;
 

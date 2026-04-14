@@ -1,5 +1,5 @@
+import 'package:client_app/core/services/token_service.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_app/widget/chatbot_sheet.dart'; 
 // >>> ĐÃ THÊM: Import main.dart để dùng navigatorKey <<<
 import 'package:client_app/main.dart'; 
@@ -89,10 +89,10 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
+    return FutureBuilder<String?>(
+      future: TokenService.getAccessToken(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        if (!snapshot.hasData || snapshot.data == null) {
           return widget.child ?? const SizedBox.shrink();
         }
 

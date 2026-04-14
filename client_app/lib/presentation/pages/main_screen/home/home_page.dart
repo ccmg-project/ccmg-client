@@ -155,7 +155,7 @@ class _HomePageState extends State<HomePage> {
       final jsonData = jsonDecode(jsonString);
       if (!mounted) return;
       setState(() {
-        _displayName = (name ?? 'Người dùng').trim();
+        _displayName = (name != null && name.trim().isNotEmpty) ? name.trim() : 'Người dùng';
         if (jsonData is List) {
           _allCoursesFromJson = jsonData;
         } else if (jsonData is Map) {

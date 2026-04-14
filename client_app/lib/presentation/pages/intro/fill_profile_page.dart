@@ -105,6 +105,10 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
 
     setState(() => _loading = true);
     try {
+      String apiGender = 'other';
+      if (_selectedGender == 'Nam') apiGender = 'male';
+      if (_selectedGender == 'Nữ') apiGender = 'female';
+
       // 🔥 BƯỚC 2: GỌI HÀM REGISTER CUỐI CÙNG ĐỂ TẠO TÀI KHOẢN VÀ LƯU PROFILE
       await ref
           .read(authControllerProvider)
@@ -113,9 +117,8 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
             password: widget.password,
             userName: _nameController.text.trim(),
             bod: _selectedDate!,
-            gender: _selectedGender!,
-            phoneNumber: _phoneController.text
-                .trim(), // Thêm trường phone vào UserModel và hàm register
+            gender: apiGender,
+            phoneNumber: _phoneController.text.trim(),
           );
 
       if (!mounted) return;
@@ -131,11 +134,12 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       ).pushReplacement(MaterialPageRoute(builder: (_) => const SigninPage()));
     } catch (e) {
       if (!mounted) return;
+      final errorMsg = e.toString().replaceFirst('Exception: REGISTER_FAILED: ', '').replaceFirst('Exception: ', '');
+      
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Đăng kí thất bại: Email đã tồn tại hoặc có lỗi xảy ra. Vui lòng thử lại.',
-          ),
+          content: Text(errorMsg),
+          backgroundColor: Colors.red,
         ),
       );
     } finally {

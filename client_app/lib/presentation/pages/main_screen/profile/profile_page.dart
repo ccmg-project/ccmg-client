@@ -3,14 +3,13 @@ import 'package:client_app/presentation/pages/main_screen/profile/edit_profile/e
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/setting/setting.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/language/language.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../intro/terms_condition_page.dart';
 import 'helpcenter/helpcenter.dart';
 import '../../../molecules/profile/profile_menu_item.dart';
 
+import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart'; // THƯ VIỆN MỚI CẦN THIẾT
@@ -153,9 +152,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    final uid = user?.uid;
-
     return ShowCaseWidget(
       builder: (innerContext) {
         // --- CHỈ CHẠY TOUR KHI TAB NÀY HIỂN THỊ TRÊN MÀN HÌNH ---
@@ -188,32 +184,21 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
             ),
-            body: StreamBuilder<DocumentSnapshot>(
-              stream: uid != null
-                  ? FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(uid)
-                      .snapshots()
-                  : null,
+            body: FutureBuilder<UserModel?>(
+              future: UserController().getProfile(),
               builder: (context, snapshot) {
-                String userName = 'User';
-                String email = user?.email ?? '';
-                String initial = '';
+                String userName = 'Người dùng';
+                String email = '';
+                String initial = 'U';
 
-                UserModel? userModel;
-                if (snapshot.hasData &&
-                    snapshot.data != null &&
-                    snapshot.data!.exists) {
-                  final data = snapshot.data!.data() as Map<String, dynamic>;
-                  if (uid != null) data['uid'] = uid;
-                  try {
-                    userModel = UserModel.fromFirestore(data);
-                    userName = userModel!.userName;
-                    email = userModel!.email;
-                  } catch (e) {
-                    userName = data['userName'] ?? 'User';
-                    email = data['email'] ?? email;
-                  }
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                UserModel? userModel = snapshot.data;
+                if (userModel != null) {
+                  userName = userModel.userName.isNotEmpty ? userModel.userName : 'Người dùng';
+                  email = userModel.email.isNotEmpty ? userModel.email : email;
                 }
 
                 if (userName.isNotEmpty) {

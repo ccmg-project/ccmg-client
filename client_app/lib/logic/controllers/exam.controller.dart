@@ -1,18 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:client_app/logic/controllers/user.controller.dart';
 import '../models/exam.model.dart';
 import '../models/exam_history.model.dart';
 import '../models/listquestion.model.dart';
 
 class ExamController {
   final FirebaseFirestore _db;
-  final FirebaseAuth _auth;
 
-  ExamController({FirebaseFirestore? firestore, FirebaseAuth? auth})
-    : _db = firestore ?? FirebaseFirestore.instance,
-      _auth = auth ?? FirebaseAuth.instance;
+  ExamController({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
 
-  String? get currentUserId => _auth.currentUser?.uid;
+  Future<String?> get currentUserId async {
+    final user = await UserController().getProfile();
+    return user?.id ?? user?.uid;
+  }
 
   CollectionReference<Map<String, dynamic>> get _coursesCol =>
       _db.collection('courses');
@@ -156,7 +157,7 @@ class ExamController {
     required int maxDurationMinutes, // Lấy từ Exam model truyền qua
     required Map<String, String?> userAnswers,
   }) async {
-    final uid = currentUserId;
+    final uid = await currentUserId;
     if (uid == null) throw Exception('User not logged in');
 
     // Logic chặn: Nếu làm lố (601, 602...) thì chỉ lấy đúng maxSeconds (600)
@@ -180,11 +181,14 @@ class ExamController {
     await _historyCol.add(data);
   }
 
-  Stream<List<ExamHistory>> getAllExamHistoryStream() {
-    final uid = currentUserId;
-    if (uid == null) return const Stream.empty();
+  Stream<List<ExamHistory>> getAllExamHistoryStream() async* {
+    final uid = await currentUserId;
+    if (uid == null) {
+      yield [];
+      return;
+    }
 
-    return _historyCol
+    yield* _historyCol
         .where('userId', isEqualTo: uid)
         .snapshots()
         .map(
@@ -194,11 +198,14 @@ class ExamController {
         );
   }
 
-  Stream<List<ExamHistory>> getExamHistoryStream({required String examId}) {
-    final uid = currentUserId;
-    if (uid == null) return const Stream.empty();
+  Stream<List<ExamHistory>> getExamHistoryStream({required String examId}) async* {
+    final uid = await currentUserId;
+    if (uid == null) {
+      yield [];
+      return;
+    }
 
-    return _historyCol
+    yield* _historyCol
         .where('userId', isEqualTo: uid)
         .where('examId', isEqualTo: examId)
         .orderBy('submissionTime', descending: true)

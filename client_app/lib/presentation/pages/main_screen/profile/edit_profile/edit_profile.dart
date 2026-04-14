@@ -105,9 +105,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _nameController.text = user.userName;
     _nicknameController.text = user.nickname ?? '';
 
-    if (user.bod != null) {
-      _birthdateController.text =
-      '${user.bod!.day}/${user.bod!.month}/${user.bod!.year}';
+    if (user.bod != null && user.bod!.isNotEmpty) {
+      try {
+        final parsedDate = DateTime.parse(user.bod!);
+        _birthdateController.text = '${parsedDate.day}/${parsedDate.month}/${parsedDate.year}';
+      } catch (_) {
+        _birthdateController.text = user.bod!;
+      }
     }
 
     _emailController.text = user.email;
@@ -176,8 +180,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       }
 
       final updatedUser = UserModel(
-        uid: _uid!,
-        userName: _nameController.text.isEmpty && _originalUser != null
+        id: _uid!,
+        name: _nameController.text.isEmpty && _originalUser != null
             ? _originalUser!.userName
             : _nameController.text,
         email: _emailController.text,
@@ -189,7 +193,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             : _phoneController.text,
         gender: _genderController.text,
         occupation: _occupationController.text,
-        bod: bod,
+        bod: bod?.toIso8601String(),
       );
 
       await UserController().updateUserProfile(updatedUser);

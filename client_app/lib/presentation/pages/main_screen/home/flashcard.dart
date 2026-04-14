@@ -23,14 +23,21 @@ class _FlashcardPageState extends State<FlashcardPage> {
   // Đảm bảo FlashcardService có thể truy cập được
   final FlashcardService _flashcardService = FlashcardService();
   String _selectedTab = 'Tất cả';
+  String? _currentUserId;
 
   @override
   void initState() {
     super.initState();
+    _initUserId();
 
     Future.delayed(Duration(milliseconds: 200), () {
       _loadTabCounts();
     });
+  }
+
+  Future<void> _initUserId() async {
+    final userId = await _flashcardService.userId;
+    if (mounted) setState(() => _currentUserId = userId);
   }
 
   // Hàm điều hướng đến trang tạo bộ đề mới
@@ -45,7 +52,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   }
 
   Future<void> _loadTabCounts() async {
-    final userId = _flashcardService.userId;
+    final userId = await _flashcardService.userId;
     if (userId == null) {
       // Nếu chưa đăng nhập, chỉ tính tab 'Tất cả'
       final allSets = await _flashcardService
@@ -167,7 +174,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   }
 
   Widget _buildTabMenu() {
-    final userId = _flashcardService.userId;
+    final userId = _currentUserId;
 
     // Nội dung không đổi
     return SingleChildScrollView(
@@ -266,7 +273,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
   Widget _buildFlashcardList() {
     // Logic lấy stream dựa trên tab không đổi
     Stream<List<FlashcardSet>> stream;
-    final userId = _flashcardService.userId;
+    final userId = _currentUserId;
 
     if (userId == null &&
         (_selectedTab == 'Của tôi' ||
@@ -278,7 +285,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
     } else if (_selectedTab == 'Đánh dấu') {
       stream = FirebaseFirestore.instance
           .collection('users')
-          .doc(_flashcardService.userId)
+          .doc(userId)
           .collection('saved_sets')
           .snapshots()
           .asyncMap((snapshot) async {
@@ -389,7 +396,8 @@ class _FlashcardPageState extends State<FlashcardPage> {
     List<FlashcardSet> result = [];
 
     // Kiểm tra userId ở đây để tránh gọi service nếu không cần thiết
-    if (_flashcardService.userId == null) {
+    final uid = await _flashcardService.userId;
+    if (uid == null) {
       // Nếu chưa đăng nhập, không có tiến độ cá nhân để lọc
       return [];
     }
@@ -511,23 +519,31 @@ class FlashcardSetCard extends StatelessWidget {
                       const Spacer(),
 
                       // ✅ 2) StreamBuilder kiểm tra Saved/Favorite
-                      StreamBuilder(
-                        stream: FirebaseFirestore.instance
-                            .collection('users')
-                            .doc(service.userId)
-                            .collection('saved_sets')
-                            .doc(set.id)
-                            .snapshots(),
-                        builder: (context, snapshot) {
-                          // Kiểm tra xem document tồn tại (đã lưu) hay không
-                          bool isSaved = snapshot.data?.exists == true;
+                      FutureBuilder<String?>(
+                        future: service.userId,
+                        builder: (context, userSnapshot) {
+                          if (!userSnapshot.hasData || userSnapshot.data == null) {
+                            return const SizedBox();
+                          }
+                          return StreamBuilder(
+                            stream: FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(userSnapshot.data)
+                                .collection('saved_sets')
+                                .doc(set.id)
+                                .snapshots(),
+                            builder: (context, snapshot) {
+                              // Kiểm tra xem document tồn tại (đã lưu) hay không
+                              bool isSaved = snapshot.data?.exists == true;
 
-                          return IconButton(
-                            icon: Icon(
-                              isSaved ? Icons.favorite : Icons.favorite_border,
-                              color: Colors.redAccent,
-                            ),
-                            onPressed: () => service.toggleSaveSet(set.id),
+                              return IconButton(
+                                icon: Icon(
+                                  isSaved ? Icons.favorite : Icons.favorite_border,
+                                  color: Colors.redAccent,
+                                ),
+                                onPressed: () => service.toggleSaveSet(set.id),
+                              );
+                            },
                           );
                         },
                       ),

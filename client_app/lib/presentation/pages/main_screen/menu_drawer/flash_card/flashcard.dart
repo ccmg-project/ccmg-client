@@ -66,6 +66,7 @@ class _FlashcardPageState extends State<FlashcardPage> {
     ); // Cần tạo hàm Future này
 
     final results = await Future.wait([
+
       allSetsFuture,
       savedSetsFuture,
       mySetsFuture,

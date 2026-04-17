@@ -1,9 +1,11 @@
-import 'package:client_app/logic/controllers/user.controller.dart';
-import 'package:client_app/logic/models/user.model.dart';
+import 'package:client_app/logic/user/domain/entities/user_entity.dart';
+import 'package:client_app/logic/user/providers/user_provider.dart';
+import 'package:client_app/logic/auth/providers/auth_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../organisms/profile/edit_profile/profile_avatar.dart';
 import '../../../../organisms/profile/edit_profile/custom_text_field.dart';
@@ -11,154 +13,67 @@ import '../../../../organisms/profile/edit_profile/date_picker_field.dart';
 import '../../../../organisms/profile/edit_profile/selection_bottom_sheet.dart';
 import '../../../../atoms/button/update_button.dart';
 
-class EditProfilePage extends StatefulWidget {
-  final UserModel? user;
+class EditProfilePage extends ConsumerStatefulWidget {
+  final UserEntity? user;
   const EditProfilePage({super.key, this.user});
 
   @override
-  State<EditProfilePage> createState() => _EditProfilePageState();
+  ConsumerState<EditProfilePage> createState() => _EditProfilePageState();
 }
 
-class _EditProfilePageState extends State<EditProfilePage> {
+class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
 
   // Controllers
   final _nameController = TextEditingController();
-  final _nicknameController = TextEditingController();
   final _birthdateController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _genderController = TextEditingController();
-  final _occupationController = TextEditingController();
 
   // FocusNodes
   final _nameFocus = FocusNode();
-  final _nicknameFocus = FocusNode();
   final _emailFocus = FocusNode();
   final _phoneFocus = FocusNode();
 
-  // Original User Data
-  UserModel? _originalUser;
-
+  UserEntity? _originalUser;
   bool _isLoading = false;
-  String? _uid;
 
   @override
   void initState() {
     super.initState();
-    _setupFocusListeners();
     if (widget.user != null) {
       _populateFields(widget.user!);
-    } else {
-      _loadUserProfile();
     }
   }
 
-  void _setupFocusListeners() {
-    _addFocusListener(
-      _nameFocus,
-      _nameController,
-          () => _originalUser?.userName,
-    );
-    _addFocusListener(
-      _nicknameFocus,
-      _nicknameController,
-          () => _originalUser?.nickname ?? '',
-    );
-    _addFocusListener(
-      _emailFocus,
-      _emailController,
-          () => _originalUser?.email,
-    );
-    _addFocusListener(
-      _phoneFocus,
-      _phoneController,
-          () => _originalUser?.phoneNumber ?? '',
-    );
-  }
-
-  void _addFocusListener(
-      FocusNode node,
-      TextEditingController controller,
-      String? Function() getOriginal,
-      ) {
-    node.addListener(() {
-      if (node.hasFocus) {
-        final original = getOriginal();
-        if (original != null && controller.text == original) {
-          controller.text = '';
-        }
-      } else {
-        if (controller.text.isEmpty) {
-          final original = getOriginal();
-          if (original != null) {
-            controller.text = original;
-          }
-        }
-      }
-    });
-  }
-
-  void _populateFields(UserModel user) {
+  void _populateFields(UserEntity user) {
     _originalUser = user;
-    _uid = user.uid;
-    _nameController.text = user.userName;
-    _nicknameController.text = user.nickname ?? '';
+    _nameController.text = user.name;
+    _emailController.text = user.email ?? '';
+    _phoneController.text = user.phoneNumber ?? '';
+    _genderController.text = user.gender == 'male' ? 'Nam' : (user.gender == 'female' ? 'Nữ' : '');
 
     if (user.bod != null) {
       _birthdateController.text =
       '${user.bod!.day}/${user.bod!.month}/${user.bod!.year}';
-    }
-
-    _emailController.text = user.email;
-    _phoneController.text = user.phoneNumber ?? '';
-    _genderController.text = user.gender ?? '';
-    _occupationController.text = user.occupation ?? '';
-  }
-
-  Future<void> _loadUserProfile() async {
-    setState(() => _isLoading = true);
-    try {
-      final user = await UserController().getProfile();
-      if (user != null && mounted) {
-        setState(() {
-          _populateFields(user);
-        });
-      }
-    } catch (e) {
-      debugPrint('Error loading profile: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không thể tải thông tin profile: $e')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
     }
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _nicknameController.dispose();
     _birthdateController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _genderController.dispose();
-    _occupationController.dispose();
-
     _nameFocus.dispose();
-    _nicknameFocus.dispose();
     _emailFocus.dispose();
     _phoneFocus.dispose();
     super.dispose();
   }
 
   Future<void> _updateProfile() async {
-    if (_uid == null) return;
-
     setState(() => _isLoading = true);
     try {
       DateTime? bod;
@@ -175,24 +90,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
         } catch (_) {}
       }
 
-      final updatedUser = UserModel(
-        uid: _uid!,
-        userName: _nameController.text.isEmpty && _originalUser != null
-            ? _originalUser!.userName
-            : _nameController.text,
-        email: _emailController.text,
-        nickname: _nicknameController.text.isEmpty && _originalUser != null
-            ? _originalUser!.nickname
-            : _nicknameController.text,
-        phoneNumber: _phoneController.text.isEmpty && _originalUser != null
-            ? _originalUser!.phoneNumber
-            : _phoneController.text,
-        gender: _genderController.text,
-        occupation: _occupationController.text,
-        bod: bod,
+      String genderMapped = 'other';
+      if (_genderController.text == 'Nam') genderMapped = 'male';
+      if (_genderController.text == 'Nữ') genderMapped = 'female';
+
+      await ref.read(updateProfileUseCaseProvider).execute(
+        name: _nameController.text.trim(),
+        phoneNumber: _phoneController.text.trim(),
+        gender: genderMapped,
+        bod: bod?.toIso8601String(),
       );
 
-      await UserController().updateUserProfile(updatedUser);
+      // Refresh user profile after update
+      ref.invalidate(userProfileProvider);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -200,9 +110,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
           content: const Text('Cập nhật thành công!'),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.r),
-          ),
         ),
       );
       Navigator.pop(context);
@@ -222,20 +129,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   String? _validatePhone(String? v) {
-    if (v == null || v.trim().isEmpty) {
-      return 'Số điện thoại là bắt buộc';
-    }
-
+    if (v == null || v.trim().isEmpty) return 'Số điện thoại là bắt buộc';
     final phone = v.trim();
-
-    if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
-      return 'Số điện thoại chỉ được chứa chữ số';
-    }
-
-    if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
-      return 'Số điện thoại không hợp lệ';
-    }
-
+    if (!RegExp(r'^[0-9]+$').hasMatch(phone)) return 'Số điện thoại chỉ chứa chữ số';
+    if (!RegExp(r'^0\d{9}$').hasMatch(phone)) return 'Số điện thoại không hợp lệ';
     return null;
   }
 
@@ -250,20 +147,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  // void _showOccupationBottomSheet() {
-  //   SelectionBottomSheet.show(
-  //     context,
-  //     items: [
-  //       {'label': 'Môi giới BĐS', 'icon': Icons.apartment_outlined},
-  //       {'label': 'Đầu tư BĐS', 'icon': Icons.account_balance_wallet_outlined},
-  //       {'label': 'Thẩm định viên', 'icon': Icons.grading_outlined},
-  //       {'label': 'Pháp lý BĐS', 'icon': Icons.gavel_outlined},
-  //       {'label': 'Khác', 'icon': Icons.more_horiz},
-  //     ],
-  //     onSelect: (label) => setState(() => _occupationController.text = label),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     return PlatformScaffold(
@@ -271,23 +154,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
       appBar: PlatformAppBar(
         title: const Text(
           'Sửa thông tin cá nhân',
-          style: TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-            fontSize: 25,
-          ),
+          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600, fontSize: 25),
         ),
         material: (_, __) => MaterialAppBarData(
           backgroundColor: AppColor.appBackground,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF64748B)),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-        cupertino: (_, __) => CupertinoNavigationBarData(
-          backgroundColor: Colors.white,
-          leading: CupertinoNavigationBarBackButton(
-            color: const Color(0xFF64748B),
             onPressed: () => Navigator.pop(context),
           ),
         ),
@@ -309,22 +181,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         children: [
                           ProfileAvatar(
                             name: _nameController.text,
-                            onAvatarTap: () {
-                              // Add image selection logic
-                              print('Change Avatar Tapped');
-                            },
+                            onAvatarTap: () => print('Change Avatar Tapped'),
                           ),
                           SizedBox(height: 30.h),
                           CustomTextField(
                             controller: _nameController,
                             focusNode: _nameFocus,
                             labelText: 'Họ và Tên',
-                            hintText: _originalUser?.userName ??
-                                'Họ và Tên',
+                            hintText: 'Nhập họ tên',
                             prefixIcon: Icons.person_outline,
-                            validator: (v) => v?.isEmpty ?? true
-                                ? 'Vui lòng nhập họ tên'
-                                : null,
+                            validator: (v) => v?.isEmpty ?? true ? 'Vui lòng nhập họ tên' : null,
                           ),
                           SizedBox(height: 20.h),
                           DatePickerField(
@@ -335,30 +201,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           SizedBox(height: 20.h),
                           CustomTextField(
                             controller: _emailController,
-                            focusNode: _emailFocus,
                             labelText: 'Email',
-                            hintText: _originalUser?.email ?? 'Email',
+                            hintText: 'Email',
                             prefixIcon: Icons.email_outlined,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Vui lòng nhập email';
-                              }
-                              if (!RegExp(
-                                r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                              ).hasMatch(value)) {
-                                return 'Email không hợp lệ';
-                              }
-                              return null;
-                            },
+                            readOnly: true, // Email thường không cho sửa trực tiếp
                           ),
                           SizedBox(height: 20.h),
                           CustomTextField(
                             controller: _phoneController,
                             focusNode: _phoneFocus,
                             labelText: 'Số điện thoại',
-                            hintText: _originalUser?.phoneNumber ??
-                                'Số điện thoại',
+                            hintText: 'Số điện thoại',
                             prefixIcon: Icons.phone_outlined,
                             keyboardType: TextInputType.phone,
                             validator: _validatePhone,
@@ -373,17 +226,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             onTap: _showGenderBottomSheet,
                             suffixIcon: Icons.arrow_drop_down,
                           ),
-                          // SizedBox(height: 8.h),
-                          // CustomTextField(
-                          //   controller: _occupationController,
-                          //   labelText: 'Nghề nghiệp',
-                          //   hintText: 'Nghề nghiệp',
-                          //   prefixIcon: Icons.work_outline,
-                          //   readOnly: true,
-                          //   onTap: _showOccupationBottomSheet,
-                          //   suffixIcon: Icons.arrow_drop_down,
-                          // ),
-                          // SizedBox(height: 50.h),
                         ],
                       ),
                     ),

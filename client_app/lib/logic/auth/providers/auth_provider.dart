@@ -1,3 +1,5 @@
+import 'package:client_app/core/network/dio_client.dart';
+import 'package:client_app/logic/user/domain/entities/user_entity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/datasources/auth_remote_data_source.dart';
 import '../data/repositories/auth_repository_impl.dart';
@@ -32,4 +34,8 @@ final logoutUseCaseProvider = Provider<LogoutUseCase>((ref) {
 
 final getMeUseCaseProvider = Provider<GetMeUseCase>((ref) {
   return GetMeUseCase(ref.watch(authRepositoryProvider));
+});
+
+final userProfileProvider = FutureProvider<UserEntity>((ref) async {
+  return await ref.watch(getMeUseCaseProvider).execute();
 });

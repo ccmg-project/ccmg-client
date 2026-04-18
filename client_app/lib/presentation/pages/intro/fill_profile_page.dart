@@ -2,12 +2,13 @@ import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:client_app/presentation/atoms/assets/app_images.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/auth.controller.dart';
-import 'package:client_app/presentation/pages/intro/signin_page.dart'; // Import trang Signin
+import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/presentation/pages/auth/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
+import 'package:client_app/core/utils/validators.dart';
 
 class FillProfilePage extends ConsumerStatefulWidget {
   final String email;
@@ -41,31 +42,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
     super.dispose();
   }
 
-  // ---- VALIDATORS ----
-  String? _validateName(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Họ và tên là bắt buộc';
-    return null;
-  }
 
-  String? _validatePhone(String? v) {
-    if (v == null || v.trim().isEmpty) {
-      return 'Số điện thoại là bắt buộc';
-    }
-
-    final phone = v.trim();
-
-    // Chỉ cho phép số
-    if (!RegExp(r'^[0-9]+$').hasMatch(phone)) {
-      return 'Số điện thoại chỉ được chứa chữ số';
-    }
-
-    // SĐT 10 số, bắt đầu bằng 0
-    if (!RegExp(r'^0\d{9}$').hasMatch(phone)) {
-      return 'Số điện thoại không hợp lệ';
-    }
-
-    return null;
-  }
 
   // ---- DATE PICKER HANDLER ----
   Future<void> _selectDate(BuildContext context) async {
@@ -106,17 +83,18 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
     setState(() => _loading = true);
     try {
       // 🔥 BƯỚC 2: GỌI HÀM REGISTER CUỐI CÙNG ĐỂ TẠO TÀI KHOẢN VÀ LƯU PROFILE
-      await ref
-          .read(authControllerProvider)
-          .register(
-            email: widget.email,
-            password: widget.password,
-            userName: _nameController.text.trim(),
-            bod: _selectedDate!,
-            gender: _selectedGender!,
-            phoneNumber: _phoneController.text
-                .trim(), // Thêm trường phone vào UserModel và hàm register
-          );
+      String genderMapped = 'other';
+      if (_selectedGender == 'Nam') genderMapped = 'male';
+      if (_selectedGender == 'Nữ') genderMapped = 'female';
+
+      await ref.read(registerUseCaseProvider).execute(
+        email: widget.email,
+        password: widget.password,
+        name: _nameController.text.trim(),
+        bod: _selectedDate?.toIso8601String(),
+        gender: genderMapped,
+        phoneNumber: _phoneController.text.trim(),
+      );
 
       if (!mounted) return;
 
@@ -126,16 +104,13 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
       ).showSnackBar(const SnackBar(content: Text('Đăng kí thành công!')));
 
       // Chuyển hướng về màn hình đăng nhập
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const SigninPage()));
+      AppNavigator.pushAndRemoveUtil(context, const SigninPage());
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Đăng kí thất bại: Email đã tồn tại hoặc có lỗi xảy ra. Vui lòng thử lại.',
-          ),
+          content: Text('Đăng kí thất bại: ${e.toString()}'),
+          backgroundColor: Colors.redAccent,
         ),
       );
     } finally {
@@ -272,7 +247,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
           hint: 'Họ và tên',
           prefix: const Icon(Iconsax.user, color: AppColor.textpriCol),
         ),
-        validator: _validateName,
+        validator: (v) => AppValidators.validateRequired(v, 'Họ và tên'),
       ),
     );
   }
@@ -302,7 +277,7 @@ class _FillProfilePageState extends ConsumerState<FillProfilePage> {
           hint: 'Số điện thoại',
           prefix: const Icon(Iconsax.call, color: AppColor.textpriCol),
         ),
-        validator: _validatePhone,
+        validator: AppValidators.validatePhone,
       ),
     );
   }

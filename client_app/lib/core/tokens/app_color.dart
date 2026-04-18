@@ -210,4 +210,12 @@ class AppColor {
   static const textError = Color(0xFFEF4444);
   static const textSuccess = Color(0xFF10B981);
   static const textWarning = Color(0xFFF59E0B);
+
+  // ================= SOCIAL =================
+  static const facebookBlue = Color(0xFF1877F2);
+
+  // ================= AUTH TEMPLATE =================
+  static const authWaveTop = Color(0xFFE0F2FE);
+  static const authWaveBottom = Color(0xFFF0F9FF);
+  static const authBlobColor = Color(0xFF93C5FD);
 }

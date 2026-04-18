@@ -1,6 +1,4 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:client_app/env/env.dart';
 
 import '../token_service.dart';
@@ -14,17 +12,9 @@ class DioClient {
   }
 
   DioClient._internal() {
-    String baseUrl = Env.apiBaseUrl;
-    
-    // ÉP BUỘC ĐỊA CHỈ CHUẨN ĐỂ CHẠY ĐƯỢC NGAY (Vì địa chỉ trong .env đang sai)
-    if (Platform.isAndroid) {
-      baseUrl = "http://10.0.2.2:8001"; 
-      debugPrint("🚀 [DioClient] ĐÃ ÉP ĐỊA CHỈ KẾT NỐI CHUẨN: $baseUrl");
-    }
-
     dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl,
+        baseUrl: Env.apiBaseUrl,
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 15),
         responseType: ResponseType.json,

@@ -1,175 +1,108 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod/legacy.dart';
-import '../essay_entity.dart';
-import '../essay_usecase.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import '../domain/entities/essay_entity.dart';
+import '../domain/usecases/essay_usecase.dart';
+import '../data/repositories/essay_repository_impl.dart';
+import '../data/datasources/essay_remote_data_source.dart';
 
+// 1. Trạng thái của Module Essay
 class EssayState {
   final List<EssayPrompt> allEssays;
   final List<EssayPrompt> filteredList;
-  final Map<String, List<EssayPrompt>> cache;
+  final String currentCategory; // 'CO_SO' hoặc 'CHUYEN_MON'
+  final String searchQuery;
   final bool isLoading;
-  final String currentGroup;
-  
-  // Trạng thái cho bài nộp (draft)
-  final Map<String, String> contentDrafts; // essayId -> content
-  final Map<String, List<String>> fileDrafts; // essayId -> filePaths
+  final String? error;
 
   EssayState({
-    this.allEssays = const [],
-    this.filteredList = const [],
-    this.cache = const {},
-    this.isLoading = false,
-    this.currentGroup = "Kiến thức cơ sở",
-    this.contentDrafts = const {},
-    this.fileDrafts = const {},
+    required this.allEssays,
+    required this.filteredList,
+    required this.currentCategory,
+    required this.searchQuery,
+    required this.isLoading,
+    this.error,
   });
+
+  factory EssayState.initial() {
+    return EssayState(
+      allEssays: [],
+      filteredList: [],
+      currentCategory: "CO_SO", // Theo ENUM backend
+      searchQuery: "",
+      isLoading: true,
+    );
+  }
 
   EssayState copyWith({
     List<EssayPrompt>? allEssays,
     List<EssayPrompt>? filteredList,
-    Map<String, List<EssayPrompt>>? cache,
+    String? currentCategory,
+    String? searchQuery,
     bool? isLoading,
-    String? currentGroup,
-    Map<String, String>? contentDrafts,
-    Map<String, List<String>>? fileDrafts,
+    String? error,
   }) {
     return EssayState(
       allEssays: allEssays ?? this.allEssays,
       filteredList: filteredList ?? this.filteredList,
-      cache: cache ?? this.cache,
+      currentCategory: currentCategory ?? this.currentCategory,
+      searchQuery: searchQuery ?? this.searchQuery,
       isLoading: isLoading ?? this.isLoading,
-      currentGroup: currentGroup ?? this.currentGroup,
-      contentDrafts: contentDrafts ?? this.contentDrafts,
-      fileDrafts: fileDrafts ?? this.fileDrafts,
+      error: error,
     );
   }
 }
 
+// 2. Provider cho UseCase
+final getEssaysUseCaseProvider = Provider((ref) {
+  final repository = EssayRepositoryImpl(EssayRemoteDataSource());
+  return GetEssaysUseCase(repository);
+});
+
+// 3. StateNotifier quản lý logic lọc theo Atomic design
 final essayProvider = StateNotifierProvider<EssayNotifier, EssayState>((ref) {
-  return EssayNotifier();
+  return EssayNotifier(ref.watch(getEssaysUseCaseProvider));
 });
 
 class EssayNotifier extends StateNotifier<EssayState> {
-  EssayNotifier() : super(EssayState()) {
-    // Tự động load danh sách khi khởi tạo
-    init();
+  final GetEssaysUseCase _getEssaysUseCase;
+
+  EssayNotifier(this._getEssaysUseCase) : super(EssayState.initial()) {
+    _init();
   }
 
-  final EssayUsecase _usecase = EssayUsecase();
-
-  Future<void> init() async {
-    await loadEssays();
-  }
-
-  Future<void> loadEssays() async {
-    state = state.copyWith(isLoading: true);
+  Future<void> _init() async {
     try {
-      final list = await _usecase.getEssayPrompts();
-      debugPrint("📊 [EssayProvider] Tổng số câu hỏi nhận được: ${list.length}");
-      
-      final newCache = <String, List<EssayPrompt>>{};
-      for (var item in list) {
-        debugPrint("🔍 [EssayProvider] Câu hỏi ID: ${item.id}, Nhóm: '${item.group}'");
-        if (!newCache.containsKey(item.group)) {
-          newCache[item.group] = [];
-        }
-        newCache[item.group]!.add(item);
-      }
-
-      debugPrint("🎯 [EssayProvider] Nhóm hiện tại đang lọc: '${state.currentGroup}'");
-      final filtered = newCache[state.currentGroup] ?? [];
-      debugPrint("💡 [EssayProvider] Số câu sau khi lọc cho nhóm '${state.currentGroup}': ${filtered.length}");
-
+      final essays = await _getEssaysUseCase.call();
       state = state.copyWith(
-        allEssays: list,
-        cache: newCache,
-        filteredList: filtered,
+        allEssays: essays,
         isLoading: false,
       );
+      _filter();
     } catch (e) {
-      debugPrint("❌ [EssayProvider] Lỗi khi load danh sách: $e");
-      state = state.copyWith(isLoading: false);
-      rethrow;
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
-  void loadGroup(String group) {
-    state = state.copyWith(
-      currentGroup: group,
-      filteredList: state.cache[group] ?? [],
-    );
+  // Chuyển danh mục (CO_SO / CHUYEN_MON)
+  void setCategory(String category) {
+    state = state.copyWith(currentCategory: category);
+    _filter();
   }
 
-  void applySearch(String keyword) {
-    final query = keyword.toLowerCase();
-    final source = state.cache[state.currentGroup] ?? [];
+  // Tìm kiếm nội dung
+  void applySearch(String query) {
+    state = state.copyWith(searchQuery: query);
+    _filter();
+  }
 
-    final filtered = source.where((item) {
-      return item.content.toLowerCase().contains(query) ||
-             item.category.toLowerCase().contains(query);
+  void _filter() {
+    List<EssayPrompt> result = state.allEssays.where((item) {
+      final matchGroup = item.category.trim() == state.currentCategory.trim();
+      final matchSearch = item.content.toLowerCase().contains(state.searchQuery.toLowerCase()) || 
+                          item.category.toLowerCase().contains(state.searchQuery.toLowerCase());
+      return matchGroup && matchSearch;
     }).toList();
 
-    state = state.copyWith(filteredList: filtered);
-  }
-
-  // Quản lý Drafts
-  void updateDraft(String essayId, String content) {
-    final newDrafts = Map<String, String>.from(state.contentDrafts);
-    newDrafts[essayId] = content;
-    state = state.copyWith(contentDrafts: newDrafts);
-  }
-
-  // Quản lý File đính kèm
-  Future<void> selectFiles(String essayId) async {
-    final paths = await _usecase.selectFiles();
-    if (paths.isNotEmpty) {
-      final newFiles = Map<String, List<String>>.from(state.fileDrafts);
-      final currentFiles = newFiles[essayId] ?? [];
-      newFiles[essayId] = [...currentFiles, ...paths];
-      state = state.copyWith(fileDrafts: newFiles);
-    }
-  }
-
-  void removeFile(String essayId, int index) {
-    final newFiles = Map<String, List<String>>.from(state.fileDrafts);
-    if (newFiles.containsKey(essayId)) {
-      final list = List<String>.from(newFiles[essayId]!);
-      list.removeAt(index);
-      newFiles[essayId] = list;
-      state = state.copyWith(fileDrafts: newFiles);
-    }
-  }
-
-  // Nộp bài
-  Future<bool> submitSubmission(String essayId) async {
-    final content = state.contentDrafts[essayId] ?? "";
-    final filePaths = state.fileDrafts[essayId] ?? [];
-    
-    if (content.isEmpty && filePaths.isEmpty) return false;
-
-    try {
-      final success = await _usecase.submitEssay(
-        essayId: essayId,
-        content: content,
-        filePaths: filePaths,
-      );
-      
-      if (success) {
-        // Xóa draft sau khi nộp thành công
-        final newDrafts = Map<String, String>.from(state.contentDrafts);
-        newDrafts.remove(essayId);
-        final newFiles = Map<String, List<String>>.from(state.fileDrafts);
-        newFiles.remove(essayId);
-        
-        state = state.copyWith(
-          contentDrafts: newDrafts,
-          fileDrafts: newFiles,
-        );
-      }
-      return success;
-    } catch (e) {
-      return false;
-    }
+    state = state.copyWith(filteredList: result);
   }
 }

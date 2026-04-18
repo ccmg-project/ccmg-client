@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/widget/global_bot_wrapper.dart'; 
+import 'package:client_app/core/routes/app_routes.dart';
 
 // >>> THÊM DÒNG NÀY: Tạo chìa khóa điều hướng toàn cục <<<
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -65,6 +66,7 @@ class ClientApp extends ConsumerWidget {
           
           // >>> GẮN CHÌA KHÓA VÀO ĐÂY <<<
           navigatorKey: navigatorKey,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
 
           builder: (context, widget) {
             return GlobalBotWrapper(

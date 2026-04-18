@@ -1,5 +1,5 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/essay/essay_entity.dart';
+import 'package:client_app/logic/essay/domain/entities/essay_entity.dart';
 import 'package:client_app/logic/essay/providers/essay_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +61,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   Widget build(BuildContext context) {
     // Đọc trạng thái từ essayProvider để biết đang ở Tab "Cơ sở" hay "Chuyên môn"
     final essayState = ref.watch(essayProvider);
-    String tagName = essayState.currentGroup.toLowerCase().contains("chuyên môn") 
+    String tagName = essayState.currentCategory == "CHUYEN_MON" 
         ? "CHUYÊN MÔN" 
         : "CƠ SỞ";
 

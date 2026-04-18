@@ -3,7 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/tokens/app_radius.dart';
 class DatePickerField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;
@@ -25,21 +26,17 @@ class DatePickerField extends StatelessWidget {
           padding: EdgeInsets.only(left: 4.w, bottom: 8.h),
           child: Text(
             labelText,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF64748B),
-            ),
+            style: AppTypography.inputLabel,
           ),
         ),
         Material(
           color: Colors.transparent,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(AppRadius.lg.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: AppColor.gray400.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -49,19 +46,12 @@ class DatePickerField extends StatelessWidget {
               controller: controller,
               readOnly: true,
               onTap: () => _selectDate(context),
-              style: TextStyle(
-                color: const Color(0xFF1E293B),
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTypography.inputText,
               decoration: InputDecoration(
                 hintText: hintText,
-                hintStyle: TextStyle(
-                  color: Colors.grey.shade400,
-                  fontSize: 20.sp,
-                ),
+                hintStyle: AppTypography.inputHint,
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColor.surface,
                 prefixIcon: Icon(
                   Icons.calendar_today_outlined,
                   color: AppColor.primaryBlue.withValues(alpha: 0.6),
@@ -73,14 +63,14 @@ class DatePickerField extends StatelessWidget {
                   size: 20.sp,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                   borderSide: BorderSide(
                     color: AppColor.primaryBlue.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(AppRadius.md.r),
                   borderSide: BorderSide(
                     color: AppColor.primaryBlue.withValues(alpha: 0.5),
                     width: 1.5,

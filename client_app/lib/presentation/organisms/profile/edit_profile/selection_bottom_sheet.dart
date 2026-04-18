@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/tokens/app_radius.dart';
 class SelectionBottomSheet {
   static void show(
       BuildContext context, {
@@ -22,14 +23,14 @@ class SelectionBottomSheet {
       Function(String) onSelect,
       ) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: AppColor.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black12,
+            color: AppColor.gray400.withValues(alpha: 0.1),
             blurRadius: 10,
-            offset: Offset(0, -2),
+            offset: const Offset(0, -2),
           ),
         ],
       ),
@@ -42,8 +43,8 @@ class SelectionBottomSheet {
               width: 40.w,
               height: 4.h,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2.r),
+                color: AppColor.gray300,
+                borderRadius: BorderRadius.circular(AppRadius.sm.r),
               ),
             ),
             ...items.map(
@@ -72,21 +73,17 @@ class SelectionBottomSheet {
       leading: Icon(icon, color: AppColor.primaryBlue, size: 24),
       title: Text(
         label,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF1E293B),
-        ),
+        style: AppTypography.inputText,
       ),
       trailing: Icon(
         Icons.arrow_forward_ios,
         size: 16,
-        color: Colors.grey.shade400,
+        color: AppColor.gray400,
       ),
       onTap: onTap,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        side: BorderSide(color: Colors.grey.shade100),
+        borderRadius: BorderRadius.circular(AppRadius.md.r),
+        side: const BorderSide(color: AppColor.gray100),
       ),
       tileColor: Colors.transparent,
     );

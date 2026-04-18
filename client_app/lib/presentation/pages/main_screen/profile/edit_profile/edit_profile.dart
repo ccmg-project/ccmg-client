@@ -1,10 +1,13 @@
+import 'package:client_app/core/utils/validators.dart';
+import 'package:client_app/core/routes/app_navigator.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import 'package:client_app/logic/user/domain/entities/user_entity.dart';
 import 'package:client_app/logic/user/providers/user_provider.dart';
-import 'package:client_app/logic/auth/providers/auth_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../organisms/profile/edit_profile/profile_avatar.dart';
@@ -37,7 +40,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   final _phoneFocus = FocusNode();
 
   UserEntity? _originalUser;
-  bool _isLoading = false;
 
   @override
   void initState() {
@@ -52,7 +54,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     _nameController.text = user.name;
     _emailController.text = user.email ?? '';
     _phoneController.text = user.phoneNumber ?? '';
-    _genderController.text = user.gender == 'male' ? 'Nam' : (user.gender == 'female' ? 'Nữ' : '');
+    _genderController.text = GenderExtension.fromBackendValue(user.gender).label;
 
     if (user.bod != null) {
       _birthdateController.text =
@@ -73,75 +75,26 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     super.dispose();
   }
 
-  Future<void> _updateProfile() async {
-    setState(() => _isLoading = true);
-    try {
-      DateTime? bod;
-      if (_birthdateController.text.isNotEmpty) {
-        try {
-          final parts = _birthdateController.text.split('/');
-          if (parts.length == 3) {
-            bod = DateTime(
-              int.parse(parts[2]),
-              int.parse(parts[1]),
-              int.parse(parts[0]),
-            );
-          }
-        } catch (_) {}
-      }
+  void _submitForm() {
+    FocusScope.of(context).unfocus();
+    Gender gender = Gender.other;
+    if (_genderController.text == Gender.male.label) gender = Gender.male;
+    if (_genderController.text == Gender.female.label) gender = Gender.female;
 
-      String genderMapped = 'other';
-      if (_genderController.text == 'Nam') genderMapped = 'male';
-      if (_genderController.text == 'Nữ') genderMapped = 'female';
-
-      await ref.read(updateProfileUseCaseProvider).execute(
-        name: _nameController.text.trim(),
-        phoneNumber: _phoneController.text.trim(),
-        gender: genderMapped,
-        bod: bod?.toIso8601String(),
-      );
-
-      // Refresh user profile after update
-      ref.invalidate(userProfileProvider);
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Cập nhật thành công!'),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi khi cập nhật: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  String? _validatePhone(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Số điện thoại là bắt buộc';
-    final phone = v.trim();
-    if (!RegExp(r'^[0-9]+$').hasMatch(phone)) return 'Số điện thoại chỉ chứa chữ số';
-    if (!RegExp(r'^0\d{9}$').hasMatch(phone)) return 'Số điện thoại không hợp lệ';
-    return null;
+    ref.read(editProfileNotifierProvider.notifier).updateProfile(
+      name: _nameController.text,
+      phoneNumber: _phoneController.text,
+      gender: gender,
+      birthdateStr: _birthdateController.text,
+    );
   }
 
   void _showGenderBottomSheet() {
     SelectionBottomSheet.show(
       context,
       items: [
-        {'label': 'Nam', 'icon': Icons.male},
-        {'label': 'Nữ', 'icon': Icons.female},
+        {'label': Gender.male.label, 'icon': Icons.male},
+        {'label': Gender.female.label, 'icon': Icons.female},
       ],
       onSelect: (label) => setState(() => _genderController.text = label),
     );
@@ -149,18 +102,36 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<EditProfileState>(editProfileNotifierProvider, (previous, next) {
+      if (next.isSuccess && (previous?.isSuccess != true)) {
+        ref.invalidate(userProfileProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật thành công!'), backgroundColor: Colors.green, behavior: SnackBarBehavior.floating),
+        );
+        ref.read(editProfileNotifierProvider.notifier).resetState();
+        AppNavigator.pop(context);
+      }
+      if (next.error != null && next.error != previous?.error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi: ${next.error}'), backgroundColor: Colors.red, behavior: SnackBarBehavior.floating),
+        );
+      }
+    });
+
+    final isLoading = ref.watch(editProfileNotifierProvider).isLoading;
+
     return PlatformScaffold(
       backgroundColor: AppColor.appBackground,
       appBar: PlatformAppBar(
-        title: const Text(
+        title: Text(
           'Sửa thông tin cá nhân',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600, fontSize: 25),
+          style: AppTypography.heading2,
         ),
         material: (_, __) => MaterialAppBarData(
           backgroundColor: AppColor.appBackground,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF64748B)),
-            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back_ios, color: AppColor.gray500),
+            onPressed: () => AppNavigator.pop(context),
           ),
         ),
       ),
@@ -214,7 +185,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                             hintText: 'Số điện thoại',
                             prefixIcon: Icons.phone_outlined,
                             keyboardType: TextInputType.phone,
-                            validator: _validatePhone,
+                            validator: AppValidators.validatePhone,
                           ),
                           SizedBox(height: 20.h),
                           CustomTextField(
@@ -232,10 +203,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                   ),
                 ),
                 UpdateButton(
-                  isLoading: _isLoading,
+                  isLoading: isLoading,
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      _updateProfile();
+                      _submitForm();
                     }
                   },
                 ),

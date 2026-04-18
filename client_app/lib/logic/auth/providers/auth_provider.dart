@@ -36,6 +36,4 @@ final getMeUseCaseProvider = Provider<GetMeUseCase>((ref) {
   return GetMeUseCase(ref.watch(authRepositoryProvider));
 });
 
-final userProfileProvider = FutureProvider<UserEntity>((ref) async {
-  return await ref.watch(getMeUseCaseProvider).execute();
-});
+

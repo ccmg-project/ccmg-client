@@ -41,7 +41,7 @@ class EssayListSheet extends ConsumerWidget {
               children: [
                 Text(
                   "Danh sách: ${essayState.currentGroup}",
-                  style: AppTypography.heading, // Dùng Typography chuẩn
+                  style: AppTypography.heading1, // Dùng Typography chuẩn
                 ),
                 const SizedBox(height: 16),
 

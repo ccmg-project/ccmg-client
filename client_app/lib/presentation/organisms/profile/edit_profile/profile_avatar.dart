@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-
+import 'package:client_app/core/tokens/app_typography.dart';
 class ProfileAvatar extends StatelessWidget {
   final String? name;
   final VoidCallback? onAvatarTap;
@@ -47,10 +47,9 @@ class ProfileAvatar extends StatelessWidget {
                     backgroundColor: AppColor.avatarCircleBackground,
                     child: Text(
                       _getInitial(),
-                      style: const TextStyle(
+                      style: AppTypography.heading1.copyWith(
                         fontSize: 40,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4A657A),
+                        color: AppColor.textTertiary,
                       ),
                     ),
                   ),

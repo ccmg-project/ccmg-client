@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:client_app/core/routes/app_navigator.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/tokens/app_radius.dart';
 import 'package:client_app/logic/auth/providers/auth_provider.dart';
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/presentation/molecules/auth/custom_text_field.dart';
@@ -65,7 +67,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
       padding: EdgeInsets.fromLTRB(24.w, 30.h, 24.w, 30.h),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl.r),
         boxShadow: [
           BoxShadow(
             color: AppColor.gray500.withValues(alpha: 0.08),
@@ -81,9 +83,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
           children: [
             Text(
               "Đăng nhập",
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
+              style: AppTypography.heading1.copyWith(
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
@@ -121,10 +121,9 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                 },
                 child: Text(
                   "Quên mật khẩu?",
-                  style: TextStyle(
+                  style: AppTypography.bodySm.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13.sp,
                   ),
                 ),
               ),
@@ -152,7 +151,10 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                           strokeWidth: 2,
                         ),
                       )
-                    : Text("Đăng nhập"),
+                    : Text(
+                        "Đăng nhập",
+                        style: AppTypography.buttonText,
+                      ),
               ),
             ),
 
@@ -166,11 +168,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                   padding: EdgeInsets.symmetric(horizontal: 12.w),
                   child: Text(
                     "Hoặc tiếp tục với",
-                    style: TextStyle(
-                      color: AppColor.gray400,
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w400,
-                    ),
+                    style: AppTypography.bodySm.copyWith(color: AppColor.gray400),
                   ),
                 ),
                 Expanded(child: Divider(color: AppColor.gray200)),
@@ -207,10 +205,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
               children: [
                 Text(
                   "Chưa có tài khoản? ",
-                  style: TextStyle(
-                    color: AppColor.gray500,
-                    fontSize: 14.sp,
-                  ),
+                  style: AppTypography.bodyMd.copyWith(color: AppColor.gray500),
                 ),
                 GestureDetector(
                   onTap: () {
@@ -218,10 +213,9 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                   },
                   child: Text(
                     "Đăng ký ngay",
-                    style: TextStyle(
+                    style: AppTypography.bodyMd.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 14.sp,
                     ),
                   ),
                 ),

@@ -9,10 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../intro/terms_condition_page.dart';
 import 'helpcenter/helpcenter.dart';
+import 'package:client_app/core/routes/app_navigator.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import '../../../molecules/profile/profile_menu_item.dart';
-
+import 'package:client_app/logic/profile/providers/showcase_provider.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/tokens/app_radius.dart';
 import 'package:showcaseview/showcaseview.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
@@ -28,15 +31,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   final GlobalKey _helpKey = GlobalKey();
   bool _tourStarted = false;
 
-  Future<void> _checkAndShowTour(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-    bool hasSeenProfileTour = prefs.getBool('hasSeenProfileTour') ?? false;
-
-    if (!hasSeenProfileTour) {
-      if (context.mounted) {
-        ShowCaseWidget.of(context).startShowCase([_updateProfileKey, _settingsKey, _helpKey]);
-        await prefs.setBool('hasSeenProfileTour', true);
-      }
+  void _startTourIfNecessary(BuildContext context) {
+    final shouldShowTour = ref.read(showcaseProvider);
+    if (shouldShowTour && context.mounted) {
+      ShowCaseWidget.of(context).startShowCase([_updateProfileKey, _settingsKey, _helpKey]);
+      ref.read(showcaseProvider.notifier).completeTour();
     }
   }
 
@@ -45,10 +44,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       width: MediaQuery.of(context).size.width * 0.85,
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
+        color: AppColor.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg.r),
         boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 10, offset: const Offset(0, 4))
+          BoxShadow(color: AppColor.gray300.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4))
         ]
       ),
       child: Column(
@@ -59,15 +58,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                title, 
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp, color: const Color(0xFF1E293B))
+                title,
+                style: AppTypography.heading1.copyWith(fontSize: 18.sp)
               ),
               InkWell(
                 onTap: () => ShowCaseWidget.of(context).dismiss(),
                 child: Container(
                   padding: EdgeInsets.all(4.w),
-                  decoration: BoxDecoration(color: Colors.grey.shade100, shape: BoxShape.circle),
-                  child: Icon(Icons.close, color: Colors.grey.shade600, size: 18.sp),
+                  decoration: const BoxDecoration(color: AppColor.gray100, shape: BoxShape.circle),
+                  child: Icon(Icons.close, color: AppColor.gray600, size: 18.sp),
                 ),
               )
             ],
@@ -75,13 +74,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           SizedBox(height: 12.h),
           Text(
             description, 
-            style: TextStyle(color: Colors.grey.shade700, fontSize: 14.sp, height: 1.5)
+            style: AppTypography.bodyMd.copyWith(color: AppColor.gray700, height: 1.5)
           ),
           SizedBox(height: 20.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Bước $currentStep trên $totalSteps", style: TextStyle(color: Colors.grey.shade500, fontSize: 12.sp)),
+              Text("Bước $currentStep trên $totalSteps", style: AppTypography.bodySm.copyWith(color: AppColor.gray500)),
               Row(
                 children: [
                   if (currentStep > 1)
@@ -90,10 +89,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         minimumSize: Size(0, 36.h),
-                        side: BorderSide(color: Colors.grey.shade300),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                        side: const BorderSide(color: AppColor.border),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm.r)),
                       ),
-                      child: Text("Quay lại", style: TextStyle(color: Colors.grey.shade700, fontSize: 13.sp)),
+                      child: Text("Quay lại", style: AppTypography.bodySm.copyWith(color: AppColor.gray700)),
                     ),
                   if (currentStep > 1) SizedBox(width: 8.w),
                   ElevatedButton(
@@ -105,15 +104,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E3A8A), 
+                      backgroundColor: AppColor.primary, 
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       minimumSize: Size(0, 36.h),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm.r)),
                       elevation: 0,
                     ),
                     child: Text(
                       currentStep == totalSteps ? "Hoàn thành" : "Tiếp tục", 
-                      style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.bold)
+                      style: AppTypography.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.bold)
                     ),
                   ),
                 ],
@@ -159,7 +158,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               _tourStarted = true;
               Future.delayed(const Duration(milliseconds: 300), () {
                 if (mounted) {
-                  _checkAndShowTour(innerContext);
+                  _startTourIfNecessary(innerContext);
                 }
               });
             }
@@ -172,10 +171,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 centerTitle: true,
                 title: Text(
                   "Tài khoản",
-                  style: TextStyle(
+                  style: AppTypography.heading1.copyWith(
                     fontSize: 25.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColor.textPrimary,
                   ),
                 ),
             ),
@@ -204,10 +202,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               backgroundColor: AppColor.avatarCircleBackground,
                               child: Text(
                                   initial,
-                                  style: TextStyle(
+                                  style: AppTypography.heading1.copyWith(
                                     fontSize: 70.sp, 
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF4A657A), 
+                                    color: AppColor.textTertiary, 
                                   ),
                               ),
                             ),
@@ -217,10 +214,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Center(
                           child: Text(
                             userName,
-                            style: TextStyle(
+                            style: AppTypography.heading2.copyWith(
                               fontSize: 22.sp,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF1E293B),
+                              color: AppColor.textPrimary,
                             ),
                           ),
                         ),
@@ -234,25 +230,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             description: "Nhấn vào đây để thay đổi thông tin cá nhân và ảnh đại diện của bạn.",
                             child: InkWell(
                               onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => EditProfilePage(user: user),
-                                  ),
-                                );
+                                AppNavigator.push(context, EditProfilePage(user: user));
                               },
                               borderRadius: BorderRadius.circular(30.r),
                               child: Container(
                                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFDCE6F1), 
+                                  color: AppColor.gray200, 
                                   borderRadius: BorderRadius.circular(30.r),
                                 ),
                                 child: Text(
                                   "Cập nhật thông tin",
-                                  style: TextStyle(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.w600,
+                                  style: AppTypography.buttonText.copyWith(
+                                    fontSize: 16.sp,
                                     color: AppColor.gray900,
                                   ),
                                 ),
@@ -273,12 +263,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 icon: Icons.settings_rounded,
                                 title: 'Cài đặt',
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const GeneralSettingsPage(),
-                                    ),
-                                  );
+                                  AppNavigator.push(context, const GeneralSettingsPage());
                                 },
                               ),
                             ),
@@ -286,24 +271,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               icon: Icons.translate,
                               title: 'Ngôn ngữ',
                               onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const LanguageSettingsPage(),
-                                  ),
-                                );
+                                AppNavigator.push(context, const LanguageSettingsPage());
                               },
                             ),
                             ProfileTile(
                               icon: Icons.description,
                               title: 'Điều khoản sử dụng',
                               onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => const TermsConditionPage(),
-                                  ),
-                                );
+                                AppNavigator.push(context, const TermsConditionPage());
                               },
                             ),
                             _buildShowcaseWrapper(
@@ -316,12 +291,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 icon: Icons.headset,
                                 title: 'Chăm sóc khách hàng',
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const HelpCenterPage(),
-                                    ),
-                                  );
+                                  AppNavigator.push(context, const HelpCenterPage());
                                 },
                               ),
                             ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/tokens/app_color.dart';
-
+import '../../../../core/tokens/app_typography.dart';
+import '../../../../core/tokens/app_radius.dart';
 class CustomTextField extends StatelessWidget {
   final String label;
   final String hint;
@@ -34,11 +35,7 @@ class CustomTextField extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(
-                fontSize: 13.sp,
-                color: AppColor.gray500,
-                fontWeight: FontWeight.w500,
-              ),
+              style: AppTypography.inputLabel,
             ),
             if (topTrailing != null) topTrailing!,
           ],
@@ -47,16 +44,10 @@ class CustomTextField extends StatelessWidget {
         TextFormField(
           controller: controller,
           obscureText: obscureText,
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: AppColor.gray900,
-          ),
+          style: AppTypography.inputText,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
-              color: AppColor.gray300,
-              fontSize: 14.sp,
-            ),
+            hintStyle: AppTypography.inputHint,
             prefixIcon: Icon(
               icon,
               color: AppColor.gray400,
@@ -67,22 +58,22 @@ class CustomTextField extends StatelessWidget {
             filled: true,
             fillColor: Colors.white,
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
               borderSide: const BorderSide(color: AppColor.gray200),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
               borderSide: const BorderSide(
                 color: AppColor.primaryBlue,
                 width: 1.5,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: Colors.red.shade200),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
+              borderSide: const BorderSide(color: AppColor.statusErrorBackground),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(AppRadius.md.r),
               borderSide: const BorderSide(color: AppColor.textError, width: 1.5),
             ),
           ),

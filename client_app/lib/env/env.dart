@@ -2,23 +2,23 @@ import 'package:envied/envied.dart';
 
 part 'env.g.dart';
 
-@Envied(path: '../.env', obfuscate: true)
+@Envied(path: '../.env')
 abstract class Env {
-  @EnviedField(varName: 'APP_ID')
+  @EnviedField(varName: 'APP_ID', obfuscate: true)
   static final String appId = _Env.appId;
 
-  @EnviedField(varName: 'ZMP_TOKEN')
+  @EnviedField(varName: 'ZMP_TOKEN', obfuscate: true)
   static final String zmpToken = _Env.zmpToken;
 
-  @EnviedField(varName: 'VITE_API_UPLOAD_KEY')
+  @EnviedField(varName: 'VITE_API_UPLOAD_KEY', obfuscate: true)
   static final String apiUploadKey = _Env.apiUploadKey;
 
-  @EnviedField(varName: 'VITE_API_BASE_URL')
+  @EnviedField(varName: 'VITE_API_BASE_URL', obfuscate: true)
   static final String apiBaseUrl = _Env.apiBaseUrl;
 
-  @EnviedField(varName: 'VITE_API_AI_URL')
+  @EnviedField(varName: 'VITE_API_AI_URL', obfuscate: true)
   static final String aiUrl = _Env.aiUrl;
 
-  @EnviedField(varName: 'VITE_ENABLE_AUTH_LOGGING')
+  @EnviedField(varName: 'VITE_ENABLE_AUTH_LOGGING', obfuscate: true)
   static final String enableAuthLogging = _Env.enableAuthLogging;
 }

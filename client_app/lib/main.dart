@@ -2,7 +2,6 @@ import 'package:client_app/core/remote_config.dart';
 import 'package:client_app/core/themes/app_theme.dart';
 import 'package:client_app/core/token_service.dart';
 import 'package:client_app/logic/providers/theme_provider.dart';
-import 'package:client_app/pagetest.dart';
 import 'package:client_app/presentation/pages/auth/social_signin_page.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:client_app/logic/providers/remote_config_provider.dart';

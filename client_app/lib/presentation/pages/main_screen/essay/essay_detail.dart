@@ -1,6 +1,6 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/models/essay.model.dart';
-import 'package:client_app/logic/controllers/essay.controller.dart'; // Thêm dòng này để đọc state currentGroup
+import 'package:client_app/logic/essay/domain/entities/essay_entity.dart';
+import 'package:client_app/logic/essay/providers/essay_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'essay_list.dart';
 
 class EssayDetailPage extends ConsumerStatefulWidget {
-  final List<EssayModel> essayList; 
+  final List<EssayPrompt> essayList; 
   final int initialIndex;
 
   const EssayDetailPage({
@@ -61,7 +61,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   Widget build(BuildContext context) {
     // Đọc trạng thái từ essayProvider để biết đang ở Tab "Cơ sở" hay "Chuyên môn"
     final essayState = ref.watch(essayProvider);
-    String tagName = essayState.currentGroup.toLowerCase().contains("chuyên môn") 
+    String tagName = essayState.currentCategory == "CHUYEN_MON" 
         ? "CHUYÊN MÔN" 
         : "CƠ SỞ";
 
@@ -203,141 +203,135 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   }
 
   // --- HÀM VẼ NỘI DUNG TỪNG TRANG ---
-  Widget _buildEssayContent(EssayModel essay, String tagName) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. THẺ NỘI DUNG CÂU HỎI
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                )
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Tag Danh mục đã được sửa thành CƠ SỞ / CHUYÊN MÔN
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2FE),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Text(
-                    tagName, // Sử dụng tagName lấy từ state
-                    style: TextStyle(
-                      color: const Color(0xFF0284C7),
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.sp,
-                    ),
-                  ),
+  Widget _buildEssayContent(EssayPrompt essay, String tagName) {
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. THẺ CÂU HỎI
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(20.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ],
                 ),
-                SizedBox(height: 16.h),
-                // Câu hỏi chính
-                Text(
-                  essay.content,
-                  style: TextStyle(
-                    fontSize: 17.sp,
-                    color: const Color(0xFF1E293B),
-                    fontWeight: FontWeight.w700,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
-          SizedBox(height: 20.h),
-
-          // 2. THẺ GỢI Ý
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                )
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.lightbulb_outline_rounded,
-                      color: const Color(0xFFEAB308),
-                      size: 24.sp,
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0F2FE),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Text(
+                        tagName,
+                        style: TextStyle(
+                          color: const Color(0xFF0284C7),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.sp,
+                        ),
+                      ),
                     ),
-                    SizedBox(width: 10.w),
+                    SizedBox(height: 16.h),
                     Text(
-                      "Gợi ý",
+                      essay.content,
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontSize: 17.sp,
                         color: const Color(0xFF1E293B),
-                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        height: 1.5,
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 20.h),
-                
-                // Nội dung gợi ý (Gạch đầu dòng)
-                ...essay.keywords.map((key) {
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 16.h),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              
+              SizedBox(height: 20.h),
+
+              // 2. THẺ GỢI Ý (THEO HÌNH MẪU)
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(20.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Container(
-                          margin: EdgeInsets.only(top: 8.h),
-                          width: 8.w,
-                          height: 8.w,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF94A3B8), 
-                            shape: BoxShape.circle,
-                          ),
-                        ),
+                        const Icon(Icons.lightbulb_outline, color: Color(0xFFFACC15), size: 24),
                         SizedBox(width: 12.w),
-                        Expanded(
-                          child: Text(
-                            key,
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: const Color(0xFF475569),
-                              height: 1.6,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        Text(
+                          "Gợi ý",
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF1E293B),
                           ),
                         ),
                       ],
                     ),
-                  );
-                }),
-              ],
-            ),
+                    SizedBox(height: 20.h),
+                    ...essay.keywords.map((key) {
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 16.h),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              margin: EdgeInsets.only(top: 6.h),
+                              width: 8.w,
+                              height: 8.w,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF94A3B8),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            SizedBox(width: 16.w),
+                            Expanded(
+                              child: Text(
+                                key,
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  color: const Color(0xFF475569),
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ],
+                ),
+              ),
+              
+              SizedBox(height: 100.h), // Khoảng trống cho con bot phía dưới
+            ],
           ),
-          
-          SizedBox(height: 30.h),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

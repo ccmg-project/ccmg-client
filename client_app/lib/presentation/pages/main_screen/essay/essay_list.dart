@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/tokens/app_color.dart';
 import '../../../../core/tokens/app_radius.dart';
 import '../../../../core/tokens/app_typography.dart';
-import '../../../../logic/controllers/essay.controller.dart';
+import '../../../../logic/essay/providers/essay_provider.dart';
+import '../../../../presentation/molecules/app_searchbar.dart';
+import '../../../../logic/essay/domain/entities/essay_entity.dart';
 
 class EssayListSheet extends ConsumerWidget {
   const EssayListSheet({super.key});
@@ -40,27 +42,19 @@ class EssayListSheet extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  "Danh sách: ${essayState.currentGroup}",
-                  style: AppTypography.heading1, // Dùng Typography chuẩn
+                  "Danh sách: ${essayState.currentCategory == "CO_SO" ? "Kiến thức cơ sở" : "Kiến thức chuyên môn"}",
+                  style: AppTypography.heading1,
                 ),
                 const SizedBox(height: 16),
 
-                // Ô tìm kiếm theo phong cách App
-                TextField(
-                  style: AppTypography.bodyMd,
-                  decoration: InputDecoration(
-                    hintText: "Tìm kiếm nội dung hoặc từ khóa...",
-                    hintStyle: AppTypography.caption.copyWith(color: AppColor.textMuted),
-                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColor.gray500),
-                    filled: true,
-                    fillColor: AppColor.gray100,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  onChanged: (value) => controller.applySearch(value),
+                AppSearchBar(
+                  value: "", // Sheet này search trực tiếp không cần controller nội bộ phức tạp
+                  placeholder: "Tìm kiếm nội dung hoặc từ khóa...",
+                  fillColor: AppColor.gray100,
+                  borderRadius: AppRadius.md,
+                  border: Border.all(color: Colors.transparent),
+                  padding: EdgeInsets.zero,
+                  onChange: (value) => controller.applySearch(value),
                 ),
               ],
             ),
@@ -79,7 +73,7 @@ class EssayListSheet extends ConsumerWidget {
               itemCount: essayState.filteredList.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final item = essayState.filteredList[index];
+                final EssayPrompt item = essayState.filteredList[index];
                 return InkWell(
                   onTap: () => Navigator.pop(context, index),
                   borderRadius: BorderRadius.circular(AppRadius.md),

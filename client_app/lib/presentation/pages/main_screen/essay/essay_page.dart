@@ -1,5 +1,6 @@
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
-import 'package:client_app/logic/controllers/essay.controller.dart';
+import 'package:client_app/logic/essay/providers/essay_provider.dart';
+import 'package:client_app/logic/essay/essay_entity.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,7 +129,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
   }
 
   // SỬA HÀM NÀY: Nhận vào list và index thay vì chỉ nhận 1 item
-  Widget _buildEssayCard(List<dynamic> list, int index) {
+  Widget _buildEssayCard(List<EssayPrompt> list, int index) {
     final item = list[index];
     final displayIndex = index + 1; // Số thứ tự hiển thị bắt đầu từ 1
 

@@ -89,148 +89,137 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return widget.child ?? const SizedBox.shrink();
-        }
+    return Directionality(
+      textDirection: TextDirection.ltr, 
+      child: Stack(
+        children: [
+          if (widget.child != null) widget.child!,
 
-        return Directionality(
-          textDirection: TextDirection.ltr, 
-          child: Stack(
-            children: [
-              if (widget.child != null) widget.child!,
+          if (_showHideArea)
+            Positioned(
+              bottom: 70.0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      key: _hideAreaKey,
+                      width: _hideAreaSize,
+                      height: _hideAreaSize,
+                      decoration: BoxDecoration(
+                        color: _isOverHideArea ? Colors.redAccent.withOpacity(0.9) : const Color(0xFF4B4C5D).withOpacity(0.9),
+                        shape: BoxShape.circle,
+                        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]
+                      ),
+                      child: const Icon(Icons.close, color: Colors.white, size: 36),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: _isOverHideArea ? Colors.redAccent.withOpacity(0.9) : const Color(0xFF4B4C5D).withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text("Thả để ẩn", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500, decoration: TextDecoration.none)),
+                    )
+                  ],
+                ),
+              ),
+            ),
 
-              if (_showHideArea)
-                Positioned(
-                  bottom: 70.0,
-                  left: 0,
-                  right: 0,
+          if (_showBotIcon && !_isBotMinimized && !_isBotActive)
+            Positioned(
+              left: _botPosition.dx,
+              top: _botPosition.dy,
+              child: GestureDetector(
+                onPanStart: (details) {
+                  _snapController.stop();
+                  setState(() {
+                    _showHideArea = true;
+                    _isBotActive = false;
+                    _isOverHideArea = false;
+                  });
+                },
+                onPanUpdate: (details) {
+                  setState(() {
+                    double newX = _botPosition.dx + details.delta.dx;
+                    double newY = _botPosition.dy + details.delta.dy;
+                    double screenHeight = MediaQuery.of(context).size.height;
+                    newY = newY.clamp(40.0, screenHeight - _botIconSize - 80.0);
+                    _botPosition = Offset(newX, newY);
+                    _isOverHideArea = _checkIfOverHideArea();
+                  });
+                },
+                onPanEnd: (details) {
+                  setState(() => _showHideArea = false);
+                  if (_checkIfOverHideArea()) {
+                    setState(() => _isBotMinimized = true);
+                  } else {
+                    _snapToEdge();
+                  }
+                },
+                onTap: () {
+                  if (_isBotActive) {
+                    final navContext = navigatorKey.currentContext;
+                    if (navContext != null && Navigator.canPop(navContext)) {
+                      Navigator.pop(navContext);
+                    }
+                    return;
+                  }
+
+                  setState(() => _isBotActive = true);
+                  
+                  final navContext = navigatorKey.currentContext;
+                  if (navContext != null) {
+                    ChatBotSheet.show(navContext, onDismiss: () {
+                      if(mounted) setState(() => _isBotActive = false);
+                    });
+                  } else {
+                    setState(() => _isBotActive = false);
+                  }
+                },
+                child: ColorFiltered(
+                  colorFilter: ColorFilter.matrix(_isBotActive ? _normalMatrix : _grayscaleMatrix),
+                  child: Image.asset('assets/logo/BOT_Final.png', width: _botIconSize, height: _botIconSize, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+
+          if (_showBotIcon && _isBotMinimized)
+            Positioned(
+              right: 0,
+              top: _botPosition.dy,
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isBotMinimized = false;
+                    _botPosition = Offset(MediaQuery.of(context).size.width - _botIconSize, _botPosition.dy);
+                  });
+                },
+                child: Container(
+                  width: 44,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.horizontal(left: Radius.circular(26)),
+                    boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(-2, 2))],
+                  ),
                   child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          key: _hideAreaKey,
-                          width: _hideAreaSize,
-                          height: _hideAreaSize,
-                          decoration: BoxDecoration(
-                            color: _isOverHideArea ? Colors.redAccent.withOpacity(0.9) : const Color(0xFF4B4C5D).withOpacity(0.9),
-                            shape: BoxShape.circle,
-                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))]
-                          ),
-                          child: const Icon(Icons.close, color: Colors.white, size: 36),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: _isOverHideArea ? Colors.redAccent.withOpacity(0.9) : const Color(0xFF4B4C5D).withOpacity(0.9),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text("Thả để ẩn", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500, decoration: TextDecoration.none)),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-
-              if (_showBotIcon && !_isBotMinimized && !_isBotActive)
-                Positioned(
-                  left: _botPosition.dx,
-                  top: _botPosition.dy,
-                  child: GestureDetector(
-                    onPanStart: (details) {
-                      _snapController.stop();
-                      setState(() {
-                        _showHideArea = true;
-                        _isBotActive = false;
-                        _isOverHideArea = false;
-                      });
-                    },
-                    onPanUpdate: (details) {
-                      setState(() {
-                        double newX = _botPosition.dx + details.delta.dx;
-                        double newY = _botPosition.dy + details.delta.dy;
-                        double screenHeight = MediaQuery.of(context).size.height;
-                        newY = newY.clamp(40.0, screenHeight - _botIconSize - 80.0);
-                        _botPosition = Offset(newX, newY);
-                        _isOverHideArea = _checkIfOverHideArea();
-                      });
-                    },
-                    onPanEnd: (details) {
-                      setState(() => _showHideArea = false);
-                      if (_checkIfOverHideArea()) {
-                        setState(() => _isBotMinimized = true);
-                      } else {
-                        _snapToEdge();
-                      }
-                    },
-                    // >>> SỬA Ở ĐÂY: Dùng navigatorKey thay cho context <<<
-                    onTap: () {
-                      if (_isBotActive) {
-                        final navContext = navigatorKey.currentContext;
-                        if (navContext != null && Navigator.canPop(navContext)) {
-                          Navigator.pop(navContext);
-                        }
-                        return;
-                      }
-
-                      setState(() => _isBotActive = true);
-                      
-                      final navContext = navigatorKey.currentContext;
-                      if (navContext != null) {
-                        ChatBotSheet.show(navContext, onDismiss: () {
-                          if(mounted) setState(() => _isBotActive = false);
-                        });
-                      } else {
-                        setState(() => _isBotActive = false);
-                      }
-                    },
-                    // >>> ========================================== <<<
-                    child: ColorFiltered(
-                      colorFilter: ColorFilter.matrix(_isBotActive ? _normalMatrix : _grayscaleMatrix),
-                      child: Image.asset('assets/logo/BOT_Final.png', width: _botIconSize, height: _botIconSize, fit: BoxFit.cover),
-                    ),
-                  ),
-                ),
-
-              if (_showBotIcon && _isBotMinimized)
-                Positioned(
-                  right: 0,
-                  top: _botPosition.dy,
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _isBotMinimized = false;
-                        _botPosition = Offset(MediaQuery.of(context).size.width - _botIconSize, _botPosition.dy);
-                      });
-                    },
-                    child: Container(
-                      width: 44,
-                      height: 52,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.horizontal(left: Radius.circular(26)),
-                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(-2, 2))],
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 4.0),
-                          child: ColorFiltered(
-                            colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
-                            child: Image.asset('assets/logo/BOT_Final.png', width: 28, height: 28),
-                          ),
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4.0),
+                      child: ColorFiltered(
+                        colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
+                        child: Image.asset('assets/logo/BOT_Final.png', width: 28, height: 28),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-        );
-      },
+              ),
+            ),
+        ],
+      ),
     );
   }
 

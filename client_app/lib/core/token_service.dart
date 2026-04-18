@@ -4,12 +4,21 @@ class TokenService {
   static const _storage = FlutterSecureStorage();
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
+  static const _userNameKey = 'user_name';
 
   static Future<void> saveTokens({required String accessToken, String? refreshToken}) async {
     await _storage.write(key: _accessTokenKey, value: accessToken);
     if (refreshToken != null) {
       await _storage.write(key: _refreshTokenKey, value: refreshToken);
     }
+  }
+
+  static Future<void> saveUserName(String name) async {
+    await _storage.write(key: _userNameKey, value: name);
+  }
+
+  static Future<String?> getUserName() async {
+    return await _storage.read(key: _userNameKey);
   }
 
   static Future<String?> getAccessToken() async {
@@ -23,5 +32,6 @@ class TokenService {
   static Future<void> clearTokens() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _userNameKey);
   }
 }

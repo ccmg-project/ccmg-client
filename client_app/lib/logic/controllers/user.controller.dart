@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:client_app/logic/models/user.model.dart';
+import 'package:client_app/core/token_service.dart';
+import 'package:client_app/logic/auth/data/datasources/auth_remote_data_source.dart';
 
 class AppUser {
   final String userId;
@@ -42,6 +44,32 @@ class UserController {
   }
 
   Future<String?> getDisplayName() async {
+    // 1. Ưu tiên lấy tên từ NestJS (đã lưu trong TokenService)
+    String? nestName = await TokenService.getUserName();
+    
+    // 2. Nếu không có trong máy, thử lấy từ Backend (nếu đã đăng nhập NestJS)
+    if (nestName == null || nestName.trim().isEmpty) {
+      final hasToken = await TokenService.getAccessToken() != null;
+      if (hasToken) {
+        try {
+          // Lấy AuthRepository thông qua cách ứng dụng của bạn đang khởi tạo
+          // (Tôi sẽ dùng AuthRemoteDataSource trực tiếp để đảm bảo lấy được dữ liệu)
+          final remote = AuthRemoteDataSource();
+          final user = await remote.getMe();
+          nestName = user.name;
+          await TokenService.saveUserName(nestName);
+          debugPrint('getDisplayName: Đã đồng bộ tên từ Backend NestJS = $nestName');
+        } catch (e) {
+          debugPrint('getDisplayName: Không thể đồng bộ tên từ Backend: $e');
+        }
+      }
+    }
+
+    if (nestName != null && nestName.trim().isNotEmpty) {
+      debugPrint('getDisplayName: Lấy tên từ NestJS = $nestName');
+      return nestName.trim();
+    }
+
     final uid = currentUserId;
 
     if (uid == null) {

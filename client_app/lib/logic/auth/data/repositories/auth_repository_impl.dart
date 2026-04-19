@@ -15,6 +15,7 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: authModel.tokens.accessToken,
       refreshToken: authModel.tokens.refreshToken,
     );
+    await TokenService.saveUserName(authModel.user.name);
     return authModel.user;
   }
 
@@ -40,6 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: authModel.tokens.accessToken,
       refreshToken: authModel.tokens.refreshToken,
     );
+    await TokenService.saveUserName(authModel.user.name);
     return authModel.user;
   }
 
@@ -55,6 +57,7 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: authModel.tokens.accessToken,
       refreshToken: authModel.tokens.refreshToken,
     );
+    await TokenService.saveUserName(authModel.user.name);
     return authModel.user;
   }
 

@@ -15,3 +15,5 @@ server/
 .flutter-plugins-dependencies
 
 .env
+
+lib/env/env.g.dart

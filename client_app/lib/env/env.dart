@@ -13,7 +13,7 @@ abstract class Env {
   @EnviedField(varName: 'VITE_API_UPLOAD_KEY', obfuscate: true)
   static final String apiUploadKey = _Env.apiUploadKey;
 
-  @EnviedField(varName: 'VITE_API_BASE_URL', obfuscate: true)
+  @EnviedField(varName: 'VITE_API_BASE_URL')
   static final String apiBaseUrl = _Env.apiBaseUrl;
 
   @EnviedField(varName: 'VITE_API_AI_URL', obfuscate: true)

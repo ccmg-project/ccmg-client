@@ -1,22 +1,22 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/exam.controller.dart';
-import 'package:client_app/logic/models/exam_history.model.dart';
-import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart'; // Đảm bảo import đúng
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/routes/app_routes.dart';
+import 'package:client_app/core/routes/app_navigator.dart';
+import 'package:client_app/logic/exam/providers/exam_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client_app/logic/exam/domain/entities/exam_history.entity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class ExamHistoryPage extends StatelessWidget {
+class ExamHistoryPage extends ConsumerWidget {
   final String examId;
   final String examName;
-  final String courseId;
 
-  ExamHistoryPage({
+  const ExamHistoryPage({
     super.key,
     required this.examId,
     required this.examName,
-    required this.courseId,
   });
-
-  final ExamController _controller = ExamController();
 
   String _formatTime(int totalSeconds) {
     final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
@@ -25,53 +25,54 @@ class ExamHistoryPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyAsync = ref.watch(examHistoryByExamProvider(examId));
+
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => AppNavigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        ),
         title: Text(
           'Lịch sử làm bài: $examName',
-          style: const TextStyle(
+          style: AppTypography.heading4.copyWith(
             color: Colors.white,
-            fontWeight: FontWeight.w600,
+            fontSize: 18.sp,
           ),
         ),
         backgroundColor: AppColor.buttonprimaryCol,
-        iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: StreamBuilder<List<ExamHistory>>(
-        stream: _controller.getExamHistoryStream(examId: examId),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(child: Text('Lỗi tải dữ liệu: ${snapshot.error}'));
-          }
-
-          final historyList = snapshot.data ?? [];
-
+      body: historyAsync.when(
+        data: (historyList) {
           if (historyList.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(30.0),
+                padding: EdgeInsets.all(30.w),
                 child: Text(
                   'Bạn chưa làm bài thi này lần nào.',
                   textAlign: TextAlign.center,
+                  style: AppTypography.bodyMd,
                 ),
               ),
             );
           }
 
+          // Sắp xếp theo thời gian mới nhất
+          final sortedHistory = [...historyList];
+          sortedHistory.sort((a, b) => b.submissionTime.compareTo(a.submissionTime));
+
           return ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16.0),
-            itemCount: historyList.length,
+            itemCount: sortedHistory.length,
             itemBuilder: (context, index) {
-              final history = historyList[index];
-              return _buildHistoryCard(context, history, index, historyList);
+              final history = sortedHistory[index];
+              return _buildHistoryCard(context, history, index, sortedHistory);
             },
           );
         },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, _) => Center(child: Text('Lỗi tải dữ liệu: $err')),
       ),
     );
   }
@@ -99,18 +100,14 @@ class ExamHistoryPage extends StatelessWidget {
         // Bọc InkWell ở đây để toàn bộ Card có thể nhấn được
         borderRadius: BorderRadius.circular(15),
         onTap: () {
-          // 🔥 Chuyển đến trang ReviewExamPage
-          Navigator.push(
+          AppNavigator.pushNamed(
             context,
-            MaterialPageRoute(
-              builder: (context) => ReviewExamPage(
-                history: history,
-                examName: examName,
-                courseId: courseId,
-                examId: examId,
-                userAnswers: history.userAnswers,
-              ),
-            ),
+            RouteName.reviewExam,
+            arguments: {
+              'examResult': history,
+              'examName': examName,
+              'examId': examId,
+            },
           );
         },
         child: ListTile(
@@ -135,9 +132,9 @@ class ExamHistoryPage extends StatelessWidget {
             children: [
               Text(
                 'Lần làm bài #${historyList.length - index}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                style: AppTypography.heading4.copyWith(
+                  fontSize: 16.sp,
+                  color: AppColor.textPrimary,
                 ),
               ),
               _buildStatusBadge(statusText, scoreColor),
@@ -150,11 +147,15 @@ class ExamHistoryPage extends StatelessWidget {
               children: [
                 Text(
                   'Đúng: ${history.correctCount}/${history.totalQuestions} câu',
+                  style: AppTypography.bodyMd,
                 ),
-                Text('Thời gian: ${_formatTime(history.timeTakenSeconds)}'),
+                Text(
+                  'Thời gian: ${_formatTime(history.timeTakenSeconds)}',
+                  style: AppTypography.bodyMd,
+                ),
                 Text(
                   'Ngày làm: ${history.submissionTime.day}/${history.submissionTime.month}/${history.submissionTime.year}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: AppTypography.caption.copyWith(fontSize: 12.sp, color: AppColor.textSecondary),
                 ),
               ],
             ),

@@ -1,5 +1,5 @@
 // TopicDetailPage.dart
-import 'package:client_app/logic/controllers/course.controller.dart';
+import 'package:client_app/logic/course/course_legacy_controller.dart';
 import 'package:client_app/logic/models/topic.model.dart';
 import 'package:flutter/material.dart';
 

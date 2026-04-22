@@ -1,0 +1,65 @@
+import '../../domain/repositories/i_exam_repository.dart';
+import '../datasources/exam_remote_data_source.dart';
+import '../../domain/entities/exam.entity.dart';
+import '../../domain/entities/listquestion.entity.dart';
+import '../../domain/entities/exam_history.entity.dart';
+
+class ExamRepositoryImpl implements IExamRepository {
+  final ExamRemoteDataSource _remoteDataSource;
+
+  ExamRepositoryImpl(this._remoteDataSource);
+
+
+  @override
+  Future<List<Exam>> getExamsByCategory(String category) async {
+    return await _remoteDataSource.getExamsByCategory(category);
+  }
+
+  @override
+  Future<List<Exam>> getAllExams() async {
+    return await _remoteDataSource.getAllExams();
+  }
+
+  @override
+  Future<Exam> getExamDetails(String examId) async {
+    return await _remoteDataSource.getExamDetails(examId);
+  }
+
+
+  @override
+  Future<List<ListQuestion>> getQuestionsByCategory(String category) async {
+    return await _remoteDataSource.getQuestionsByCategory(category);
+  }
+
+  @override
+  Future<ListQuestion> getQuestionById(String questionId) async {
+    return await _remoteDataSource.getQuestionById(questionId);
+  }
+
+  @override
+  Future<void> submitExam({
+    required String examId,
+    required int correctCount,
+    required int totalQuestions,
+    required int timeTakenSeconds,
+    required Map<String, String?> userAnswers,
+  }) async {
+    final data = {
+      'correctCount': correctCount,
+      'totalQuestions': totalQuestions,
+      'timeTakenSeconds': timeTakenSeconds,
+      'userAnswers': userAnswers,
+    };
+    await _remoteDataSource.submitExam(examId, data);
+  }
+
+  @override
+  Future<List<ExamHistory>> getMyHistory() async {
+    return await _remoteDataSource.getMyHistory();
+  }
+
+  @override
+  Future<List<ExamHistory>> getHistoryByExam(String examId) async {
+    return await _remoteDataSource.getHistoryByExam(examId);
+  }
+}

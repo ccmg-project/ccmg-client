@@ -1,8 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../models/exam.model.dart';
-import '../models/exam_history.model.dart';
-import '../models/listquestion.model.dart';
+import 'domain/entities/exam.entity.dart';
+import 'domain/entities/exam_history.entity.dart';
+import 'domain/entities/listquestion.entity.dart';
+import 'data/models/exam.model.dart';
+import 'data/models/exam_history.model.dart';
+import 'data/models/listquestion.model.dart';
 
 class ExamController {
   final FirebaseFirestore _db;
@@ -34,7 +37,7 @@ class ExamController {
   Future<List<Exam>> getExamsByCourse(String courseId) async {
     try {
       final snapshot = await _getExamsCol(courseId).get();
-      return snapshot.docs.map((d) => Exam.fromFirestore(d)).toList();
+      return snapshot.docs.map((d) => ExamModel.fromJson({...d.data(), 'id': d.id})).toList();
     } catch (e) {
       print('❌ getExamsByCourse error: $e');
       return [];
@@ -82,7 +85,7 @@ class ExamController {
     try {
       final doc = await _getExamsCol(courseId).doc(examId).get();
       if (!doc.exists || doc.data() == null) return null;
-      return Exam.fromFirestore(doc);
+      return ExamModel.fromJson({...doc.data()!, 'id': doc.id});
     } catch (e) {
       print('❌ getExamDetails error: $e');
       return null;
@@ -97,7 +100,7 @@ class ExamController {
         final examsSnap = await courseDoc.reference.collection('exams').get();
         for (var examDoc in examsSnap.docs) {
           try {
-            map[examDoc.id] = Exam.fromFirestore(examDoc, courseId: courseDoc.id);
+            map[examDoc.id] = ExamModel.fromJson({...examDoc.data(), 'id': examDoc.id});
           } catch (e) {
             // Skip malformed exams
           }
@@ -132,7 +135,7 @@ class ExamController {
       for (var doc in snapshots) {
         if (doc.exists && doc.data() != null) {
           try {
-            results.add(ListQuestion.fromFirestore(doc));
+            results.add(ListQuestionModel.fromJson({...doc.data()!, 'id': doc.id}));
           } catch (parseError) {
             print("❌ Lỗi parse câu hỏi ID ${doc.id}: $parseError");
           }
@@ -189,7 +192,7 @@ class ExamController {
         .snapshots()
         .map(
           (snap) => snap.docs
-              .map((d) => ExamHistory.fromMap(d.id, d.data()))
+              .map((d) => ExamHistoryModel.fromJson({...d.data(), 'id': d.id}))
               .toList(),
         );
   }
@@ -205,7 +208,7 @@ class ExamController {
         .snapshots()
         .map(
           (snap) => snap.docs
-              .map((d) => ExamHistory.fromMap(d.id, d.data()))
+              .map((d) => ExamHistoryModel.fromJson({...d.data(), 'id': d.id}))
               .toList(),
         );
   }

@@ -1,4 +1,4 @@
-import 'package:client_app/logic/models/exam_history.model.dart';
+import 'package:client_app/logic/exam/domain/entities/exam_history.entity.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 class ExamHistoryNotifier extends StateNotifier<List<ExamHistory>> {

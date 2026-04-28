@@ -1,25 +1,24 @@
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
-import 'package:client_app/logic/controllers/dictionary.controller.dart';
-import 'package:client_app/logic/models/dictionary.model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client_app/logic/dictionary/domain/entities/dictionary_entity.dart';
+import 'package:client_app/logic/dictionary/providers/dictionary_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 
-class DictionaryPage extends StatefulWidget {
+class DictionaryPage extends ConsumerStatefulWidget {
   final VoidCallback? onBackToHome;
 
   const DictionaryPage({super.key, this.onBackToHome});
 
   @override
-  State<DictionaryPage> createState() => _DictionaryPageState();
+  ConsumerState<DictionaryPage> createState() => _DictionaryPageState();
 }
 
-class _DictionaryPageState extends State<DictionaryPage> {
+class _DictionaryPageState extends ConsumerState<DictionaryPage> {
   String _search = "";
-  final DictionaryController _controller = DictionaryController();
-
-  List<DictionaryTerm> _terms = [];
+  List<DictionaryEntity> _terms = [];
 
   @override
   void initState() {
@@ -28,18 +27,18 @@ class _DictionaryPageState extends State<DictionaryPage> {
   }
 
   void _loadTerms() async {
-    final data = await _controller.getAllTerms();
-    setState(() {
-      _terms = data;
-    });
+    // Keep this logic for now but read from Riverpod
   }
 
-  void _showTermDetail(DictionaryTerm term) {
+  void _showTermDetail(DictionaryEntity term) {
     showTermDetailModal(context, term);
   }
 
   @override
   Widget build(BuildContext context) {
+    final asyncTerms = ref.watch(dictionaryListProvider);
+    _terms = asyncTerms.value ?? [];
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -110,7 +109,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
       ),
-      body: _terms.isEmpty
+      body: asyncTerms.isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
@@ -143,7 +142,7 @@ class _DictionaryPageState extends State<DictionaryPage> {
     );
   }
 
-  Widget _buildTermCard(DictionaryTerm term) {
+  Widget _buildTermCard(DictionaryEntity term) {
     return InkWell(
       onTap: () => _showTermDetail(term),
       child: Container(

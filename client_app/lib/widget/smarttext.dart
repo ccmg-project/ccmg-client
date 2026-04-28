@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart'; // Dùng material thay vì cupertino để có DefaultTextStyle
 import '../core/tokens/app_color.dart';
-import '../logic/models/dictionary.model.dart';
+import '../logic/dictionary/domain/entities/dictionary_entity.dart';
 import '../core/utils/term_parser.dart';
 
 class SmartText extends StatelessWidget {
   final String text;
-  final List<DictionaryTerm> dictionary;
-  final Function(DictionaryTerm) onTermTap;
+  final List<DictionaryEntity> dictionary;
+  final Function(DictionaryEntity) onTermTap;
   final TextStyle? style;
   final TextAlign textAlign; // Nên thêm cái này để căn chỉnh đoạn văn
 
@@ -21,8 +21,7 @@ class SmartText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (dictionary.isEmpty) return Text(text, style: style);
-
+    // Always parse the text regardless of dictionary size
     return RichText(
       text: TextSpan(
         children: TermHighlighter.parse(

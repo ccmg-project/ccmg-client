@@ -16,8 +16,8 @@ import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:client_app/presentation/pages/intro/fill_profile_page.dart';
 import 'package:client_app/presentation/pages/auth/signin_page.dart';
 import 'package:client_app/core/utils/validators.dart';
-import 'package:client_app/logic/auth/services/social_auth_service.dart';
-import 'package:client_app/logic/auth/usecases/auth_usecase.dart';
+import 'package:client_app/core/services/social_auth_service.dart';
+import 'package:client_app/logic/auth/domain/usecases/auth_usecase.dart';
 
 
 class SignupFormOrganism extends ConsumerStatefulWidget {
@@ -62,7 +62,7 @@ class _SignupFormOrganismState extends ConsumerState<SignupFormOrganism> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Không thể lấy mã xác thực từ $provider. Vui lòng kiểm tra cấu hình Google/Facebook.'),
-              backgroundColor: AppColor.error,
+              backgroundColor: AppColor.textError,
             ),
           );
         }
@@ -74,14 +74,14 @@ class _SignupFormOrganismState extends ConsumerState<SignupFormOrganism> {
       await loginUseCase.execute(provider, token);
 
       if (mounted) {
-        AppNavigator.pushAndRemoveUntil(context, const MainScreen());
+        AppNavigator.pushAndRemoveUtil(context, const MainScreen());
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Đăng nhập thất bại: $e'),
-            backgroundColor: AppColor.error,
+            backgroundColor: AppColor.textError,
           ),
         );
       }

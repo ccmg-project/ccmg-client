@@ -52,10 +52,6 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
         elevation: 0,
         backgroundColor: AppColor.priAppbar,
         automaticallyImplyLeading: false,
-        leading: IconButton(
-          onPressed: () => AppNavigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: AppColor.textPrimary),
-        ),
         centerTitle: true,
         title: Text(
           "Bộ đề tổng hợp",

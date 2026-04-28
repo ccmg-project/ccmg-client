@@ -36,6 +36,15 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<AuthModel> socialLogin(Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.post('/v1/auth/social-login', data: data);
+      return AuthModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw Exception(e.error ?? e.message ?? 'Lỗi không xác định');
+    }
+  }
+
   Future<void> logout(String refreshToken) async {
     try {
       await _dio.post('/v1/auth/logout', data: {

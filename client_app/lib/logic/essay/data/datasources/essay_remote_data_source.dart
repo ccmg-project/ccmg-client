@@ -7,7 +7,7 @@ class EssayRemoteDataSource {
 
   Future<List<EssayPromptModel>> getEssays() async {
     try {
-      final response = await _dio.get('/essays');
+      final response = await _dio.get('/v1/essays');
       final List<dynamic> data = response.data;
       return data.map((json) => EssayPromptModel.fromJson(json)).toList();
     } on DioException {

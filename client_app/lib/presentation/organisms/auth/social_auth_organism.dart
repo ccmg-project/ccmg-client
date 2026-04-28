@@ -7,11 +7,47 @@ import 'package:client_app/presentation/molecules/auth/social_button.dart';
 import 'package:client_app/presentation/pages/auth/signup_page.dart';
 import 'package:client_app/presentation/pages/auth/signin_page.dart';
 
-class SocialAuthOrganism extends StatelessWidget {
+import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class SocialAuthOrganism extends ConsumerWidget {
   const SocialAuthOrganism({super.key});
 
+  Future<void> _handleSocialLogin(
+    BuildContext context,
+    WidgetRef ref,
+    String provider,
+  ) async {
+    try {
+      final socialAuthService = ref.read(socialAuthServiceProvider);
+      String? token;
+
+      if (provider == 'google') {
+        token = await socialAuthService.signInWithGoogle();
+      } else if (provider == 'facebook') {
+        token = await socialAuthService.signInWithFacebook();
+      }
+
+      if (token != null) {
+        final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
+        await socialLoginUseCase.execute(provider, token);
+
+        if (!context.mounted) return;
+        AppNavigator.pushAndRemoveUtil(context, const MainScreen());
+      } else {
+        throw Exception('Không lấy được mã xác thực từ $provider');
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi đăng nhập social: $e')),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         Text(
@@ -24,23 +60,19 @@ class SocialAuthOrganism extends StatelessWidget {
         ),
         SizedBox(height: 32.h),
 
-        // Google
         SocialButton(
           label: "Continue with Google",
           iconPath: AppIcons.googleIcon,
-          onTap: () {
-            // TODO: Implement Google Sign In
-          },
+          onTap: () => _handleSocialLogin(context, ref, 'google'),
         ),
         SizedBox(height: 16.h),
 
-        // Apple
+        // Facebook
         SocialButton(
-          label: "Continue with Apple",
-          iconPath: AppIcons.apppleIcon,
-          onTap: () {
-            // TODO: Implement Apple Sign In
-          },
+          label: "Continue with Facebook",
+          iconData: Icons.facebook,
+          iconColor: const Color(0xFF1877F2),
+          onTap: () => _handleSocialLogin(context, ref, 'facebook'),
         ),
         SizedBox(height: 32.h),
 

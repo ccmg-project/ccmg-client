@@ -36,7 +36,7 @@ class _TotalExamPageState extends ConsumerState<TotalExamPage> {
   @override
   void initState() {
     super.initState();
-    _saveResults();
+    Future.microtask(() => _saveResults());
   }
 
   void _saveResults() async {

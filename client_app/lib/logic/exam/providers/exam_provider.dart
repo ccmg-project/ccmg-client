@@ -93,6 +93,9 @@ class ExamResultNotifier extends Notifier<AsyncValue<void>> {
       );
       if (ref.mounted) {
         state = const AsyncValue.data(null);
+        // Invalidate history providers to force refresh UI
+        ref.invalidate(myExamHistoryProvider);
+        ref.invalidate(examHistoryByExamProvider(examId));
       }
     } catch (e, st) {
       if (ref.mounted) {

@@ -19,7 +19,14 @@ class ExamHistoryModel extends ExamHistory {
       for (var ans in json['answers']) {
         if (ans is Map) {
           final qId = ans['questionId']?.toString();
-          final chosen = ans['chosenOption']?.toString();
+          String? chosen = ans['chosenOption']?.toString();
+          if (chosen != null && chosen.length == 1) {
+            int code = chosen.codeUnitAt(0);
+            if (code >= 65 && code <= 90) {
+              // Convert A -> 0, B -> 1...
+              chosen = (code - 65).toString();
+            }
+          }
           if (qId != null) {
             convertedAnswers[qId] = chosen;
           }
@@ -33,9 +40,11 @@ class ExamHistoryModel extends ExamHistory {
       id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
       examId: json['examId']?.toString() ?? '',
-      submissionTime: json['submittedAt'] != null 
-          ? DateTime.tryParse(json['submittedAt']) ?? DateTime.now()
-          : DateTime.now(),
+      submissionTime: json['submissionTime'] != null
+          ? DateTime.tryParse(json['submissionTime']) ?? DateTime.now()
+          : (json['submittedAt'] != null 
+              ? DateTime.tryParse(json['submittedAt']) ?? DateTime.now()
+              : DateTime.now()),
       score: (json['score'] as num? ?? 0).toInt(),
       correctCount: (json['correctQuestions'] as num? ?? json['correctCount'] as num? ?? 0).toInt(),
       totalQuestions: (json['totalQuestions'] as num? ?? 0).toInt(),

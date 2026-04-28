@@ -175,12 +175,35 @@ class _DetailExamPageState extends ConsumerState<DetailExamPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "Lịch sử làm bài",
-                          style: AppTypography.heading4.copyWith(
-                            fontSize: 18.sp,
-                            color: AppColor.textPrimary,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              "Lịch sử làm bài",
+                              style: AppTypography.heading4.copyWith(
+                                fontSize: 18.sp,
+                                color: AppColor.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: () => AppNavigator.pushNamed(
+                                context,
+                                RouteName.examHistory,
+                                arguments: {
+                                  'examId': widget.examId,
+                                  'examName': exam.name,
+                                },
+                              ),
+                              child: Text(
+                                "(Xem tất cả)",
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColor.primary,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),

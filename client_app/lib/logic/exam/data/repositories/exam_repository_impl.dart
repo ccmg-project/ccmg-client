@@ -44,11 +44,26 @@ class ExamRepositoryImpl implements IExamRepository {
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
   }) async {
+    final List<Map<String, dynamic>> answersList = [];
+    userAnswers.forEach((qId, chosen) {
+      if (chosen != null) {
+        final int? index = int.tryParse(chosen);
+        if (index != null) {
+          final String label = String.fromCharCode(65 + index); // 0 -> A, 1 -> B...
+          answersList.add({
+            'questionId': qId,
+            'chosenOption': label,
+          });
+        }
+      }
+    });
+
     final data = {
       'correctCount': correctCount,
       'totalQuestions': totalQuestions,
       'timeTakenSeconds': timeTakenSeconds,
-      'userAnswers': userAnswers,
+      'userAnswers': answersList,
+      'submittedAt': DateTime.now().toIso8601String(),
     };
     await _remoteDataSource.submitExam(examId, data);
   }

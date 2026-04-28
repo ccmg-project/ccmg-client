@@ -90,16 +90,27 @@ class AppColor {
 
   /* ================= EXAM / REVIEW STATUS ================= */
 
-  // Màu nền nhẹ cho các dòng danh sách
+  // Nền nhẹ cho các dòng danh sách (Câu đúng, câu sai, chưa trả lời)
   static const reviewCorrectBg = Color(0xFFE8F5E9); // Xanh lá cực nhạt
   static const reviewIncorrectBg = Color(0xFFFFEBEE); // Đỏ cực nhạt
   static const reviewNotAnsweredBg = Color(0xFFFFF3E0); // Cam cực nhạt
 
-  // Màu cho các nút tròn và icon
+  // Màu cho text/icon chấm điểm
   static const reviewCorrectText = Color(0xFF2E7D32); // Xanh lá đậm
   static const reviewIncorrectText = Color(0xFFC62828); // Đỏ đậm
   static const reviewNotAnsweredText = Color(0xFFEF6C00); // Cam đậm
-
+  
+  // Màu dùng trong Exam (Review và Inside Exam)
+  static const examCorrectFill = Color(0xFF22C55E); // Màu xanh lá khi đúng
+  static const examCorrectBg = Color(0xFFF0FDF4); // Nền câu đúng
+  static const examWrongFill = Color(0xFFEF4444); // Màu đỏ khi sai
+  static const examWrongBg = Color(0xFFFEF2F2); // Nền câu sai
+  static const examExplanationBg = Color(0xFFFEF9C3); // Nền vàng giải thích
+  static const examExplanationBorder = Color(0xFFFDE047); // Viền vàng giải thích
+  static const examCircleBlueGray = Color(0xFFD0DEE8); // Xanh lơ nhạt dùng cho nút chọn
+  static const examPrimaryNavy = Color(0xFF1E3365); // Màu xanh Navy cho chữ chính
+  static const examBookmarkYellow = Color(0xFFF59E0B); // Vàng cho đánh dấu (bookmark)
+  
   static const reviewText = Colors.white;
   static const reviewBg = Colors.white;
 

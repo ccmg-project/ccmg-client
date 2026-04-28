@@ -1,9 +1,10 @@
-import 'package:client_app/logic/controllers/exam.controller.dart';
+import 'package:client_app/logic/exam/exam_legacy_controller.dart';
 import 'package:client_app/logic/models/topic.model.dart';
 import 'package:client_app/logic/models/lesson.model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import '../models/course.model.dart';
+import 'domain/entities/course.entity.dart';
+import 'data/models/course.model.dart';
 
 class CourseController {
   final FirebaseFirestore _db;
@@ -20,7 +21,7 @@ class CourseController {
         .orderBy('createdAt', descending: false)
         .get();
 
-    return snapshot.docs.map((doc) => Course.fromFirestore(doc)).toList();
+    return snapshot.docs.map((doc) => CourseModel.fromJson({...doc.data(), 'id': doc.id})).toList();
   }
 
   Future<List<Topic>> getTopicsByCourse(String courseId) async {
@@ -41,7 +42,7 @@ class CourseController {
         .snapshots()
         .map(
           (query) =>
-              query.docs.map((doc) => Course.fromFirestore(doc)).toList(),
+              query.docs.map((doc) => CourseModel.fromJson({...doc.data(), 'id': doc.id})).toList(),
         );
   }
 

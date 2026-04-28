@@ -61,6 +61,37 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
     }
   }
 
+  Future<void> _onSocialLogin(String provider) async {
+    setState(() => _loading = true);
+    try {
+      final socialAuthService = ref.read(socialAuthServiceProvider);
+      String? token;
+      
+      if (provider == 'google') {
+        token = await socialAuthService.signInWithGoogle();
+      } else if (provider == 'facebook') {
+        token = await socialAuthService.signInWithFacebook();
+      }
+
+      if (token != null) {
+        final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
+        await socialLoginUseCase.execute(provider, token);
+        
+        if (!mounted) return;
+        AppNavigator.pushAndRemoveUtil(context, const MainScreen());
+      } else {
+        throw Exception('Không lấy được mã xác thực từ $provider');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi đăng nhập social: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -183,7 +214,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                   child: SocialButton(
                     label: "Google",
                     iconPath: AppIcons.googleIcon,
-                    onTap: () {},
+                    onTap: () => _onSocialLogin('google'),
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -192,7 +223,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                     label: "Facebook",
                     iconData: Icons.facebook,
                     iconColor: const Color(0xFF1877F2),
-                    onTap: () {},
+                    onTap: () => _onSocialLogin('facebook'),
                   ),
                 ),
               ],

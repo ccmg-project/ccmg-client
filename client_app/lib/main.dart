@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/widget/global_bot_wrapper.dart'; 
 import 'package:client_app/core/routes/app_routes.dart';
+import 'package:showcaseview/showcaseview.dart'; 
+
 
 // >>> THÊM DÒNG NÀY: Tạo chìa khóa điều hướng toàn cục <<<
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -69,8 +71,10 @@ class ClientApp extends ConsumerWidget {
           onGenerateRoute: AppRoutes.onGenerateRoute,
 
           builder: (context, widget) {
-            return GlobalBotWrapper(
-              child: widget,
+            return ShowCaseWidget(
+              builder: (context) => GlobalBotWrapper(
+                child: widget ?? const SizedBox.shrink(),
+              ),
             );
           },
           home: child,
@@ -115,4 +119,4 @@ class AuthChecker extends StatelessWidget {
       },
     );
   }
-}
+}

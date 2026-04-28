@@ -291,157 +291,134 @@ class _HomePageState extends State<HomePage> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
       ),
-      child: ShowCaseWidget(
-        builder: (innerContext) {
-
-          // // --- ĐỢI ĐÚNG 3 GIÂY SAU KHI VÀO APP LÀ BUNG HƯỚNG DẪN ---
-          // if (!_tourStarted) {
-          //   _tourStarted = true;
-          //   Future.delayed(const Duration(seconds: 3), () async {
-          //     if (mounted) {
-          //       final prefs = await SharedPreferences.getInstance();
-          //       // Đổi key để test ngay lập tức
-          //       bool hasSeen = prefs.getBool('tour_home_chuan_100') ?? false;
-          //       if (!hasSeen) {
-          //         ShowCaseWidget.of(innerContext).startShowCase([
-          //           _menuKey, _promoKey, _gridKey, _courseTitleKey
-          //         ]);
-          //         await prefs.setBool('tour_home_chuan_100', true);
-          //       }
-          //     }
-          //   });
-          // }
-
-          return Scaffold(
-            backgroundColor: AppColor.appBackground,
-            body: Column(
-              children: [
-                _buildHeader(innerContext),
-                Expanded(
-                  child: _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : RefreshIndicator(
-                    onRefresh: _taiDuLieu,
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Column(
-                        children: [
-                          SizedBox(height: 10.h),
-                          _buildShowcaseWrapper(
-                            showcaseCtx: innerContext,
-                            key: _promoKey,
-                            step: 2,
-                            title: "Bảng tin nóng",
-                            description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
-                            child: _buildPromotionBanner(),
-                          ),
-                          SizedBox(height: 20.h),
-                          _buildMainFeatureSlider(),
-                          SizedBox(height: 20.h),
-                          _buildShowcaseWrapper(
-                            showcaseCtx: innerContext,
-                            key: _gridKey,
-                            step: 3,
-                            title: "Tính năng nổi bật",
-                            description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
-                            child: GridView.count(
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
-                              crossAxisCount: 3,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
-                              childAspectRatio: 1,
-                              physics: const NeverScrollableScrollPhysics(),
-                              children: [
-                                _buildItem(
-                                  icon: AppVector.iconExam,
-                                  title: "Trắc nghiệm",
-                                  iconColor: Colors.blue,
-                                  bgColor: Colors.blue.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const ExamPage()),
-                                  ),
-                                ),
-                                _buildItem(
-                                  icon: AppVector.iconEssay,
-                                  title: "Tự luận",
-                                  iconColor: Colors.green,
-                                  bgColor: Colors.green.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const EssayPage()),
-                                  ),
-                                ),
-                                _buildItem(
-                                  icon: AppVector.iconOclock,
-                                  title: "Lịch sử",
-                                  iconColor: Colors.orange,
-                                  bgColor: Colors.orange.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
-                                  ),
-                                ),
-                                _buildItem(
-                                  icon: AppVector.iconHelp,
-                                  title: "Hỗ trợ",
-                                  iconColor: Colors.purple,
-                                  bgColor: Colors.purple.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (_) => const HelpCenterPage()),
-                                  ),
-                                ),
-                                _buildItem(
-                                  icon: AppVector.iconWrong,
-                                  title: "Câu sai",
-                                  iconColor: Colors.red,
-                                  bgColor: Colors.red.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    // MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
-                                    MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                                  ),
-                                ),
-                                _buildItem(
-                                  icon: AppVector.iconTag,
-                                  title: "Đánh dấu",
-                                  iconColor: Colors.blueGrey,
-                                  bgColor: Colors.blueGrey.withOpacity(0.2),
-                                  onTap: () => Navigator.push(
-                                    context,
-                                    // MaterialPageRoute(builder: (_) => const FlashcardPage()),
-                                    MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 20.h),
-                          _buildShowcaseWrapper(
-                            showcaseCtx: innerContext,
-                            key: _courseTitleKey,
-                            step: 4,
-                            title: "Lộ trình học tập",
-                            description: "Tiếp tục học các khóa học bạn đã đăng ký theo từng trung tâm.",
-                            child: _buildSectionHeader(),
-                          ),
-                          SizedBox(height: 15.h),
-                          _buildSourceTabs(),
-                          SizedBox(height: 20.h),
-                          _buildCourseCards(),
-                          SizedBox(height: 30.h),
-                        ],
+      child: Scaffold(
+        backgroundColor: AppColor.appBackground,
+        body: Column(
+          children: [
+            _buildHeader(context),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : RefreshIndicator(
+                onRefresh: _taiDuLieu,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 10.h),
+                      _buildShowcaseWrapper(
+                        showcaseCtx: context,
+                        key: _promoKey,
+                        step: 2,
+                        title: "Bảng tin nóng",
+                        description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
+                        child: _buildPromotionBanner(),
                       ),
-                    ),
+                      SizedBox(height: 20.h),
+                      _buildMainFeatureSlider(),
+                      SizedBox(height: 20.h),
+                      _buildShowcaseWrapper(
+                        showcaseCtx: context,
+                        key: _gridKey,
+                        step: 3,
+                        title: "Tính năng nổi bật",
+                        description: "Truy công nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
+                        child: GridView.count(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            _buildItem(
+                              icon: AppVector.iconExam,
+                              title: "Trắc nghiệm",
+                              iconColor: Colors.blue,
+                              bgColor: Colors.blue.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const ExamPage()),
+                              ),
+                            ),
+                            _buildItem(
+                              icon: AppVector.iconEssay,
+                              title: "Tự luận",
+                              iconColor: Colors.green,
+                              bgColor: Colors.green.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const EssayPage()),
+                              ),
+                            ),
+                            _buildItem(
+                              icon: AppVector.iconOclock,
+                              title: "Lịch sử",
+                              iconColor: Colors.orange,
+                              bgColor: Colors.orange.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
+                              ),
+                            ),
+                            _buildItem(
+                              icon: AppVector.iconHelp,
+                              title: "Hỗ trợ",
+                              iconColor: Colors.purple,
+                              bgColor: Colors.purple.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const HelpCenterPage()),
+                              ),
+                            ),
+                            _buildItem(
+                              icon: AppVector.iconWrong,
+                              title: "Câu sai",
+                              iconColor: Colors.red,
+                              bgColor: Colors.red.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                // MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
+                                MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                              ),
+                            ),
+                            _buildItem(
+                              icon: AppVector.iconTag,
+                              title: "Đánh dấu",
+                              iconColor: Colors.blueGrey,
+                              bgColor: Colors.blueGrey.withOpacity(0.2),
+                              onTap: () => Navigator.push(
+                                context,
+                                // MaterialPageRoute(builder: (_) => const FlashcardPage()),
+                                MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 20.h),
+                      _buildShowcaseWrapper(
+                        showcaseCtx: context,
+                        key: _courseTitleKey,
+                        step: 4,
+                        title: "Lộ trình học tập",
+                        description: "Tiếp tục học các khóa học bạn đã đăng ký theo từng trung tâm.",
+                        child: _buildSectionHeader(),
+                      ),
+                      SizedBox(height: 15.h),
+                      _buildSourceTabs(),
+                      SizedBox(height: 20.h),
+                      _buildCourseCards(),
+                      SizedBox(height: 30.h),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }

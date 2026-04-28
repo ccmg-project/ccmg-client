@@ -4,7 +4,6 @@ import 'package:client_app/logic/user/providers/user_provider.dart';
 import 'package:client_app/logic/user/domain/entities/user_entity.dart';
 import 'package:client_app/logic/user/domain/usecases/user_usecase.dart';
 
-// Di chuyển userProfileProvider từ auth_provider.dart sang đây
 final userProfileProvider = FutureProvider<UserEntity>((ref) async {
   return await ref.watch(getMeUseCaseProvider).execute();
 });
@@ -58,11 +57,8 @@ class EditProfileState {
 }
 
 class EditProfileNotifier extends Notifier<EditProfileState> {
-  late final UpdateProfileUseCase _updateProfileUseCase;
-
   @override
   EditProfileState build() {
-    _updateProfileUseCase = ref.watch(updateProfileUseCaseProvider);
     return EditProfileState();
   }
 
@@ -74,6 +70,7 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null, isSuccess: false);
     try {
+      final updateProfileUseCase = ref.watch(updateProfileUseCaseProvider);
       DateTime? bod;
       if (birthdateStr.isNotEmpty) {
         final parts = birthdateStr.split('/');
@@ -86,7 +83,7 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
         }
       }
 
-      await _updateProfileUseCase.execute(
+      await updateProfileUseCase.execute(
         name: name.trim(),
         phoneNumber: phoneNumber.trim(),
         gender: gender.backendValue,
@@ -104,6 +101,4 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
   }
 }
 
-final editProfileNotifierProvider = NotifierProvider<EditProfileNotifier, EditProfileState>(() {
-  return EditProfileNotifier();
-});
+final editProfileNotifierProvider = NotifierProvider<EditProfileNotifier, EditProfileState>(EditProfileNotifier.new);

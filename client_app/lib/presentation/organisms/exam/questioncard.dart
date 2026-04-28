@@ -18,38 +18,32 @@ class QuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // maxHeight: 30vh tương đương khoảng 0.3 height của màn hình
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.3,
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg), // 24px
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColor.cardBackground, // #FFFFFF
-        borderRadius: BorderRadius.circular(AppRadius.lg), // 16px
-        boxShadow: AppShadow.md, // Khớp với 0 4px 6px rgba(0,0,0,0.1)
+        color: AppColor.cardBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.md,
       ),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Question Label (Câu hỏi số X)
             Text(
               "Câu $questionNumber",
-              style: AppTypography.heading.copyWith(
+              style: AppTypography.heading3.copyWith(
                 fontSize: 20,
-                color: AppColor.brandPrimary, // #202244
+                color: AppColor.brandPrimary,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm), // 8px
-
-            // Question Content
+            const SizedBox(height: AppSpacing.sm),
             Text(
               content,
               style: AppTypography.bodyLg.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                height: 1.6,
-                color: AppColor.brandPrimary,
               ),
             ),
           ],

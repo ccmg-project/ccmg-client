@@ -150,7 +150,7 @@ class HelpCenterPage extends StatelessWidget {
                   // ĐỔI THÀNH TopicCard và truyền tham số dạng named (title:, iconPath:)
                   TopicCard(
                     title: "Tài khoản",
-                    iconPath: SvgPicture.asset(AppVector.iconAccountCircle),
+                    iconPath: SvgPicture.asset(AppVector.iconProfileActive),
                   ),
                   TopicCard(
                     title: "Thanh toán",
@@ -161,7 +161,7 @@ class HelpCenterPage extends StatelessWidget {
                     iconPath: SvgPicture.asset(AppVector.iconBuild),
                   ),
                   TopicCard(
-                    title: "Hướng dẫn",
+                    title: "Hướng dẫn thi",
                     iconPath: SvgPicture.asset(AppVector.iconDescription),
                   ),
                 ],

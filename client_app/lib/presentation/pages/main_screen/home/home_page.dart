@@ -323,7 +323,7 @@ class _HomePageState extends State<HomePage> {
                         key: _gridKey,
                         step: 3,
                         title: "Tính năng nổi bật",
-                        description: "Truy công nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
+                        description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
                         child: GridView.count(
                           shrinkWrap: true,
                           padding: EdgeInsets.zero,
@@ -337,7 +337,7 @@ class _HomePageState extends State<HomePage> {
                               icon: AppVector.iconExam,
                               title: "Trắc nghiệm",
                               iconColor: Colors.blue,
-                              bgColor: Colors.blue.withOpacity(0.2),
+                              bgColor: Colors.blue.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(builder: (_) => const ExamPage()),
@@ -347,7 +347,7 @@ class _HomePageState extends State<HomePage> {
                               icon: AppVector.iconEssay,
                               title: "Tự luận",
                               iconColor: Colors.green,
-                              bgColor: Colors.green.withOpacity(0.2),
+                              bgColor: Colors.green.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(builder: (_) => const EssayPage()),
@@ -357,7 +357,7 @@ class _HomePageState extends State<HomePage> {
                               icon: AppVector.iconOclock,
                               title: "Lịch sử",
                               iconColor: Colors.orange,
-                              bgColor: Colors.orange.withOpacity(0.2),
+                              bgColor: Colors.orange.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
@@ -367,7 +367,7 @@ class _HomePageState extends State<HomePage> {
                               icon: AppVector.iconHelp,
                               title: "Hỗ trợ",
                               iconColor: Colors.purple,
-                              bgColor: Colors.purple.withOpacity(0.2),
+                              bgColor: Colors.purple.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(builder: (_) => const HelpCenterPage()),
@@ -377,7 +377,7 @@ class _HomePageState extends State<HomePage> {
                               icon: AppVector.iconWrong,
                               title: "Câu sai",
                               iconColor: Colors.red,
-                              bgColor: Colors.red.withOpacity(0.2),
+                              bgColor: Colors.red.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 // MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
@@ -387,8 +387,8 @@ class _HomePageState extends State<HomePage> {
                             _buildItem(
                               icon: AppVector.iconTag,
                               title: "Đánh dấu",
-                              iconColor: Colors.blueGrey,
-                              bgColor: Colors.blueGrey.withOpacity(0.2),
+                              iconColor: Colors.lightBlue,
+                              bgColor: Colors.lightBlue.withValues(alpha: 0.1),
                               onTap: () => Navigator.push(
                                 context,
                                 // MaterialPageRoute(builder: (_) => const FlashcardPage()),

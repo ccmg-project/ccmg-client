@@ -7,7 +7,12 @@ import '../../../core/tokens/app_shadow.dart';
 class AppBottomNavItem {
   final String title;
   final String svgPath;
-  const AppBottomNavItem({required this.title, required this.svgPath});
+  final String? activeSvgPath;
+  const AppBottomNavItem({
+    required this.title,
+    required this.svgPath,
+    this.activeSvgPath,
+  });
 }
 
 class AppBottomNavigation extends StatelessWidget {
@@ -57,7 +62,6 @@ class AppBottomNavigation extends StatelessWidget {
 
         items: List.generate(items.length, (i) {
           final item = items[i];
-          final isSelected = currentIndex == i;
 
           return BottomNavigationBarItem(
             icon: Padding(
@@ -66,13 +70,29 @@ class AppBottomNavigation extends StatelessWidget {
                 item.svgPath,
                 width: 24,
                 height: 24,
-                colorFilter: ColorFilter.mode(
-                  isSelected
-                      ? AppColor.bottomNavSelectedIcon
-                      : AppColor.bottomNavUnselectedIcon,
+                colorFilter: const ColorFilter.mode(
+                  AppColor.bottomNavUnselectedIcon,
                   BlendMode.srcIn,
                 ),
               ),
+            ),
+            activeIcon: Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: item.activeSvgPath != null
+                  ? SvgPicture.asset(
+                      item.activeSvgPath!,
+                      width: 24,
+                      height: 24,
+                    )
+                  : SvgPicture.asset(
+                      item.svgPath,
+                      width: 24,
+                      height: 24,
+                      colorFilter: const ColorFilter.mode(
+                        AppColor.bottomNavSelectedIcon,
+                        BlendMode.srcIn,
+                      ),
+                    ),
             ),
             label: item.title,
           );

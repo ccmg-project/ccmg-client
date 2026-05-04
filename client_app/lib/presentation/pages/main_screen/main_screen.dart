@@ -4,6 +4,7 @@ import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
 import 'package:client_app/presentation/pages/main_screen/home/home_container.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/my_courses_page.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/profile_page.dart';
+import 'package:client_app/presentation/pages/main_screen/courses/course_list_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
@@ -43,7 +44,8 @@ class _MainScreenState extends State<MainScreen> {
           });
         },
       ),
-      const MyCoursesPage(key: PageStorageKey('MyCoursesPage')),
+      // const MyCoursesPage(key: PageStorageKey('MyCoursesPage')),
+      const CourseListPage(key: PageStorageKey('CourseListPage')),
       const ExamPage(key: PageStorageKey('ExamPage')),
       const EssayPage(key: PageStorageKey('EssayPage')),
       const ProfilePage(key: PageStorageKey('ProfilePage')),
@@ -137,13 +139,13 @@ class _MainScreenState extends State<MainScreen> {
                       );
                     }),
                     onTap: (i) {
-                      if (i == 1) { // Bài học
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                        );
-                        return;
-                      }
+                      // if (i == 1) { // Bài học
+                      //   Navigator.push(
+                      //     context,
+                      //     MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                      //   );
+                      //   return;
+                      // }
 
                       if (i == _currentIndex) {
                         if (i == 0 && homeContainerKey.currentState != null) {

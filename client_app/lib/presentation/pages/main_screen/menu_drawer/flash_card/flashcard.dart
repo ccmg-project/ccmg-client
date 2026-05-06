@@ -1,7 +1,7 @@
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
-import 'package:client_app/logic/controllers/flashcard.controller.dart';
+import 'package:client_app/logic/flashcard/providers/flashcard_provider.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/models/flashcard_set.model.dart';
+import 'package:client_app/logic/flashcard/domain/entities/flashcard_set.entity.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'add_flashcard.dart';

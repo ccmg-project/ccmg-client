@@ -1,11 +1,11 @@
-import 'dart:ui';
+import 'package:flutter/foundation.dart';
 
 class PromotionItem {
   final String text;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   PromotionItem({
     required this.text,
-    required this.onTap,
+    this.onTap,
   });
 }

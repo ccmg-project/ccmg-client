@@ -24,10 +24,13 @@ class DioClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          // Gắn access token vào header Authorization nếu có
-          final accessToken = await TokenService.getAccessToken();
-          if (accessToken != null) {
-            options.headers['Authorization'] = 'Bearer $accessToken';
+          // CHỈ gắn access token nếu request gửi tới API của mình
+          if (options.path.contains(Env.apiBaseUrl) ||
+              !options.path.startsWith('http')) {
+            final accessToken = await TokenService.getAccessToken();
+            if (accessToken != null) {
+              options.headers['Authorization'] = 'Bearer $accessToken';
+            }
           }
           return handler.next(options);
         },

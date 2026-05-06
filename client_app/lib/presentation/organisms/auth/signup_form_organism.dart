@@ -16,7 +16,7 @@ import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:client_app/presentation/pages/intro/fill_profile_page.dart';
 import 'package:client_app/presentation/pages/auth/signin_page.dart';
 import 'package:client_app/core/utils/validators.dart';
-import 'package:client_app/core/services/social_auth_service.dart';
+import 'package:client_app/logic/auth/data/datasources/social_auth_service.dart';
 import 'package:client_app/logic/auth/domain/usecases/auth_usecase.dart';
 
 

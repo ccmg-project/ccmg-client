@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
 import 'package:client_app/presentation/pages/main_screen/essay/essay_page.dart';
@@ -17,21 +16,22 @@ import 'dart:convert';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../../../../logic/models/promoitem.model.dart';
+import '../../../../logic/home/domain/entities/promotion_item.entity.dart';
 
-class HomePage extends StatefulWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
+
+class HomePage extends ConsumerStatefulWidget {
   final void Function()? onOpenDrawer;
   const HomePage({super.key, this.onOpenDrawer});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  ConsumerState<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends ConsumerState<HomePage> {
   String _displayName = '';
   bool _loading = true;
-
-  final _userCtrl = UserController();
 
   int _currentBannerIndex = 0;
   List<dynamic> _allCoursesFromJson = [];
@@ -159,12 +159,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _taiDuLieu() async {
     setState(() => _loading = true);
     try {
-      final name = await _userCtrl.getDisplayName();
       String jsonString = await rootBundle.loadString('assets/data/data.json');
       final jsonData = jsonDecode(jsonString);
       if (!mounted) return;
       setState(() {
-        _displayName = (name ?? 'Người dùng').trim();
         if (jsonData is List) {
           _allCoursesFromJson = jsonData;
         } else if (jsonData is Map) {
@@ -453,14 +451,24 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Chào, $_displayName',
-                  style: TextStyle(
-                    color: AppColor.textPrimary,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+                Consumer(
+                  builder: (context, ref, _) {
+                    final userState = ref.watch(userProfileProvider);
+                    final displayName = userState.when(
+                      data: (user) => user?.name ?? 'Người dùng',
+                      loading: () => '...',
+                      error: (_, __) => 'Người dùng',
+                    );
+                    return Text(
+                      'Chào, $displayName',
+                      style: TextStyle(
+                        color: AppColor.textPrimary,
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    );
+                  },
                 ),
                 Text(
                   'Bạn muốn học gì vào hôm nay? Hãy xem ở phía dưới',

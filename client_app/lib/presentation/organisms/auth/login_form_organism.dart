@@ -7,6 +7,7 @@ import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:client_app/core/tokens/app_radius.dart';
 import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/presentation/molecules/auth/custom_text_field.dart';
 import 'package:client_app/presentation/molecules/auth/social_button.dart';
@@ -50,6 +51,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
       );
 
       if (!mounted) return;
+      ref.invalidate(userProfileProvider);
       AppNavigator.pushAndRemoveUtil(context, const MainScreen());
     } catch (e) {
       if (!mounted) return;
@@ -78,6 +80,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
         await socialLoginUseCase.execute(provider, token);
         
         if (!mounted) return;
+        ref.invalidate(userProfileProvider);
         AppNavigator.pushAndRemoveUtil(context, const MainScreen());
       } else {
         throw Exception('Không lấy được mã xác thực từ $provider');

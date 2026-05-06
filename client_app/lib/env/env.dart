@@ -21,4 +21,13 @@ abstract class Env {
 
   @EnviedField(varName: 'VITE_ENABLE_AUTH_LOGGING', obfuscate: true)
   static final String enableAuthLogging = _Env.enableAuthLogging;
+
+  @EnviedField(varName: 'GOOGLE_CLIENT_ID')
+  static final String googleClientId = _Env.googleClientId;
+
+  @EnviedField(varName: 'FACEBOOK_APP_ID', obfuscate: true)
+  static final String facebookAppId = _Env.facebookAppId;
+
+  @EnviedField(varName: 'FACEBOOK_APP_SECRET', obfuscate: true)
+  static final String facebookAppSecret = _Env.facebookAppSecret;
 }

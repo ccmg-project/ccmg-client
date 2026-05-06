@@ -5,7 +5,7 @@ import '../data/datasources/auth_remote_data_source.dart';
 import '../data/repositories/auth_repository_impl.dart';
 import '../domain/repositories/auth_repository.dart';
 import '../domain/usecases/auth_usecase.dart';
-import 'package:client_app/core/services/social_auth_service.dart';
+import '../data/datasources/social_auth_service.dart';
 
 final socialAuthServiceProvider = Provider<SocialAuthService>((ref) {
   return SocialAuthService();
@@ -17,7 +17,8 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final dataSource = ref.watch(authRemoteDataSourceProvider);
-  return AuthRepositoryImpl(dataSource);
+  final socialAuthService = ref.watch(socialAuthServiceProvider);
+  return AuthRepositoryImpl(dataSource, socialAuthService);
 });
 
 // UseCases

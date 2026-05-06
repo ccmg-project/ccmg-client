@@ -1,7 +1,7 @@
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/course/course_legacy_controller.dart';
 import 'package:client_app/logic/course/domain/entities/course.entity.dart';
-import 'package:client_app/logic/models/topic.model.dart';
+import 'package:client_app/logic/course/domain/entities/topic.entity.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/topic_lessons_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -1,6 +1,6 @@
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/models/topic.model.dart';
-import 'package:client_app/logic/models/lesson.model.dart';
+import 'package:client_app/logic/course/domain/entities/topic.entity.dart';
+import 'package:client_app/logic/course/domain/entities/lesson.entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';

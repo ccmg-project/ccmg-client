@@ -1,6 +1,6 @@
 import 'package:client_app/logic/exam/exam_legacy_controller.dart';
-import 'package:client_app/logic/models/topic.model.dart';
-import 'package:client_app/logic/models/lesson.model.dart';
+import 'domain/entities/topic.entity.dart';
+import 'domain/entities/lesson.entity.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'domain/entities/course.entity.dart';

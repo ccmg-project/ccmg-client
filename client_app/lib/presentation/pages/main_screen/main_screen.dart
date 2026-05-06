@@ -52,11 +52,31 @@ class _MainScreenState extends State<MainScreen> {
 
   // Thông tin tab (tiêu đề, icon)
   final List<_TabInfo> _tabs = const [
-    _TabInfo(title: 'Trang chủ', svgPath: AppVector.iconHome),
-    _TabInfo(title: 'Bài học', svgPath: AppVector.iconCourses),
-    _TabInfo(title: 'Trắc nghiệm', svgPath: AppVector.iconExam),
-    _TabInfo(title: 'Tự luận', svgPath: AppVector.iconEssay), // Thay icon tạm
-    _TabInfo(title: 'Tài khoản', svgPath: AppVector.iconProfile),
+    _TabInfo(
+      title: 'Trang chủ',
+      svgPath: AppVector.iconHome,
+      activeSvgPath: AppVector.iconHomeActive,
+    ),
+    _TabInfo(
+      title: 'Chuyên đề',
+      svgPath: AppVector.iconCourses,
+      activeSvgPath: AppVector.iconCoursesActive,
+    ),
+    _TabInfo(
+      title: 'Trắc nghiệm',
+      svgPath: AppVector.iconExam,
+      activeSvgPath: AppVector.iconExamActive,
+    ),
+    _TabInfo(
+      title: 'Tự luận',
+      svgPath: AppVector.iconEssay,
+      activeSvgPath: AppVector.iconEssayActive,
+    ),
+    _TabInfo(
+      title: 'Tài khoản',
+      svgPath: AppVector.iconProfile,
+      activeSvgPath: AppVector.iconProfileActive,
+    ),
   ];
 
   // Đóng bàn phím khi đổi tab / chạm nền
@@ -125,13 +145,9 @@ class _MainScreenState extends State<MainScreen> {
                           ),
                         ),
                         activeIcon: SvgPicture.asset(
-                          t.svgPath,
+                          t.activeSvgPath,
                           width: 24,
                           height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            AppColor.iconSelected,
-                            BlendMode.srcIn,
-                          ),
                         ),
                         label: t.title,
                       );
@@ -173,5 +189,10 @@ class _MainScreenState extends State<MainScreen> {
 class _TabInfo {
   final String title;
   final String svgPath;
-  const _TabInfo({required this.title, required this.svgPath});
+  final String activeSvgPath;
+  const _TabInfo({
+    required this.title,
+    required this.svgPath,
+    required this.activeSvgPath,
+  });
 }

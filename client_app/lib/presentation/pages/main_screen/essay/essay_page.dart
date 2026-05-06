@@ -9,6 +9,7 @@ import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/presentation/molecules/app_searchbar.dart';
 import 'package:client_app/presentation/molecules/essay/essay_card.dart';
 import 'package:client_app/presentation/organisms/essay/essay_filter_tabs.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 class EssayPage extends ConsumerStatefulWidget {
   const EssayPage({super.key});
@@ -36,8 +37,8 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
-        title: const Text(
-          "Ôn thi Tự luận",
+        title: Text(
+          "essay_title".tr(ref),
           style: TextStyle(
             color: AppColor.textpriCol,
             fontWeight: FontWeight.bold,
@@ -58,7 +59,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                   child: AppSearchBar(
                     value: _searchController.text,
-                    placeholder: "Tìm danh mục hoặc nội dung...",
+                    placeholder: "search_hint".tr(ref),
                     onChange: (val) {
                       setState(() {
                         _searchController.text = val;

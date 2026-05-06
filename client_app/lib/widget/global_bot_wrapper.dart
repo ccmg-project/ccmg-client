@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:client_app/widget/chatbot_sheet.dart'; 
 // >>> ĐÃ THÊM: Import main.dart để dùng navigatorKey <<<
-import 'package:client_app/main.dart'; 
+import 'package:client_app/main.dart';
 
 class GlobalBotWrapper extends StatefulWidget {
   final Widget? child; 
@@ -20,6 +21,8 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
   bool _showHideArea = false;
   bool _isOverHideArea = false;
   bool _isBotMinimized = false;
+  bool _isIdle = true;
+  Timer? _idleTimer;
 
   final double _botIconSize = 70.0;
   final double _hideAreaSize = 70.0;
@@ -40,6 +43,18 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
         _botPosition = _snapAnimation.value;
       });
     });
+    _startIdleTimer();
+  }
+
+  void _startIdleTimer() {
+    _idleTimer?.cancel();
+    _idleTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) {
+        setState(() {
+          _isIdle = true;
+        });
+      }
+    });
   }
 
   @override
@@ -56,6 +71,7 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
 
   @override
   void dispose() {
+    _idleTimer?.cancel();
     _snapController.dispose();
     super.dispose();
   }
@@ -93,13 +109,15 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
       textDirection: TextDirection.ltr, 
       child: Stack(
         children: [
-          if (widget.child != null) widget.child!,
+          if (widget.child != null) widget.child! else const SizedBox.shrink(),
 
-          if (_showHideArea)
-            Positioned(
-              bottom: 70.0,
-              left: 0,
-              right: 0,
+          Positioned(
+            key: const ValueKey('hide_area_pos'),
+            bottom: 70.0,
+            left: 0,
+            right: 0,
+            child: Visibility(
+              visible: _showHideArea,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -128,18 +146,28 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                 ),
               ),
             ),
+          ),
 
-          if (_showBotIcon && !_isBotMinimized && !_isBotActive)
-            Positioned(
-              left: _botPosition.dx,
-              top: _botPosition.dy,
+          Positioned(
+            key: const ValueKey('bot_icon_pos'),
+            left: _botPosition.dx,
+            top: _botPosition.dy,
+            child: Visibility(
+              visible: _showBotIcon && !_isBotMinimized && !_isBotActive,
               child: GestureDetector(
+                onPanDown: (_) {
+                  _idleTimer?.cancel();
+                  if (_isIdle) {
+                    setState(() => _isIdle = false);
+                  }
+                },
                 onPanStart: (details) {
                   _snapController.stop();
                   setState(() {
                     _showHideArea = true;
                     _isBotActive = false;
                     _isOverHideArea = false;
+                    _isIdle = false;
                   });
                 },
                 onPanUpdate: (details) {
@@ -159,6 +187,12 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                   } else {
                     _snapToEdge();
                   }
+                  _startIdleTimer();
+                },
+                onPanCancel: () {
+                  setState(() => _showHideArea = false);
+                  _snapToEdge();
+                  _startIdleTimer();
                 },
                 onTap: () {
                   if (_isBotActive) {
@@ -174,29 +208,52 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                   final navContext = navigatorKey.currentContext;
                   if (navContext != null) {
                     ChatBotSheet.show(navContext, onDismiss: () {
-                      if(mounted) setState(() => _isBotActive = false);
+                      if(mounted) {
+                        setState(() => _isBotActive = false);
+                        _startIdleTimer();
+                      }
                     });
                   } else {
                     setState(() => _isBotActive = false);
+                    _startIdleTimer();
                   }
                 },
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.matrix(_isBotActive ? _normalMatrix : _grayscaleMatrix),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: _isIdle ? 0.4 : 1.0,
                   child: Image.asset('assets/logo/BOT_Final.png', width: _botIconSize, height: _botIconSize, fit: BoxFit.cover),
                 ),
               ),
             ),
+          ),
 
-          if (_showBotIcon && _isBotMinimized)
-            Positioned(
-              right: 0,
-              top: _botPosition.dy,
+          Positioned(
+            key: const ValueKey('bot_icon_minimized_pos'),
+            right: 0,
+            top: _botPosition.dy,
+            child: Visibility(
+              visible: _showBotIcon && _isBotMinimized,
               child: GestureDetector(
                 onTap: () {
                   setState(() {
                     _isBotMinimized = false;
                     _botPosition = Offset(MediaQuery.of(context).size.width - _botIconSize, _botPosition.dy);
+                    _isBotActive = true;
+                    _isIdle = false;
                   });
+
+                  final navContext = navigatorKey.currentContext;
+                  if (navContext != null) {
+                    ChatBotSheet.show(navContext, onDismiss: () {
+                      if(mounted) {
+                        setState(() => _isBotActive = false);
+                        _startIdleTimer();
+                      }
+                    });
+                  } else {
+                    setState(() => _isBotActive = false);
+                    _startIdleTimer();
+                  }
                 },
                 child: Container(
                   width: 44,
@@ -218,6 +275,7 @@ class _GlobalBotWrapperState extends State<GlobalBotWrapper> with TickerProvider
                 ),
               ),
             ),
+          ),
         ],
       ),
     );

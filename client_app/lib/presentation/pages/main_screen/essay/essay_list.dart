@@ -42,7 +42,7 @@ class EssayListSheet extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  "Danh sách: ${essayState.currentCategory == "CO_SO" ? "Kiến thức cơ sở" : "Kiến thức chuyên môn"}",
+                  "Danh sách: ${essayState.currentCategory == "CO_SO" ? "CƠ SỞ" : "Chuyên môn"}",
                   style: AppTypography.heading1,
                 ),
                 const SizedBox(height: 16),

@@ -232,15 +232,25 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
+                        color: essay.category == "CO_SO" 
+                            ? const Color(0xFFE0F2FE) 
+                            : const Color(0xFFF5E6FF),
                         borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(
+                          color: essay.category == "CO_SO" 
+                              ? const Color(0xFF0369A1).withOpacity(0.2) 
+                              : const Color(0xFF9333EA).withOpacity(0.2),
+                        ),
                       ),
                       child: Text(
-                        tagName,
+                        essay.category == "CO_SO" ? "CƠ SỞ" : "CHUYÊN MÔN",
                         style: TextStyle(
-                          color: const Color(0xFF0284C7),
+                          color: essay.category == "CO_SO" 
+                              ? const Color(0xFF0369A1) 
+                              : const Color(0xFF9333EA),
                           fontWeight: FontWeight.w800,
                           fontSize: 12.sp,
+                          letterSpacing: 0.5,
                         ),
                       ),
                     ),

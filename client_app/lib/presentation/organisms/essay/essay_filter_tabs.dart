@@ -19,8 +19,8 @@ class EssayFilterTabs extends ConsumerWidget {
 
     return Row(
       children: [
-        _tabButton(context, ref, "Kiến thức cơ sở", "CO_SO", state.currentCategory),
-        _tabButton(context, ref, "Kiến thức chuyên môn", "CHUYEN_MON", state.currentCategory),
+        _tabButton(context, ref, "Cơ sở", "CO_SO", state.currentCategory),
+        _tabButton(context, ref, "Chuyên môn", "CHUYEN_MON", state.currentCategory),
       ],
     );
   }

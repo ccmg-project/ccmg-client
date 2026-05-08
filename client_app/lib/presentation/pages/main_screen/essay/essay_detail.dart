@@ -5,16 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/localization/app_translation.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
 
 import 'essay_list.dart';
 
 class EssayDetailPage extends ConsumerStatefulWidget {
-  final List<EssayPrompt> essayList; 
   final int initialIndex;
 
   const EssayDetailPage({
     super.key, 
-    required this.essayList, 
     required this.initialIndex,
   });
 
@@ -25,7 +24,6 @@ class EssayDetailPage extends ConsumerStatefulWidget {
 class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   late PageController _pageController;
   late int _currentIndex;
-  static const Color circleBlueGray = Color(0xFFD0DEE8); // Màu xanh lơ nhạt
 
   @override
   void initState() {
@@ -61,18 +59,30 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
   @override
   Widget build(BuildContext context) {
     final essayState = ref.watch(essayProvider);
-    String tagName = essayState.currentCategory == "CHUYEN_MON" 
+    final essayList = essayState.filteredList;
+    
+    if (essayList.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("Lỗi")),
+        body: const Center(child: Text("Không có dữ liệu bài luận")),
+      );
+    }
+    
+    // Đảm bảo index không bị out of range nếu list bị thay đổi
+    final safeIndex = _currentIndex >= essayList.length ? essayList.length - 1 : _currentIndex;
+
+    String tagName = essayState.currentCategory == EssayCategory.professional 
         ? "professional".tr(ref).toUpperCase() 
         : "basic".tr(ref).toUpperCase();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9), // Nền xám nhạt
+      backgroundColor: AppColor.gray100, // Nền xám nhạt
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColor.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+          icon: const Icon(Icons.arrow_back, color: AppColor.gray800),
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
@@ -80,18 +90,16 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
           children: [
             Text(
               "essay_detail_title".tr(ref),
-              style: TextStyle(
-                color: const Color(0xFF1E293B),
+              style: AppTypography.heading4.copyWith(
+                color: AppColor.gray800,
                 fontWeight: FontWeight.w800,
-                fontSize: 18.sp,
               ),
             ),
             Text(
-              "${"question_label".tr(ref)} ${_currentIndex + 1} / ${widget.essayList.length}",
-              style: TextStyle(
-                color: const Color(0xFF94A3B8),
+              "${"question_label".tr(ref)} ${safeIndex + 1} / ${essayList.length}",
+              style: AppTypography.bodySm.copyWith(
+                color: AppColor.gray400,
                 fontWeight: FontWeight.w600,
-                fontSize: 12.sp,
               ),
             ),
           ],
@@ -100,23 +108,23 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
       // --- NỘI DUNG VUỐT TRÁI PHẢI ---
       body: PageView.builder(
         controller: _pageController,
-        itemCount: widget.essayList.length,
+        itemCount: essayList.length,
         onPageChanged: (index) {
           setState(() {
             _currentIndex = index;
           });
         },
         itemBuilder: (context, index) {
-          final essay = widget.essayList[index];
+          final essay = essayList[index];
           return _buildEssayContent(essay, tagName);
         },
       ),
       // --- THANH ĐIỀU HƯỚNG PREV / NEXT BÊN DƯỚI ---
       bottomNavigationBar: Container(
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        decoration: const BoxDecoration(
+          color: AppColor.surface,
+          border: Border(top: BorderSide(color: AppColor.gray200)),
         ),
         child: SafeArea(
           child: Row(
@@ -141,7 +149,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               _navBtn(
                 "next".tr(ref), 
                 Icons.arrow_forward_ios_rounded, 
-                _currentIndex < widget.essayList.length - 1 ? () {
+                safeIndex < essayList.length - 1 ? () {
                   _pageController.nextPage(
                     duration: const Duration(milliseconds: 300), 
                     curve: Curves.easeInOut,
@@ -162,10 +170,10 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
       child: Container(
         width: 46, height: 46,
         decoration: BoxDecoration(
-          color: circleBlueGray,
+          color: AppColor.examCircleBlueGray,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: const Color(0xFF1E293B), size: 24),
+        child: Icon(icon, color: AppColor.gray800, size: 24),
       ),
     );
   }
@@ -179,23 +187,22 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFD0DEE8) : Colors.grey.shade100, // Nền xanh lơ nhạt
+          color: isActive ? AppColor.examCircleBlueGray : AppColor.gray100, // Nền xanh lơ nhạt
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           children: [
-            if (!isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
+            if (!isNext) Icon(ic, color: isActive ? AppColor.gray800 : AppColor.gray400, size: 16.sp),
             if (!isNext) SizedBox(width: 6.w),
             Text(
               txt, 
-              style: TextStyle(
-                color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, 
+              style: AppTypography.bodyMd.copyWith(
+                color: isActive ? AppColor.gray800 : AppColor.gray400, 
                 fontWeight: FontWeight.bold, 
-                fontSize: 15.sp,
               ),
             ),
             if (isNext) SizedBox(width: 6.w),
-            if (isNext) Icon(ic, color: isActive ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16.sp),
+            if (isNext) Icon(ic, color: isActive ? AppColor.gray800 : AppColor.gray400, size: 16.sp),
           ],
         ),
       ),
@@ -216,11 +223,11 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                 width: double.infinity,
                 padding: EdgeInsets.all(20.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColor.surface,
                   borderRadius: BorderRadius.circular(16.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: AppColor.gray900.withOpacity(0.03),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     )
@@ -232,24 +239,23 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                       decoration: BoxDecoration(
-                        color: essay.category == "CO_SO" 
-                            ? const Color(0xFFE0F2FE) 
-                            : const Color(0xFFF5E6FF),
+                        color: essay.category == EssayCategory.basic 
+                            ? AppColor.categoryBasicBackground 
+                            : AppColor.categoryProfessionalBackground,
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
-                          color: essay.category == "CO_SO" 
-                              ? const Color(0xFF0369A1).withOpacity(0.2) 
-                              : const Color(0xFF9333EA).withOpacity(0.2),
+                          color: essay.category == EssayCategory.basic 
+                              ? AppColor.categoryBasicBorder 
+                              : AppColor.categoryProfessionalBorder,
                         ),
                       ),
                       child: Text(
-                        essay.category == "CO_SO" ? "basic".tr(ref).toUpperCase() : "professional".tr(ref).toUpperCase(),
-                        style: TextStyle(
-                          color: essay.category == "CO_SO" 
-                              ? const Color(0xFF0369A1) 
-                              : const Color(0xFF9333EA),
+                        essay.category == EssayCategory.basic ? "basic".tr(ref).toUpperCase() : "professional".tr(ref).toUpperCase(),
+                        style: AppTypography.bodySm.copyWith(
+                          color: essay.category == EssayCategory.basic 
+                              ? AppColor.categoryBasicText 
+                              : AppColor.categoryProfessionalText,
                           fontWeight: FontWeight.w800,
-                          fontSize: 12.sp,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -257,10 +263,8 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                     SizedBox(height: 16.h),
                     Text(
                       essay.content,
-                      style: TextStyle(
-                        fontSize: 17.sp,
-                        color: const Color(0xFF1E293B),
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.heading4.copyWith(
+                        color: AppColor.gray800,
                         height: 1.5,
                       ),
                     ),
@@ -275,11 +279,11 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                 width: double.infinity,
                 padding: EdgeInsets.all(20.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColor.surface,
                   borderRadius: BorderRadius.circular(16.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: AppColor.gray900.withOpacity(0.03),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     )
@@ -290,14 +294,13 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.lightbulb_outline, color: Color(0xFFFACC15), size: 24),
+                        const Icon(Icons.lightbulb_outline, color: AppColor.brandStar, size: 24),
                         SizedBox(width: 12.w),
                         Text(
                           "hint_label".tr(ref),
-                          style: TextStyle(
-                            fontSize: 18.sp,
+                          style: AppTypography.heading4.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFF1E293B),
+                            color: AppColor.gray800,
                           ),
                         ),
                       ],
@@ -314,7 +317,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                               width: 8.w,
                               height: 8.w,
                               decoration: const BoxDecoration(
-                                color: Color(0xFF94A3B8),
+                                color: AppColor.gray400,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -322,9 +325,8 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                             Expanded(
                               child: Text(
                                 key,
-                                style: TextStyle(
-                                  fontSize: 15.sp,
-                                  color: const Color(0xFF475569),
+                                style: AppTypography.bodyMd.copyWith(
+                                  color: AppColor.gray600,
                                   height: 1.5,
                                 ),
                               ),

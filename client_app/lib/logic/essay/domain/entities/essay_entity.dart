@@ -1,3 +1,8 @@
+class EssayCategory {
+  static const String basic = "CO_SO";
+  static const String professional = "CHUYEN_MON";
+}
+
 class EssayPrompt {
   final String id;
   final String content;

@@ -17,4 +17,7 @@ abstract class IExamRepository {
   });
   Future<List<ExamHistory>> getMyHistory();
   Future<List<ExamHistory>> getHistoryByExam(String examId);
+  Future<void> bookmarkQuestion(String questionId);
+  Future<void> unbookmarkQuestion(String questionId);
+  Future<List<ListQuestion>> getBookmarkedQuestions();
 }

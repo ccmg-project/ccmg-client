@@ -33,7 +33,6 @@ class AppRoutes {
         final args = settings.arguments as Map<String, dynamic>;
         return MaterialPageRoute(
           builder: (_) => EssayDetailPage(
-            essayList: args['essayList'] as List<EssayPrompt>,
             initialIndex: args['initialIndex'] as int,
           ),
           settings: settings,

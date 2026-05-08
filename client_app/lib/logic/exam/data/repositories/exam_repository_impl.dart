@@ -77,4 +77,19 @@ class ExamRepositoryImpl implements IExamRepository {
   Future<List<ExamHistory>> getHistoryByExam(String examId) async {
     return await _remoteDataSource.getHistoryByExam(examId);
   }
+
+  @override
+  Future<void> bookmarkQuestion(String questionId) async {
+    await _remoteDataSource.bookmarkQuestion(questionId);
+  }
+
+  @override
+  Future<void> unbookmarkQuestion(String questionId) async {
+    await _remoteDataSource.unbookmarkQuestion(questionId);
+  }
+
+  @override
+  Future<List<ListQuestion>> getBookmarkedQuestions() async {
+    return await _remoteDataSource.getBookmarkedQuestions();
+  }
 }

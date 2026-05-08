@@ -27,7 +27,7 @@ class EssayState {
     return EssayState(
       allEssays: [],
       filteredList: [],
-      currentCategory: "CO_SO", // Theo ENUM backend
+      currentCategory: EssayCategory.basic, // Theo ENUM backend
       searchQuery: "",
       isLoading: true,
     );

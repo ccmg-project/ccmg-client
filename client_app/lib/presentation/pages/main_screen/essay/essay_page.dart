@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:client_app/logic/essay/providers/essay_provider.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/presentation/molecules/app_searchbar.dart';
@@ -19,16 +20,6 @@ class EssayPage extends ConsumerStatefulWidget {
 }
 
 class _EssayPageState extends ConsumerState<EssayPage> {
-  final TextEditingController _searchController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      ref.read(essayProvider.notifier).setCategory("CO_SO");
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(essayProvider);
@@ -39,9 +30,8 @@ class _EssayPageState extends ConsumerState<EssayPage> {
       appBar: AppBar(
         title: Text(
           "essay_title".tr(ref),
-          style: TextStyle(
+          style: AppTypography.heading3.copyWith(
             color: AppColor.textpriCol,
-            fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
@@ -58,15 +48,12 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                   child: AppSearchBar(
-                    value: _searchController.text,
+                    value: state.searchQuery,
                     placeholder: "search_hint".tr(ref),
                     onChange: (val) {
-                      setState(() {
-                        _searchController.text = val;
-                      });
                       notifier.applySearch(val);
                     },
-                    fillColor: Colors.grey[100],
+                    fillColor: AppColor.gray100,
                     borderRadius: 12.r,
                     border: Border.all(color: Colors.transparent),
                     padding: EdgeInsets.zero,
@@ -82,13 +69,10 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                         ),
                       ),
                     ),
-                    suffixIcon: _searchController.text.isNotEmpty
+                    suffixIcon: state.searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.grey),
+                            icon: const Icon(Icons.clear, color: AppColor.gray500),
                             onPressed: () {
-                              setState(() {
-                                _searchController.clear();
-                              });
                               notifier.applySearch("");
                               FocusScope.of(context).unfocus();
                             },
@@ -96,7 +80,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                         : null,
                   ),
                 ),
-                EssayFilterTabs(searchController: _searchController),
+                EssayFilterTabs(),
               ],
             ),
           ),
@@ -116,7 +100,6 @@ class _EssayPageState extends ConsumerState<EssayPage> {
                   separatorBuilder: (context, index) => SizedBox(height: 14.h),
                   itemBuilder: (context, index) {
                     return EssayCard(
-                      list: state.filteredList,
                       index: index,
                     );
                   },
@@ -132,12 +115,12 @@ class _EssayPageState extends ConsumerState<EssayPage> {
           Icon(
             Icons.find_in_page_outlined,
             size: 70.r,
-            color: Colors.grey[300],
+            color: AppColor.gray300,
           ),
           SizedBox(height: 16.h),
           Text(
             "Không tìm thấy nội dung phù hợp",
-            style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+            style: AppTypography.bodyMd.copyWith(color: AppColor.gray500),
           ),
         ],
       ),

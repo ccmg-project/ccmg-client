@@ -43,7 +43,7 @@ class EssayListSheet extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  "${"list".tr(ref)}: ${essayState.currentCategory == "CO_SO" ? "basic".tr(ref).toUpperCase() : "professional".tr(ref)}",
+                  "${"list".tr(ref)}: ${essayState.currentCategory == EssayCategory.basic ? "basic".tr(ref).toUpperCase() : "professional".tr(ref)}",
                   style: AppTypography.heading1,
                 ),
                 const SizedBox(height: 16),
@@ -68,7 +68,7 @@ class EssayListSheet extends ConsumerWidget {
             child: essayState.isLoading
                 ? const Center(child: CircularProgressIndicator(color: AppColor.brandPrimary))
                 : essayState.filteredList.isEmpty
-                ? const Center(child: Text("Không tìm thấy bài viết nào"))
+                ? Center(child: Text("Không tìm thấy bài viết nào", style: AppTypography.bodyMd.copyWith(color: AppColor.gray500)))
                 : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: essayState.filteredList.length,

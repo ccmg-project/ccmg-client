@@ -40,7 +40,7 @@ class ExamRemoteDataSource {
 
   Future<List<ListQuestionModel>> getQuestionsByCategory(String category) async {
     try {
-      final response = await _dio.get('/questions', queryParameters: {'category': category});
+      final response = await _dio.get('/v1/questions', queryParameters: {'category': category});
       final List<dynamic> data = response.data;
       return data.map((json) => ListQuestionModel.fromJson(json)).toList();
     } on DioException catch (e) {
@@ -50,7 +50,7 @@ class ExamRemoteDataSource {
 
   Future<ListQuestionModel> getQuestionById(String questionId) async {
     try {
-      final response = await _dio.get('/questions/$questionId');
+      final response = await _dio.get('/v1/questions/$questionId');
       return ListQuestionModel.fromJson(response.data);
     } on DioException catch (e) {
       throw Exception(e.error ?? e.message ?? 'Lỗi tải câu hỏi');
@@ -83,6 +83,38 @@ class ExamRemoteDataSource {
       return data.map((json) => ExamHistoryModel.fromJson(json)).toList();
     } on DioException catch (e) {
       throw Exception(e.error ?? e.message ?? 'Lỗi tải lịch sử đề thi');
+    }
+  }
+
+  Future<void> bookmarkQuestion(String questionId) async {
+    try {
+      await _dio.post('/v1/questions/$questionId/bookmark');
+    } on DioException catch (e) {
+      throw Exception(e.error ?? e.message ?? 'Lỗi lưu câu hỏi');
+    }
+  }
+
+  Future<void> unbookmarkQuestion(String questionId) async {
+    try {
+      await _dio.delete('/v1/questions/$questionId/bookmark');
+    } on DioException catch (e) {
+      throw Exception(e.error ?? e.message ?? 'Lỗi bỏ lưu câu hỏi');
+    }
+  }
+
+  Future<List<ListQuestionModel>> getBookmarkedQuestions() async {
+    try {
+      final response = await _dio.get('/v1/questions/bookmarked');
+      final data = response.data;
+      if (data is Map && data['data'] != null) {
+        final List<dynamic> listData = data['data'];
+        return listData.map((json) => ListQuestionModel.fromJson(json)).toList();
+      } else if (data is List) {
+        return data.map((json) => ListQuestionModel.fromJson(json)).toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      throw Exception(e.error ?? e.message ?? 'Lỗi tải câu hỏi đã lưu');
     }
   }
 }

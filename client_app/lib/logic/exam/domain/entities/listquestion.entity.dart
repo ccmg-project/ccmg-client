@@ -6,6 +6,7 @@ class ListQuestion {
   final String? youtubeUrl;
   final String? explanation;
   final String? category;
+  final bool isBookmarked;
 
   ListQuestion({
     required this.id,
@@ -15,5 +16,6 @@ class ListQuestion {
     this.youtubeUrl,
     this.explanation,
     this.category,
+    this.isBookmarked = false,
   });
 }

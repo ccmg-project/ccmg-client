@@ -69,7 +69,10 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
           labelColor: AppColor.buttonprimaryCol,
           unselectedLabelColor: AppColor.gray400,
           labelStyle: AppTypography.heading4.copyWith(fontSize: 15.sp),
-          tabs: const [Tab(text: "Cơ sở"), Tab(text: "Chuyên môn")],
+          tabs: [
+            Tab(text: "basic".tr(ref)),
+            Tab(text: "professional".tr(ref)),
+          ],
         ),
       ),
       body: Column(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../molecules/exam/exam_statistic_card.dart';
 import '../../../core/tokens/app_color.dart';
+import '../../../core/localization/app_translation.dart';
 
-class ExamStatisticSection extends StatelessWidget {
+class ExamStatisticSection extends ConsumerWidget {
   final int totalExams;
   final int completedExams;
 
@@ -14,7 +16,7 @@ class ExamStatisticSection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: EdgeInsets.all(20.w),
       padding: EdgeInsets.symmetric(vertical: 24.h),
@@ -26,7 +28,7 @@ class ExamStatisticSection extends StatelessWidget {
         children: [
           Expanded(
             child: ExamStatisticCard(
-              title: "Tổng số đề",
+              title: "total_exams_statistic".tr(ref),
               value: totalExams.toString(),
             ),
           ),
@@ -37,7 +39,7 @@ class ExamStatisticSection extends StatelessWidget {
           ), // Đường kẻ dọc chia cách
           Expanded(
             child: ExamStatisticCard(
-              title: "Đã hoàn thành",
+              title: "completed_statistic".tr(ref),
               value: completedExams.toString(),
             ),
           ),

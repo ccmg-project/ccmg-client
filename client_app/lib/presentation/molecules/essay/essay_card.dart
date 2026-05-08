@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/essay/domain/entities/essay_entity.dart';
 import 'package:client_app/core/routes/app_routes.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
-class EssayCard extends StatelessWidget {
+class EssayCard extends ConsumerWidget {
   final List<EssayPrompt> list;
   final int index;
 
@@ -15,7 +17,7 @@ class EssayCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final item = list[index];
     final displayIndex = index + 1;
 
@@ -83,7 +85,7 @@ class EssayCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      item.category == "CO_SO" ? "CƠ SỞ" : "CHUYÊN MÔN",
+                      item.category == "CO_SO" ? "basic".tr(ref).toUpperCase() : "professional".tr(ref).toUpperCase(),
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: item.category == "CO_SO" 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' hide StateNotifierProvider, StateNotifier;
-import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/logic/essay/providers/essay_provider.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 class EssayFilterTabs extends ConsumerWidget {
   final TextEditingController searchController;
@@ -19,8 +19,8 @@ class EssayFilterTabs extends ConsumerWidget {
 
     return Row(
       children: [
-        _tabButton(context, ref, "Cơ sở", "CO_SO", state.currentCategory),
-        _tabButton(context, ref, "Chuyên môn", "CHUYEN_MON", state.currentCategory),
+        _tabButton(context, ref, "basic".tr(ref), "CO_SO", state.currentCategory),
+        _tabButton(context, ref, "professional".tr(ref), "CHUYEN_MON", state.currentCategory),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:client_app/logic/essay/providers/essay_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 import 'essay_list.dart';
 
@@ -59,11 +60,10 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Đọc trạng thái từ essayProvider để biết đang ở Tab "Cơ sở" hay "Chuyên môn"
     final essayState = ref.watch(essayProvider);
     String tagName = essayState.currentCategory == "CHUYEN_MON" 
-        ? "CHUYÊN MÔN" 
-        : "CƠ SỞ";
+        ? "professional".tr(ref).toUpperCase() 
+        : "basic".tr(ref).toUpperCase();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9), // Nền xám nhạt
@@ -79,7 +79,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
         title: Column(
           children: [
             Text(
-              "Chi tiết câu hỏi",
+              "essay_detail_title".tr(ref),
               style: TextStyle(
                 color: const Color(0xFF1E293B),
                 fontWeight: FontWeight.w800,
@@ -87,7 +87,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               ),
             ),
             Text(
-              "CÂU ${_currentIndex + 1} / ${widget.essayList.length}",
+              "${"question_label".tr(ref)} ${_currentIndex + 1} / ${widget.essayList.length}",
               style: TextStyle(
                 color: const Color(0xFF94A3B8),
                 fontWeight: FontWeight.w600,
@@ -123,7 +123,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _navBtn(
-                "Prev", 
+                "prev".tr(ref), 
                 Icons.arrow_back_ios_new_rounded, 
                 _currentIndex > 0 ? () {
                   _pageController.previousPage(
@@ -139,7 +139,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
               ),
 
               _navBtn(
-                "Next", 
+                "next".tr(ref), 
                 Icons.arrow_forward_ios_rounded, 
                 _currentIndex < widget.essayList.length - 1 ? () {
                   _pageController.nextPage(
@@ -243,7 +243,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                         ),
                       ),
                       child: Text(
-                        essay.category == "CO_SO" ? "CƠ SỞ" : "CHUYÊN MÔN",
+                        essay.category == "CO_SO" ? "basic".tr(ref).toUpperCase() : "professional".tr(ref).toUpperCase(),
                         style: TextStyle(
                           color: essay.category == "CO_SO" 
                               ? const Color(0xFF0369A1) 
@@ -293,7 +293,7 @@ class _EssayDetailPageState extends ConsumerState<EssayDetailPage> {
                         const Icon(Icons.lightbulb_outline, color: Color(0xFFFACC15), size: 24),
                         SizedBox(width: 12.w),
                         Text(
-                          "Gợi ý",
+                          "hint_label".tr(ref),
                           style: TextStyle(
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w800,

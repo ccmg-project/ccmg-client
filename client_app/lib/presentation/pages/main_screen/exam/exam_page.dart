@@ -11,6 +11,7 @@ import 'package:client_app/logic/course/providers/course_provider.dart';
 import 'package:client_app/logic/exam/providers/exam_provider.dart';
 import '../../../organisms/exam/exam_list_item.dart';
 import '../../../organisms/exam/exam_statistic_section.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 class ExamPage extends ConsumerStatefulWidget {
   const ExamPage({super.key});
@@ -54,7 +55,7 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
         automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(
-          "Bộ đề tổng hợp",
+          "exam_title".tr(ref),
           style: AppTypography.heading3.copyWith(
             color: AppColor.examPrimaryNavy,
             fontSize: 20.sp,
@@ -68,7 +69,10 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
           labelColor: AppColor.buttonprimaryCol,
           unselectedLabelColor: AppColor.gray400,
           labelStyle: AppTypography.heading4.copyWith(fontSize: 15.sp),
-          tabs: const [Tab(text: "Cơ sở"), Tab(text: "Chuyên môn")],
+          tabs: [
+            Tab(text: "basic".tr(ref)),
+            Tab(text: "professional".tr(ref)),
+          ],
         ),
       ),
       body: Column(
@@ -78,9 +82,15 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
           examsAsync.when(
             data: (exams) {
               final history = historyAsync.value ?? [];
-              final int completedExamsCount = exams.where((exam) => history.any((h) => h.examId == exam.id)).length;
+              final filteredExams = exams
+                  .where((e) =>
+                      e.name.toLowerCase().contains(_search.toLowerCase()))
+                  .toList();
+              final int completedExamsCount = filteredExams
+                  .where((exam) => history.any((h) => h.examId == exam.id))
+                  .length;
               return ExamStatisticSection(
-                totalExams: exams.length,
+                totalExams: filteredExams.length,
                 completedExams: completedExamsCount,
               );
             },
@@ -94,7 +104,7 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
             child: TextField(
               onChanged: (v) => setState(() => _search = v),
               decoration: InputDecoration(
-                hintText: "Tìm kiếm đề thi của bạn...",
+                hintText: "search_exam_hint".tr(ref),
                 hintStyle: AppTypography.bodyMd.copyWith(color: AppColor.gray400, fontSize: 15.sp),
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
@@ -115,7 +125,7 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
           Padding(
             padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 24.h, bottom: 12.h),
             child: Text(
-              "Tất cả đề kiểm tra",
+              "all_exams".tr(ref),
               style: AppTypography.heading4.copyWith(
                 fontSize: 16.sp,
                 color: AppColor.examPrimaryNavy,
@@ -134,7 +144,7 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
                     .toList();
 
                 if (filtered.isEmpty) {
-                  return const Center(child: Text("Không tìm thấy đề thi"));
+                  return Center(child: Text("no_exams_found".tr(ref)));
                 }
 
                 return ListView.builder(

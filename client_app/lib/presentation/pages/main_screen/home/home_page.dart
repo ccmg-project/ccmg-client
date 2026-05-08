@@ -20,6 +20,7 @@ import '../../../../logic/home/domain/entities/promotion_item.entity.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:client_app/logic/profile/providers/profile_provider.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   final void Function()? onOpenDrawer;
@@ -102,7 +103,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                 // 2. Tiêu đề "Thông báo"
                 Text(
-                  "Thông báo",
+                  "notification_title".tr(ref),
                   style: TextStyle(
                     fontSize: 20.sp,
                     fontWeight: FontWeight.bold,
@@ -113,7 +114,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
                 // 3. Nội dung thông báo
                 Text(
-                  "Tính năng này hiện đang trong quá trình phát triển và kiểm thử hệ thống. Vui lòng quay lại sau!",
+                  "dev_mode_msg".tr(ref),
                   textAlign: TextAlign.center, // Căn giữa văn bản
                   style: TextStyle(
                     fontSize: 14.sp,
@@ -139,7 +140,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       elevation: 0, // Không đổ bóng
                     ),
                     child: Text(
-                      "Tôi đã hiểu",
+                      "understand_btn".tr(ref),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.sp,
@@ -298,122 +299,120 @@ class _HomePageState extends ConsumerState<HomePage> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : RefreshIndicator(
-                onRefresh: _taiDuLieu,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: Column(
-                    children: [
-                      SizedBox(height: 10.h),
-                      _buildShowcaseWrapper(
-                        showcaseCtx: context,
-                        key: _promoKey,
-                        step: 2,
-                        title: "Bảng tin nóng",
-                        description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
-                        child: _buildPromotionBanner(),
-                      ),
-                      SizedBox(height: 20.h),
-                      _buildMainFeatureSlider(),
-                      SizedBox(height: 20.h),
-                      _buildShowcaseWrapper(
-                        showcaseCtx: context,
-                        key: _gridKey,
-                        step: 3,
-                        title: "Tính năng nổi bật",
-                        description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
-                        child: GridView.count(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 1,
-                          physics: const NeverScrollableScrollPhysics(),
+                      onRefresh: _taiDuLieu,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Column(
                           children: [
-                            _buildItem(
-                              icon: AppVector.iconExam,
-                              title: "Trắc nghiệm",
-                              iconColor: Colors.blue,
-                              bgColor: Colors.blue.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const ExamPage()),
+                            SizedBox(height: 10.h),
+                            _buildShowcaseWrapper(
+                              showcaseCtx: context,
+                              key: _promoKey,
+                              step: 2,
+                              title: "Bảng tin nóng",
+                              description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
+                              child: _buildPromotionBanner(),
+                            ),
+                            SizedBox(height: 20.h),
+                            _buildMainFeatureSlider(),
+                            SizedBox(height: 20.h),
+                            _buildShowcaseWrapper(
+                              showcaseCtx: context,
+                              key: _gridKey,
+                              step: 3,
+                              title: "Tính năng nổi bật",
+                              description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
+                              child: GridView.count(
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1,
+                                physics: const NeverScrollableScrollPhysics(),
+                                children: [
+                                  _buildItem(
+                                    icon: AppVector.iconExam,
+                                    title: "multiple_choice".tr(ref),
+                                    iconColor: Colors.blue,
+                                    bgColor: Colors.blue.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const ExamPage()),
+                                    ),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconEssay,
+                                    title: "essay".tr(ref),
+                                    iconColor: Colors.green,
+                                    bgColor: Colors.green.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const EssayPage()),
+                                    ),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconOclock,
+                                    title: "history".tr(ref),
+                                    iconColor: Colors.orange,
+                                    bgColor: Colors.orange.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
+                                    ),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconHelp,
+                                    title: "support".tr(ref),
+                                    iconColor: Colors.purple,
+                                    bgColor: Colors.purple.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const HelpCenterPage()),
+                                    ),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconWrong,
+                                    title: "wrong_sentences".tr(ref),
+                                    iconColor: Colors.red,
+                                    bgColor: Colors.red.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                    ),
+                                  ),
+                                  _buildItem(
+                                    icon: AppVector.iconTag,
+                                    title: "bookmarks".tr(ref),
+                                    iconColor: Colors.lightBlue,
+                                    bgColor: Colors.lightBlue.withValues(alpha: 0.1),
+                                    onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            _buildItem(
-                              icon: AppVector.iconEssay,
-                              title: "Tự luận",
-                              iconColor: Colors.green,
-                              bgColor: Colors.green.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const EssayPage()),
-                              ),
+                            SizedBox(height: 20.h),
+                            _buildShowcaseWrapper(
+                              showcaseCtx: context,
+                              key: _courseTitleKey,
+                              step: 4,
+                              title: "learning_path".tr(ref),
+                              description: "learning_path_desc".tr(ref),
+                              child: _buildSectionHeader(),
                             ),
-                            _buildItem(
-                              icon: AppVector.iconOclock,
-                              title: "Lịch sử",
-                              iconColor: Colors.orange,
-                              bgColor: Colors.orange.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
-                              ),
-                            ),
-                            _buildItem(
-                              icon: AppVector.iconHelp,
-                              title: "Hỗ trợ",
-                              iconColor: Colors.purple,
-                              bgColor: Colors.purple.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const HelpCenterPage()),
-                              ),
-                            ),
-                            _buildItem(
-                              icon: AppVector.iconWrong,
-                              title: "Câu sai",
-                              iconColor: Colors.red,
-                              bgColor: Colors.red.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                // MaterialPageRoute(builder: (_) => const TotalHistoryPage()),
-                                MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                              ),
-                            ),
-                            _buildItem(
-                              icon: AppVector.iconTag,
-                              title: "Đánh dấu",
-                              iconColor: Colors.lightBlue,
-                              bgColor: Colors.lightBlue.withValues(alpha: 0.1),
-                              onTap: () => Navigator.push(
-                                context,
-                                // MaterialPageRoute(builder: (_) => const FlashcardPage()),
-                                MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                              ),
-                            ),
+                            SizedBox(height: 15.h),
+                            _buildSourceTabs(),
+                            SizedBox(height: 20.h),
+                            _buildCourseCards(),
+                            SizedBox(height: 30.h),
                           ],
                         ),
                       ),
-                      SizedBox(height: 20.h),
-                      _buildShowcaseWrapper(
-                        showcaseCtx: context,
-                        key: _courseTitleKey,
-                        step: 4,
-                        title: "Lộ trình học tập",
-                        description: "Tiếp tục học các khóa học bạn đã đăng ký theo từng trung tâm.",
-                        child: _buildSectionHeader(),
-                      ),
-                      SizedBox(height: 15.h),
-                      _buildSourceTabs(),
-                      SizedBox(height: 20.h),
-                      _buildCourseCards(),
-                      SizedBox(height: 30.h),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
             ),
           ],
         ),
@@ -455,12 +454,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                   builder: (context, ref, _) {
                     final userState = ref.watch(userProfileProvider);
                     final displayName = userState.when(
-                      data: (user) => user?.name ?? 'Người dùng',
+                      data: (user) => user?.name ?? ' Người dùng',
                       loading: () => '...',
-                      error: (_, __) => 'Người dùng',
+                      error: (_, __) => ' Người dùng',
                     );
                     return Text(
-                      'Chào, $displayName',
+                      '${'welcome'.tr(ref)}, $displayName',
                       style: TextStyle(
                         color: AppColor.textPrimary,
                         fontSize: 20.sp,
@@ -471,7 +470,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   },
                 ),
                 Text(
-                  'Bạn muốn học gì vào hôm nay? Hãy xem ở phía dưới',
+                  'home_subtitle'.tr(ref),
                   style: TextStyle(
                     color: AppColor.textSecondary,
                     fontSize: 12.sp,
@@ -645,7 +644,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          "Khóa Học Của Tôi",
+          "my_courses_title".tr(ref),
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
@@ -656,7 +655,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           onTap: () {},
           child: Row(
             children: [
-              Text("Xem Thêm", style: TextStyle(color: AppColor.buttonWarning, fontSize: 13.sp)),
+              Text("view_more".tr(ref), style: TextStyle(color: AppColor.buttonWarning, fontSize: 13.sp)),
               const Icon(Icons.arrow_forward_ios, size: 14, color: AppColor.buttonWarning),
             ],
           ),
@@ -707,7 +706,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (_displayedCourses.isEmpty) {
       return Padding(
         padding: EdgeInsets.only(top: 20.h),
-        child: const Center(child: Text("Không có dữ liệu cho mục này.")),
+        child: Center(child: Text("no_data".tr(ref))),
       );
     }
     return ListView.separated(

@@ -4,36 +4,33 @@ import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
 import 'package:client_app/presentation/pages/main_screen/home/home_container.dart';
 import 'package:client_app/presentation/pages/main_screen/my_courses/my_courses_page.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/profile_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'essay/essay_page.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
 final GlobalKey homeContainerKey = GlobalKey();
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends ConsumerState<MainScreen> {
   int _currentIndex = 0;
-  bool _isDrawerOpen = false; // Trạng thái Drawer của HomeContainer
+  bool _isDrawerOpen = false;
 
-  // Lưu trạng thái cuộn/scroll từng tab
   final PageStorageBucket _bucket = PageStorageBucket();
-
-  // Danh sách page (fragment)
   late final List<Widget> _pages;
 
   @override
   void initState() {
     super.initState();
-    // Khởi tạo _pages bên trong initState để có thể truyền callback
     _pages = <Widget>[
       HomeContainer(
         key: homeContainerKey,
@@ -50,36 +47,6 @@ class _MainScreenState extends State<MainScreen> {
     ];
   }
 
-  // Thông tin tab (tiêu đề, icon)
-  final List<_TabInfo> _tabs = const [
-    _TabInfo(
-      title: 'Trang chủ',
-      svgPath: AppVector.iconHome,
-      activeSvgPath: AppVector.iconHomeActive,
-    ),
-    _TabInfo(
-      title: 'Chuyên đề',
-      svgPath: AppVector.iconCourses,
-      activeSvgPath: AppVector.iconCoursesActive,
-    ),
-    _TabInfo(
-      title: 'Trắc nghiệm',
-      svgPath: AppVector.iconExam,
-      activeSvgPath: AppVector.iconExamActive,
-    ),
-    _TabInfo(
-      title: 'Tự luận',
-      svgPath: AppVector.iconEssay,
-      activeSvgPath: AppVector.iconEssayActive,
-    ),
-    _TabInfo(
-      title: 'Tài khoản',
-      svgPath: AppVector.iconProfile,
-      activeSvgPath: AppVector.iconProfileActive,
-    ),
-  ];
-
-  // Đóng bàn phím khi đổi tab / chạm nền
   void _dismissKeyboard() {
     final currentFocus = FocusScope.of(context);
     if (!currentFocus.hasPrimaryFocus && currentFocus.focusedChild != null) {
@@ -89,11 +56,40 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Generate tabs dynamically to support real-time translation
+    final List<_TabInfo> tabs = [
+      _TabInfo(
+        title: 'home'.tr(ref),
+        svgPath: AppVector.iconHome,
+        activeSvgPath: AppVector.iconHomeActive,
+      ),
+      _TabInfo(
+        title: 'courses'.tr(ref),
+        svgPath: AppVector.iconCourses,
+        activeSvgPath: AppVector.iconCoursesActive,
+      ),
+      _TabInfo(
+        title: 'multiple_choice'.tr(ref),
+        svgPath: AppVector.iconExam,
+        activeSvgPath: AppVector.iconExamActive,
+      ),
+      _TabInfo(
+        title: 'essay'.tr(ref),
+        svgPath: AppVector.iconEssay,
+        activeSvgPath: AppVector.iconEssayActive,
+      ),
+      _TabInfo(
+        title: 'account'.tr(ref),
+        svgPath: AppVector.iconProfile,
+        activeSvgPath: AppVector.iconProfileActive,
+      ),
+    ];
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark, // Android: icon đen
-        statusBarBrightness: Brightness.light, // iOS: icon đen
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
       child: GestureDetector(
         onTap: _dismissKeyboard,
@@ -112,7 +108,7 @@ class _MainScreenState extends State<MainScreen> {
               child: IndexedStack(index: _currentIndex, children: _pages),
             ),
             bottomNavigationBar: _isDrawerOpen
-                ? null // Ẩn BottomNavigationBar khi Drawer mở
+                ? null
                 : BottomNavigationBar(
                     backgroundColor: AppColor.inputBackgroundColor,
                     elevation: 8,
@@ -132,8 +128,8 @@ class _MainScreenState extends State<MainScreen> {
                     showUnselectedLabels: true,
                     selectedFontSize: 11,
                     unselectedFontSize: 11,
-                    items: List.generate(_tabs.length, (i) {
-                      final t = _tabs[i];
+                    items: List.generate(tabs.length, (i) {
+                      final t = tabs[i];
                       return BottomNavigationBarItem(
                         icon: SvgPicture.asset(
                           t.svgPath,
@@ -153,7 +149,7 @@ class _MainScreenState extends State<MainScreen> {
                       );
                     }),
                     onTap: (i) {
-                      if (i == 1) { // Bài học
+                      if (i == 1) {
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const ComingSoonPage()),
@@ -163,7 +159,6 @@ class _MainScreenState extends State<MainScreen> {
 
                       if (i == _currentIndex) {
                         if (i == 0 && homeContainerKey.currentState != null) {
-                          // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
                           (homeContainerKey.currentState as dynamic)
                               ?.closeDrawerIfOpen();
                         }
@@ -172,7 +167,6 @@ class _MainScreenState extends State<MainScreen> {
                       _dismissKeyboard();
 
                       if (homeContainerKey.currentState != null) {
-                        // SỬ DỤNG 'as dynamic' ĐỂ TRUY CẬP HÀM PRIVATE
                         (homeContainerKey.currentState as dynamic)
                             ?.closeDrawerIfOpen();
                       }

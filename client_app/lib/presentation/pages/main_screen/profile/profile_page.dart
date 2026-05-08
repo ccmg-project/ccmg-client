@@ -17,6 +17,8 @@ import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:client_app/core/tokens/app_radius.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:client_app/core/localization/app_translation.dart';
+import 'package:client_app/logic/localization/providers/locale_provider.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -170,7 +172,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 elevation: 0,
                 centerTitle: true,
                 title: Text(
-                  "Tài khoản",
+                  'account'.tr(ref),
                   style: AppTypography.heading1.copyWith(
                     fontSize: 25.sp,
                     color: AppColor.textPrimary,
@@ -240,7 +242,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   borderRadius: BorderRadius.circular(30.r),
                                 ),
                                 child: Text(
-                                  "Cập nhật thông tin",
+                                  'update_info'.tr(ref),
                                   style: AppTypography.buttonText.copyWith(
                                     fontSize: 16.sp,
                                     color: AppColor.gray900,
@@ -253,30 +255,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         SizedBox(height: 20.h),
                         Column(
                           children: [
-                            _buildShowcaseWrapper(
-                              key: _settingsKey,
-                              step: 2,
-                              totalSteps: 3,
-                              title: "Cài đặt chung",
-                              description: "Quản lý bảo mật, đổi mật khẩu và tùy chỉnh các thiết lập ứng dụng.",
-                              child: ProfileTile(
-                                icon: Icons.settings_rounded,
-                                title: 'Cài đặt',
-                                onTap: () {
-                                  AppNavigator.push(context, const GeneralSettingsPage());
-                                },
-                              ),
-                            ),
                             ProfileTile(
-                              icon: Icons.translate,
-                              title: 'Ngôn ngữ',
+                              icon: Icons.public,
+                              title: 'language'.tr(ref),
                               onTap: () {
                                 AppNavigator.push(context, const LanguageSettingsPage());
                               },
                             ),
                             ProfileTile(
                               icon: Icons.description,
-                              title: 'Điều khoản sử dụng',
+                              title: 'terms'.tr(ref),
                               onTap: () {
                                 AppNavigator.push(context, const TermsConditionPage());
                               },
@@ -285,18 +273,28 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               key: _helpKey,
                               step: 3,
                               totalSteps: 3,
-                              title: "Hỗ trợ 24/7",
+                              title: "customer_care".tr(ref),
                               description: "Nếu có bất kỳ thắc mắc nào, hãy liên hệ với đội ngũ CSKH để được giải đáp.",
                               child: ProfileTile(
                                 icon: Icons.headset,
-                                title: 'Chăm sóc khách hàng',
+                                title: 'customer_care'.tr(ref),
                                 onTap: () {
                                   AppNavigator.push(context, const HelpCenterPage());
                                 },
                               ),
                             ),
-                            ProfileTile(icon: Icons.group, title: 'Mời bạn bè'),
-                            ProfileTile(icon: Icons.lightbulb_rounded, title: 'Đóng góp ý kiến'),
+                            ProfileTile(
+                              icon: Icons.group, 
+                              title: 'invite_friends'.tr(ref)
+                            ),
+                            ProfileTile(
+                              icon: Icons.lightbulb_rounded, 
+                              title: 'feedback'.tr(ref)
+                            ),
+                            ProfileTile(
+                              icon: Icons.play_circle_filled_rounded, 
+                              title: 'quick_guide'.tr(ref)
+                            ),
                           ],
                         ),
                       ],

@@ -3,10 +3,13 @@ import '../datasources/auth_remote_data_source.dart';
 import '../../../../core/token_service.dart';
 import '../../../user/domain/entities/user_entity.dart';
 
+import '../datasources/social_auth_service.dart';
+
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
+  final SocialAuthService _socialAuthService;
 
-  AuthRepositoryImpl(this._remoteDataSource);
+  AuthRepositoryImpl(this._remoteDataSource, this._socialAuthService);
 
   @override
   Future<UserEntity> login(String email, String password) async {
@@ -62,6 +65,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserEntity> socialLogin(String provider, String token) async {
+    final requestData = {
+      'provider': provider,
+      'token': token,
+    };
+    final authModel = await _remoteDataSource.socialLogin(requestData);
+    await TokenService.saveTokens(
+      accessToken: authModel.tokens.accessToken,
+      refreshToken: authModel.tokens.refreshToken,
+    );
+    await TokenService.saveUserName(authModel.user.name);
+    return authModel.user;
+  }
+
+  @override
   Future<void> logout() async {
     final refreshToken = await TokenService.getRefreshToken();
     if (refreshToken != null) {
@@ -71,6 +89,7 @@ class AuthRepositoryImpl implements AuthRepository {
         // Vẫn xóa token ở local dù lỗi API
       }
     }
+    await _socialAuthService.signOut();
     await TokenService.clearTokens();
   }
 

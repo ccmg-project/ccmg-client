@@ -1,12 +1,13 @@
 import 'dart:ui';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/auth.controller.dart';
-import 'package:client_app/logic/controllers/user.controller.dart';
 import 'package:client_app/presentation/pages/auth/signin_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
 enum DrawerItem { home, flashcard, dictionary, examhistory, logout }
 
@@ -27,31 +28,18 @@ class HomeDrawer extends ConsumerStatefulWidget {
 }
 
 class _HomeDrawerState extends ConsumerState<HomeDrawer> {
-  final _userCtrl = UserController();
-  String _displayName = '';
-  bool _loading = true;
   DrawerItem _currentItem = DrawerItem.home; // Track active item
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    final name = await _userCtrl.getDisplayName();
-    if (!mounted) return;
-    setState(() {
-      _displayName = (name ?? 'Guest').trim();
-      _loading = false;
-    });
   }
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
-      await ref.read(authControllerProvider).signOut();
+      await ref.read(logoutUseCaseProvider).execute();
       if (!mounted) return;
+      ref.invalidate(userProfileProvider);
       if (context.mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const SigninPage()),
@@ -161,16 +149,24 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                           ),
                         ),
                         SizedBox(width: 18.h),
-                        Text(
-                          _loading
-                              ? 'Hi, ...'
-                              : 'Hi, ${_displayName.isEmpty ? "User" : _displayName}',
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColor.textDrawer,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final userState = ref.watch(userProfileProvider);
+                            final displayName = userState.when(
+                              data: (user) => user?.name ?? 'Guest',
+                              loading: () => '...',
+                              error: (_, __) => 'Guest',
+                            );
+                            return Text(
+                              'Hi, $displayName',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColor.textDrawer,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -185,8 +181,8 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                             _buildDrawerItem(
                               context,
                               icon: Icons.home_rounded,
-                              title: "Trang chủ",
-                              subtitle: "Trang chính",
+                              title: "home".tr(ref),
+                              subtitle: "home".tr(ref),
                               gradient: [Colors.greenAccent, Colors.teal],
                               onTap: () {
                                 widget.onItemSelected(DrawerItem.home);
@@ -197,8 +193,8 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                             _buildDrawerItem(
                               context,
                               icon: Icons.style_rounded,
-                              title: "Flashcard",
-                              subtitle: "Ôn tập nhanh",
+                              title: "flashcard".tr(ref),
+                              subtitle: "flashcard".tr(ref),
                               gradient: [
                                 Colors.lightBlueAccent,
                                 Colors.blueAccent,
@@ -216,8 +212,8 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                             _buildDrawerItem(
                               context,
                               icon: Icons.menu_book_rounded,
-                              title: "Từ điển BĐS",
-                              subtitle: "Thuật ngữ quan trọng",
+                              title: "dictionary".tr(ref),
+                              subtitle: "dictionary".tr(ref),
                               gradient: [Colors.greenAccent, Colors.teal],
                               onTap: () {
                                 // widget.onItemSelected(DrawerItem.dictionary);
@@ -232,8 +228,8 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                             _buildDrawerItem(
                               context,
                               icon: Icons.style_rounded,
-                              title: "Lịch sử làm bài",
-                              subtitle: "Ôn tập nhanh",
+                              title: "exam_history".tr(ref),
+                              subtitle: "exam_history".tr(ref),
                               gradient: [
                                 Colors.lightBlueAccent,
                                 Colors.blueAccent,
@@ -276,7 +272,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                                   const Icon(Icons.logout, color: Colors.red),
                                   SizedBox(width: 10.w),
                                   Text(
-                                    "Đăng xuất",
+                                    "logout".tr(ref),
                                     style: TextStyle(
                                       fontSize: 15.sp,
                                       color: Colors.red,
@@ -290,7 +286,7 @@ class _HomeDrawerState extends ConsumerState<HomeDrawer> {
                         ),
                         SizedBox(height: 30.h),
                         Text(
-                          "Phiên bản 1.0.0",
+                          "${'version'.tr(ref)} 1.0.0",
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: Colors.grey.shade400,

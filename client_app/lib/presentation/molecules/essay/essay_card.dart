@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:client_app/logic/essay/domain/entities/essay_entity.dart';
 import 'package:client_app/core/routes/app_routes.dart';
+import 'package:client_app/logic/essay/providers/essay_provider.dart';
+import 'package:client_app/core/localization/app_translation.dart';
 
-class EssayCard extends StatelessWidget {
-  final List<EssayPrompt> list;
+class EssayCard extends ConsumerWidget {
   final int index;
 
   const EssayCard({
     super.key,
-    required this.list,
     required this.index,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(essayProvider).filteredList;
+    if (index >= list.length) return const SizedBox.shrink();
+    
     final item = list[index];
     final displayIndex = index + 1;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColor.surface,
         borderRadius: BorderRadius.circular(15.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: AppColor.gray900.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -36,7 +41,6 @@ class EssayCard extends StatelessWidget {
           context,
           RouteName.essayDetail,
           arguments: {
-            'essayList': list,
             'initialIndex': index,
           },
         ),
@@ -47,36 +51,49 @@ class EssayCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 4.h,
-                    ),
+                    width: 32.w,
+                    height: 32.w,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColor.buttonprimaryCol.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(6.r),
+                      color: AppColor.examCircleBlueGray,
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Text(
-                      "Câu $displayIndex",
-                      style: TextStyle(
-                        color: AppColor.buttonprimaryCol,
+                      "$displayIndex",
+                      style: AppTypography.bodyMd.copyWith(
+                        color: AppColor.gray800,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12.sp,
                       ),
                     ),
                   ),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      item.category,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: AppColor.textpriCol.withOpacity(0.7),
-                        fontWeight: FontWeight.w600,
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 6.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: item.category == EssayCategory.basic 
+                          ? AppColor.categoryBasicBackground 
+                          : AppColor.categoryProfessionalBackground,
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(
+                        color: item.category == EssayCategory.basic 
+                            ? AppColor.categoryBasicBorder 
+                            : AppColor.categoryProfessionalBorder,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    ),
+                    child: Text(
+                      item.category == EssayCategory.basic ? "basic".tr(ref).toUpperCase() : "professional".tr(ref).toUpperCase(),
+                      style: AppTypography.bodySm.copyWith(
+                        color: item.category == EssayCategory.basic 
+                            ? AppColor.categoryBasicText 
+                            : AppColor.categoryProfessionalText,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                 ],
@@ -86,8 +103,7 @@ class EssayCard extends StatelessWidget {
                 item.content,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15.sp,
+                style: AppTypography.bodyMd.copyWith(
                   color: AppColor.textpriCol,
                   height: 1.4,
                   fontWeight: FontWeight.w500,

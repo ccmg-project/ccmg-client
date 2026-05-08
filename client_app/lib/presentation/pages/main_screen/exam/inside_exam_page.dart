@@ -1,46 +1,51 @@
-import 'package:client_app/presentation/pages/main_screen/exam/total_exam_page.dart';
+import 'dart:async';
+import 'package:client_app/core/tokens/app_color.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/routes/app_routes.dart';
+import 'package:client_app/core/routes/app_navigator.dart';
+import 'package:client_app/logic/exam/domain/entities/exam.entity.dart';
+import 'package:client_app/logic/exam/domain/entities/listquestion.entity.dart';
+import 'package:client_app/logic/exam/providers/exam_provider.dart';
+import 'package:client_app/presentation/molecules/exam/answer_option_button.dart';
+import 'package:client_app/presentation/molecules/exam/timer_countdown.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:flutter/material.dart';
-import 'package:client_app/logic/controllers/exam.controller.dart';
-import 'package:client_app/logic/models/exam.model.dart';
-import 'package:client_app/logic/models/listquestion.model.dart';
-import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class InsideExamPage extends StatefulWidget {
-  final String courseId;
+class InsideExamPage extends ConsumerStatefulWidget {
   final String examId;
+  final String examName;
+  final int examDuration;
+  final int numberOfQuestions;
+  final int? passScore;
 
   const InsideExamPage({
     super.key,
-    required this.courseId,
     required this.examId,
+    required this.examName,
+    required this.examDuration,
+    required this.numberOfQuestions,
+    this.passScore,
   });
 
   @override
-  State<InsideExamPage> createState() => _InsideExamPageState();
+  ConsumerState<InsideExamPage> createState() => _InsideExamPageState();
 }
 
-class _InsideExamPageState extends State<InsideExamPage> {
-  final ExamController _examController = ExamController();
-
+class _InsideExamPageState extends ConsumerState<InsideExamPage> {
   int _currentQuestionIndex = 0;
-  Map<String, String?> _userAnswers = {};
-  Set<String> _bookmarkedQuestions = {}; 
+  final Map<String, String?> _userAnswers = {};
+  final Set<String> _bookmarkedQuestions = {};
 
   List<ListQuestion> _questions = [];
-  Exam? _examDetails;
   bool _isLoading = true;
 
   Timer? _timer;
   int _remainingSeconds = 0;
   late DateTime _startTime;
 
-  final PageController _pageController = PageController(); // lướt trang
-
-  static const Color primaryNavy = Color(0xFF1E3365); 
-  static const Color backgroundLight = Color(0xFFF4F6F9); 
-  static const Color bookmarkYellow = Color(0xFFF59E0B); 
-  static const Color circleBlueGray = Color(0xFFD0DEE8); // Màu xanh lơ nhạt
+  final PageController _pageController = PageController();
 
   @override
   void initState() {
@@ -51,23 +56,19 @@ class _InsideExamPageState extends State<InsideExamPage> {
 
   Future<void> _loadInitialData() async {
     try {
-      final exam = await _examController.getExamDetails(
-        courseId: widget.courseId,
-        examId: widget.examId,
-      );
-      if (exam == null || exam.questions.isEmpty) {
-        setState(() => _isLoading = false);
-        return;
+      final exam = await ref.read(examByIdProvider(widget.examId).future);
+      
+      final allQuestions = await ref.read(questionsByCategoryProvider(exam.category).future);
+      
+      final List<ListQuestion> examQuestions = [];
+      for (var qId in exam.questions.keys) {
+        final q = allQuestions.where((element) => element.id == qId).firstOrNull;
+        if (q != null) examQuestions.add(q);
       }
-      final questionIds = exam.questions.keys.toList();
-      final allQuestions = await _examController.getQuestionsByIds(
-        courseId: widget.courseId,
-        questionIds: questionIds,
-      );
+
       if (!mounted) return;
       setState(() {
-        _examDetails = exam;
-        _questions = allQuestions;
+        _questions = examQuestions;
         _remainingSeconds = exam.durationSeconds;
         _isLoading = false;
       });
@@ -89,7 +90,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
     });
   }
 
-  void _autoSubmitExam() {
+  void _autoSubmitExam() async {
     int correctCount = 0;
     for (var q in _questions) {
       final selectedIdx = _userAnswers[q.id];
@@ -98,56 +99,63 @@ class _InsideExamPageState extends State<InsideExamPage> {
       }
     }
     final int secondsSpent = DateTime.now().difference(_startTime).inSeconds;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TotalExamPage(
-          courseId: widget.courseId,
-          examId: widget.examId,
-          examName: _examDetails?.name ?? "Kết quả",
-          totalQuestions: _questions.length,
-          correctAnswers: correctCount,
-          durationMinutes: _examDetails?.durationSeconds ?? 0,
-          userAnswers: _userAnswers.cast<String, String>(),
-          actualTimeSaved: secondsSpent,
-        ),
-      ),
-    );
-  }
 
-  String _formatTime(int totalSeconds) {
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    if (!mounted) return;
+    
+    AppNavigator.pushReplacementNamed(
+      context,
+      RouteName.totalExam,
+      arguments: {
+        'examId': widget.examId,
+        'examName': widget.examName,
+        'totalQuestions': _questions.length,
+        'correctAnswers': correctCount,
+        'durationMinutes': widget.examDuration,
+        'userAnswers': _userAnswers.cast<String, String?>(),
+        'actualTimeSaved': secondsSpent,
+      },
+    );
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _pageController.dispose(); // lướt trang
+    _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator(color: primaryNavy)));
+      return const Scaffold(body: Center(child: CircularProgressIndicator(color: AppColor.examPrimaryNavy)));
+    }
+
+    if (_questions.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.examName)),
+        body: const Center(child: Text("Không tìm thấy câu hỏi cho đề thi này")),
+      );
     }
 
     final currentQuestion = _questions[_currentQuestionIndex];
-    // final selectedIdx = _userAnswers[currentQuestion.id];
     final isCurrentBookmarked = _bookmarkedQuestions.contains(currentQuestion.id);
 
     return Scaffold(
-      backgroundColor: backgroundLight,
+      backgroundColor: const Color(0xFFF4F6F9),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 24),
+          icon: const Icon(Icons.arrow_back, color: AppColor.textPrimary, size: 24),
           onPressed: () => showBackModalExam(context),
         ),
-        title: const Text("Làm bài kiểm tra", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text(
+          "Làm bài kiểm tra",
+          style: AppTypography.heading4.copyWith(
+            color: AppColor.textPrimary,
+            fontSize: 18.sp,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -160,80 +168,40 @@ class _InsideExamPageState extends State<InsideExamPage> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.access_time, size: 22, color: Colors.black87),
-                const SizedBox(width: 6),
-                Text(
-                  _formatTime(_remainingSeconds),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87),
+                TimerCountdown(
+                  remainingSeconds: _remainingSeconds,
+                  color: AppColor.examPrimaryNavy,
                 ),
                 const SizedBox(width: 12),
-                Container(width: 1, height: 16, color: Colors.grey.shade400),
+                Container(width: 1, height: 16.h, color: AppColor.gray400),
                 const SizedBox(width: 12),
                 Text(
                   "${_userAnswers.length} / ${_questions.length} câu",
-                  style: const TextStyle(color: Colors.black54, fontSize: 15),
+                  style: AppTypography.caption.copyWith(color: AppColor.textSecondary, fontSize: 15.sp),
                 ),
                 const Spacer(),
                 ElevatedButton(
                   onPressed: () => showSuccessModalExam(context, onConfirm: _autoSubmitExam),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryNavy,
+                    backgroundColor: AppColor.examPrimaryNavy,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                   ),
-                  child: const Text("Nộp bài", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  child: Text(
+                    "Nộp bài",
+                    style: AppTypography.buttonText.copyWith(fontSize: 15.sp),
+                  ),
                 ),
               ],
             ),
           ),
-      //     Expanded(
-      //       child: SingleChildScrollView(
-      //         padding: const EdgeInsets.all(20),
-      //         child: Column(
-      //           crossAxisAlignment: CrossAxisAlignment.start,
-      //           children: [
-      //             Text(
-      //               "Câu hỏi ${_currentQuestionIndex + 1}:",
-      //               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryNavy),
-      //             ),
-      //             const SizedBox(height: 16),
-      //             Container(
-      //               width: double.infinity,
-      //               padding: const EdgeInsets.all(20),
-      //               decoration: BoxDecoration(
-      //                 color: Colors.white,
-      //                 borderRadius: BorderRadius.circular(16),
-      //               ),
-      //               child: Text(
-      //                 currentQuestion.content,
-      //                 style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
-      //               ),
-      //             ),
-      //             const SizedBox(height: 24),
-      //             ...List.generate(currentQuestion.answers.length, (index) {
-      //               final label = String.fromCharCode(65 + index);
-      //               return _answerUI(
-      //                 index.toString(),
-      //                 label,
-      //                 currentQuestion.answers[index],
-      //                 selectedIdx,
-      //                 currentQuestion.id,
-      //               );
-      //             }),
-      //           ],
-      //         ),
-      //       ),
-      //     ),
-      //   ],
-      // ),
           Expanded(
             child: PageView.builder(
               controller: _pageController,
               itemCount: _questions.length,
               onPageChanged: (index) {
-                // Cập nhật lại thanh điều hướng (Next/Prev) và trạng thái Bookmark khi vuốt trang
                 setState(() {
                   _currentQuestionIndex = index;
                 });
@@ -248,8 +216,11 @@ class _InsideExamPageState extends State<InsideExamPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Câu hỏi ${index + 1}:", // Sử dụng biến index của PageView
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryNavy),
+                        "Câu hỏi ${index + 1}:",
+                        style: AppTypography.heading4.copyWith(
+                          fontSize: 18.sp,
+                          color: AppColor.examPrimaryNavy,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Container(
@@ -267,12 +238,19 @@ class _InsideExamPageState extends State<InsideExamPage> {
                       const SizedBox(height: 24),
                       ...List.generate(question.answers.length, (ansIndex) {
                         final label = String.fromCharCode(65 + ansIndex);
-                        return _answerUI(
-                          ansIndex.toString(),
-                          label,
-                          question.answers[ansIndex],
-                          selectedAnsIdx, // Dùng biến cục bộ trong PageView
-                          question.id,
+                        return AnswerOptionButton(
+                          label: label,
+                          content: question.answers[ansIndex],
+                          status: selectedAnsIdx == ansIndex.toString()
+                              ? AnswerStatus.selected
+                              : AnswerStatus.unselected,
+                          onTap: () => setState(() {
+                            if (selectedAnsIdx == ansIndex.toString()) {
+                              _userAnswers.remove(question.id);
+                            } else {
+                              _userAnswers[question.id] = ansIndex.toString();
+                            }
+                          }),
                         );
                       }),
                     ],
@@ -293,9 +271,7 @@ class _InsideExamPageState extends State<InsideExamPage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // --- NÚT PREV ---
               InkWell(
-                // onTap: _currentQuestionIndex > 0 ? () => setState(() => _currentQuestionIndex--) : null,
                 onTap: _currentQuestionIndex > 0 ? () {
                   _pageController.previousPage(
                     duration: const Duration(milliseconds: 300),
@@ -306,26 +282,29 @@ class _InsideExamPageState extends State<InsideExamPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: _currentQuestionIndex > 0 ? circleBlueGray : Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(12),
+                    color: _currentQuestionIndex > 0 ? AppColor.examCircleBlueGray : AppColor.gray100,
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.arrow_back_ios_new_rounded, color: _currentQuestionIndex > 0 ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16),
-                      const SizedBox(width: 6),
-                      Text("Prev", style: TextStyle(color: _currentQuestionIndex > 0 ? const Color(0xFF1E293B) : Colors.grey.shade400, fontWeight: FontWeight.bold, fontSize: 15)),
+                      Icon(Icons.arrow_back_ios_new_rounded, color: _currentQuestionIndex > 0 ? AppColor.examPrimaryNavy : AppColor.gray400, size: 16.sp),
+                      SizedBox(width: 6.w),
+                      Text(
+                        "Prev",
+                        style: AppTypography.heading4.copyWith(
+                          color: _currentQuestionIndex > 0 ? AppColor.examPrimaryNavy : AppColor.gray400,
+                          fontSize: 15.sp,
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-
               Row(
                 children: [
-                  // Nút List
                   _circleNavButton(
                     Icons.list_rounded,
-                        () {
-                      // Giữ nguyên logic mở Bottom Sheet
+                    () {
                       showListAnswerBottomSheet(
                         context,
                         questions: _questions,
@@ -333,7 +312,6 @@ class _InsideExamPageState extends State<InsideExamPage> {
                         currentQuestionIndex: _currentQuestionIndex,
                         bookmarkedQuestions: _bookmarkedQuestions,
                         onJumpToQuestion: (index) {
-                          // setState(() => _currentQuestionIndex = index);
                           _pageController.jumpToPage(index);
                         },
                         onToggleBookmark: (qId) {
@@ -348,17 +326,11 @@ class _InsideExamPageState extends State<InsideExamPage> {
                         isReview: false,
                       );
                     },
-                    // Nếu hàm _circleNavButton hỗ trợ đổi màu, truyền màu vào đây
-                    // Ví dụ: color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : circleBlueGray,
                   ),
-
                   const SizedBox(width: 12),
-
-                  // Bookmark
                   GestureDetector(
                     onTap: () {
                       setState(() {
-                        // currentQuestion.id là ID của câu hỏi hiện tại bạn đang xem
                         if (isCurrentBookmarked) {
                           _bookmarkedQuestions.remove(currentQuestion.id);
                         } else {
@@ -370,24 +342,19 @@ class _InsideExamPageState extends State<InsideExamPage> {
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        // Đổi màu nền khi được bookmark
-                        color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : circleBlueGray,
-                        borderRadius: BorderRadius.circular(12),
+                        color: isCurrentBookmarked ? const Color(0xFFFEF3C7) : AppColor.examCircleBlueGray,
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Icon(
-                        // Đổi Icon từ rỗng sang đầy khi được bookmark
                         isCurrentBookmarked ? Icons.bookmark : Icons.bookmark_border_rounded,
-                        color: isCurrentBookmarked ? bookmarkYellow : const Color(0xFF1E293B),
-                        size: 24,
+                        color: isCurrentBookmarked ? AppColor.examBookmarkYellow : AppColor.examPrimaryNavy,
+                        size: 24.sp,
                       ),
                     ),
                   ),
                 ],
               ),
-              
-              // --- NÚT NEXT ---
               InkWell(
-                // onTap: _currentQuestionIndex < _questions.length - 1 ? () => setState(() => _currentQuestionIndex++) : null,
                 onTap: _currentQuestionIndex < _questions.length - 1 ? () {
                   _pageController.nextPage(
                     duration: const Duration(milliseconds: 300),
@@ -398,14 +365,20 @@ class _InsideExamPageState extends State<InsideExamPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: _currentQuestionIndex < _questions.length - 1 ? circleBlueGray : Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(12),
+                    color: _currentQuestionIndex < _questions.length - 1 ? AppColor.examCircleBlueGray : AppColor.gray100,
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Row(
                     children: [
-                      Text("Next", style: TextStyle(color: _currentQuestionIndex < _questions.length - 1 ? const Color(0xFF1E293B) : Colors.grey.shade400, fontWeight: FontWeight.bold, fontSize: 15)),
-                      const SizedBox(width: 6),
-                      Icon(Icons.arrow_forward_ios_rounded, color: _currentQuestionIndex < _questions.length - 1 ? const Color(0xFF1E293B) : Colors.grey.shade400, size: 16),
+                      Text(
+                        "Next",
+                        style: AppTypography.heading4.copyWith(
+                          color: _currentQuestionIndex < _questions.length - 1 ? AppColor.examPrimaryNavy : AppColor.gray400,
+                          fontSize: 15.sp,
+                        ),
+                      ),
+                      SizedBox(width: 6.w),
+                      Icon(Icons.arrow_forward_ios_rounded, color: _currentQuestionIndex < _questions.length - 1 ? AppColor.examPrimaryNavy : AppColor.gray400, size: 16.sp),
                     ],
                   ),
                 ),
@@ -421,59 +394,12 @@ class _InsideExamPageState extends State<InsideExamPage> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 46, height: 46,
+        width: 46.w, height: 46.w,
         decoration: BoxDecoration(
-          color: circleBlueGray, 
-          borderRadius: BorderRadius.circular(12), 
+          color: AppColor.examCircleBlueGray,
+          borderRadius: BorderRadius.circular(12.r),
         ),
-        child: Icon(icon, color: const Color(0xFF1E293B), size: 24),
-      ),
-    );
-  }
-
-  Widget _answerUI(String indexKey, String label, String text, String? selectedIdx, String qid) {
-    final isSelected = selectedIdx == indexKey;
-    return GestureDetector(
-      onTap: () => setState(() => _userAnswers[qid] = isSelected ? null : indexKey),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? primaryNavy : Colors.grey.shade300,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(
-                color: isSelected ? primaryNavy : circleBlueGray,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : const Color(0xFF1E293B),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                text,
-                style: const TextStyle(fontSize: 15, color: Colors.black87),
-              ),
-            ),
-          ],
-        ),
+        child: Icon(icon, color: AppColor.examPrimaryNavy, size: 24.sp),
       ),
     );
   }

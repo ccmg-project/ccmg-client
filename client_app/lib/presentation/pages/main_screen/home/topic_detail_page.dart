@@ -1,6 +1,6 @@
 // TopicDetailPage.dart
-import 'package:client_app/logic/controllers/course.controller.dart';
-import 'package:client_app/logic/models/topic.model.dart';
+import 'package:client_app/logic/course/course_legacy_controller.dart';
+import 'package:client_app/logic/course/domain/entities/topic.entity.dart';
 import 'package:flutter/material.dart';
 
 class TopicDetailPage extends StatefulWidget {
@@ -43,7 +43,7 @@ class _TopicDetailPageState extends State<TopicDetailPage> {
         if (topic != null) {
           // CHUYỂN ĐỔI: Chuyển Map thành List<MapEntry> để dễ dàng lặp qua
           setState(() {
-            _docEntries = topic.doc.entries.toList();
+            _docEntries = topic.data.entries.toList();
             _isLoading = false;
           });
         } else {

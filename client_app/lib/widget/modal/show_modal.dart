@@ -8,9 +8,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
-import '../../logic/models/dictionary.model.dart';
-import '../../logic/models/listquestion.model.dart';
-import '../smarttexr.dart';
+import '../../logic/dictionary/domain/entities/dictionary_entity.dart';
+import '../../logic/exam/domain/entities/listquestion.entity.dart';
+import '../smarttext.dart';
 import '../youtube_video_section.dart';
 
 Future<void> showSuccessDialog(
@@ -593,7 +593,7 @@ Future<void> showExplanationModal(
   BuildContext context,
   String explanation, {
   String? youtubeUrl,
-  List<DictionaryTerm> dictionary = const [],
+  List<DictionaryEntity> dictionary = const [],
 }) async {
   await showDialog(
     context: context,
@@ -644,7 +644,7 @@ Future<void> showExplanationModal(
   );
 }
 
-void showTermDetailModal(BuildContext context, DictionaryTerm term) {
+void showTermDetailModal(BuildContext context, DictionaryEntity term) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,

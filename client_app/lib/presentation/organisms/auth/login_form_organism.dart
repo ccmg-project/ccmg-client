@@ -7,6 +7,7 @@ import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/core/tokens/app_typography.dart';
 import 'package:client_app/core/tokens/app_radius.dart';
 import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/presentation/molecules/auth/custom_text_field.dart';
 import 'package:client_app/presentation/molecules/auth/social_button.dart';
@@ -50,11 +51,44 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
       );
 
       if (!mounted) return;
+      ref.invalidate(userProfileProvider);
       AppNavigator.pushAndRemoveUtil(context, const MainScreen());
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _onSocialLogin(String provider) async {
+    setState(() => _loading = true);
+    try {
+      final socialAuthService = ref.read(socialAuthServiceProvider);
+      String? token;
+      
+      if (provider == 'google') {
+        token = await socialAuthService.signInWithGoogle();
+      } else if (provider == 'facebook') {
+        token = await socialAuthService.signInWithFacebook();
+      }
+
+      if (token != null) {
+        final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
+        await socialLoginUseCase.execute(provider, token);
+        
+        if (!mounted) return;
+        ref.invalidate(userProfileProvider);
+        AppNavigator.pushAndRemoveUtil(context, const MainScreen());
+      } else {
+        throw Exception('Không lấy được mã xác thực từ $provider');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi đăng nhập social: $e')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -183,7 +217,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                   child: SocialButton(
                     label: "Google",
                     iconPath: AppIcons.googleIcon,
-                    onTap: () {},
+                    onTap: () => _onSocialLogin('google'),
                   ),
                 ),
                 SizedBox(width: 16.w),
@@ -192,7 +226,7 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                     label: "Facebook",
                     iconData: Icons.facebook,
                     iconColor: const Color(0xFF1877F2),
-                    onTap: () {},
+                    onTap: () => _onSocialLogin('facebook'),
                   ),
                 ),
               ],

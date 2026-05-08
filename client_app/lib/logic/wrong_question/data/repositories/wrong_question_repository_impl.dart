@@ -9,26 +9,21 @@ class WrongQuestionRepositoryImpl implements IWrongQuestionRepository {
 
   @override
   Future<int> getTotalWrongQuestionsCount() async {
-    final histories = await remoteDataSource.getMyHistories();
-    int totalWrong = 0;
-    for (var h in histories) {
-      totalWrong += h.wrongCount;
-    }
-    return totalWrong;
+    return await remoteDataSource.getMyStatistics();
   }
 
   @override
-  Future<List<WrongQuestionEntity>> getAllWrongQuestionsToReview() async {
-    final histories = await remoteDataSource.getMyHistories();
-    List<WrongQuestionEntity> allWrongQuestions = [];
+  Future<List<WrongQuestionEntity>> getAllWrongQuestionsToReview({int page = 1, int limit = 50}) async {
+    return await remoteDataSource.getMyWrongQuestions(page: page, limit: limit);
+  }
 
-    // Gọi detail để gom tất cả câu sai của mọi bài thi
-    for (var h in histories) {
-      if (h.wrongCount > 0) {
-        final wrongs = await remoteDataSource.getWrongQuestionsFromHistory(h.id);
-        allWrongQuestions.addAll(wrongs);
-      }
-    }
-    return allWrongQuestions;
+  @override
+  Future<bool> submitRetry(String wrongQuestionId, String chosenOption) async {
+    return await remoteDataSource.submitRetry(wrongQuestionId, chosenOption);
+  }
+
+  @override
+  Future<void> clearAll() async {
+    await remoteDataSource.clearAll();
   }
 }

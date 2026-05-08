@@ -16,5 +16,13 @@ final getTotalWrongCountProvider = FutureProvider.autoDispose<int>((ref) async {
 
 final getAllWrongQuestionsProvider = FutureProvider.autoDispose<List<WrongQuestionEntity>>((ref) async {
   final useCase = GetAllWrongQuestionsUseCase(ref.watch(wrongQuestionRepoProvider));
-  return await useCase.call();
+  return await useCase.call(page: 1, limit: 50);
+});
+
+final submitWrongQuestionProvider = Provider((ref) {
+  return SubmitWrongQuestionRetryUseCase(ref.watch(wrongQuestionRepoProvider));
+});
+
+final clearAllWrongQuestionsProvider = Provider((ref) {
+  return ClearAllWrongQuestionsUseCase(ref.watch(wrongQuestionRepoProvider));
 });

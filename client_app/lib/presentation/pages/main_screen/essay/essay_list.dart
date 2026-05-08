@@ -6,6 +6,7 @@ import '../../../../core/tokens/app_typography.dart';
 import '../../../../logic/essay/providers/essay_provider.dart';
 import '../../../../presentation/molecules/app_searchbar.dart';
 import '../../../../logic/essay/domain/entities/essay_entity.dart';
+import '../../../../core/localization/app_translation.dart';
 
 class EssayListSheet extends ConsumerWidget {
   const EssayListSheet({super.key});
@@ -42,14 +43,14 @@ class EssayListSheet extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  "Danh sách: ${essayState.currentCategory == "CO_SO" ? "Kiến thức cơ sở" : "Kiến thức chuyên môn"}",
+                  "${"list".tr(ref)}: ${essayState.currentCategory == EssayCategory.basic ? "basic".tr(ref).toUpperCase() : "professional".tr(ref)}",
                   style: AppTypography.heading1,
                 ),
                 const SizedBox(height: 16),
 
                 AppSearchBar(
                   value: "", // Sheet này search trực tiếp không cần controller nội bộ phức tạp
-                  placeholder: "Tìm kiếm nội dung hoặc từ khóa...",
+                  placeholder: "search_hint".tr(ref),
                   fillColor: AppColor.gray100,
                   borderRadius: AppRadius.md,
                   border: Border.all(color: Colors.transparent),
@@ -67,7 +68,7 @@ class EssayListSheet extends ConsumerWidget {
             child: essayState.isLoading
                 ? const Center(child: CircularProgressIndicator(color: AppColor.brandPrimary))
                 : essayState.filteredList.isEmpty
-                ? const Center(child: Text("Không tìm thấy bài viết nào"))
+                ? Center(child: Text("Không tìm thấy bài viết nào", style: AppTypography.bodyMd.copyWith(color: AppColor.gray500)))
                 : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: essayState.filteredList.length,

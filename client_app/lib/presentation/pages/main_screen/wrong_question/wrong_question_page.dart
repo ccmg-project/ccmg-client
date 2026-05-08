@@ -22,7 +22,7 @@ class WrongQuestionPage extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text("Ngân hàng câu sai", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18.sp)),
+        title: Text("Ngân hàng câu sai", style: TextStyle(color: AppColor.textPrimary, fontWeight: FontWeight.bold, fontSize: 18.sp)),
         // actions: [
         //   IconButton(icon: const Icon(Icons.more_horiz, color: Colors.black), onPressed: () {}),
         //   IconButton(icon: const Icon(Icons.close, color: Colors.black), onPressed: () => Navigator.pop(context)),
@@ -44,7 +44,7 @@ class WrongQuestionPage extends ConsumerWidget {
                   padding: EdgeInsets.all(20.w),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF283B5E), Color(0xFF356999)],
+                      colors: [AppColor.brandPrimary, AppColor.buttonPrimary],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -74,12 +74,34 @@ class WrongQuestionPage extends ConsumerWidget {
                   children: [
                     Text("Gợi ý ôn tập", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text("Xác nhận"),
+                            content: const Text("Bạn có chắc chắn muốn xóa toàn bộ câu sai?"),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Hủy")),
+                              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Xóa", style: TextStyle(color: Colors.red))),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) {
+                          try {
+                            final usecase = ref.read(clearAllWrongQuestionsProvider);
+                            await usecase.call();
+                            ref.invalidate(getTotalWrongCountProvider);
+                            ref.invalidate(getAllWrongQuestionsProvider);
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+                          }
+                        }
+                      },
                       child: Row(
                         children: [
-                          const Icon(Icons.delete_outline, color: Colors.red, size: 18),
+                          Icon(Icons.delete_outline, color: AppColor.statusErrorFill, size: 18.sp),
                           SizedBox(width: 4.w),
-                          Text("Xóa tất cả", style: TextStyle(color: Colors.red, fontSize: 14.sp)),
+                          Text("Xóa tất cả", style: TextStyle(color: AppColor.statusErrorFill, fontSize: 14.sp)),
                         ],
                       ),
                     ),
@@ -97,8 +119,8 @@ class WrongQuestionPage extends ConsumerWidget {
                     children: [
                       Container(
                         padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(color: const Color(0xFFEEF2F6), borderRadius: BorderRadius.circular(12.r)),
-                        child: const Icon(Icons.play_circle_outline, color: Color(0xFF3B5B88)),
+                        decoration: BoxDecoration(color: AppColor.backgroundSecondary, borderRadius: BorderRadius.circular(12.r)),
+                        child: const Icon(Icons.play_circle_outline, color: AppColor.buttonPrimary),
                       ),
                       SizedBox(width: 12.w),
                       Expanded(
@@ -108,7 +130,7 @@ class WrongQuestionPage extends ConsumerWidget {
                             Text("Luyện tập ngay", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
                             SizedBox(height: 4.h),
                             Text("Ôn lại toàn bộ các câu sai trong ngân hàng. Làm đúng sẽ tự động xóa khỏi danh sách.",
-                                style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
+                                style: TextStyle(color: AppColor.textSecondary, fontSize: 12.sp)),
                           ],
                         ),
                       )
@@ -125,7 +147,7 @@ class WrongQuestionPage extends ConsumerWidget {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => const WrongQuestionReviewPage()));
                     } : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF282F45),
+                      backgroundColor: AppColor.brandPrimary,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                     ),
                     child: Text("Bắt đầu ôn tập", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),

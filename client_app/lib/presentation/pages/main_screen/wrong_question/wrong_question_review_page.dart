@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../logic/wrong_question/providers/wrong_question_provider.dart';
+import '../../../../core/tokens/app_color.dart';
 
 class WrongQuestionReviewPage extends ConsumerStatefulWidget {
   const WrongQuestionReviewPage({super.key});
@@ -13,6 +14,8 @@ class WrongQuestionReviewPage extends ConsumerStatefulWidget {
 class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPage> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+  int? _selectedOptionIndex;
+  bool _isAnswerChecked = false;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
         }
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF4F6F9),
+          backgroundColor: AppColor.appBackground,
           appBar: AppBar(
             backgroundColor: Colors.white,
             elevation: 0,
@@ -38,20 +41,16 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
             ),
             title: Column(
               children: [
-                Text("Luyện Câu Sai", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18.sp)),
-                Text("CÂU HỎI ${_currentIndex + 1}/${questions.length}", style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
+                Text("Luyện Câu Sai", style: TextStyle(color: AppColor.textPrimary, fontWeight: FontWeight.bold, fontSize: 18.sp)),
+                Text("CÂU HỎI ${_currentIndex + 1}/${questions.length}", style: TextStyle(color: AppColor.textSecondary, fontSize: 12.sp)),
               ],
             ),
-            actions: [
-              IconButton(icon: const Icon(Icons.more_horiz, color: Colors.black), onPressed: () {}),
-              IconButton(icon: const Icon(Icons.close, color: Colors.black), onPressed: () => Navigator.pop(context)),
-            ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(2.0),
               child: LinearProgressIndicator(
                 value: (_currentIndex + 1) / questions.length,
-                backgroundColor: Colors.grey.shade200,
-                color: const Color(0xFF5A81CE),
+                backgroundColor: AppColor.border,
+                color: AppColor.buttonPrimary,
               ),
             ),
           ),
@@ -61,7 +60,11 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
                 child: PageView.builder(
                   controller: _pageController,
                   physics: const NeverScrollableScrollPhysics(), // Cấm vuốt tay, bắt bấm nút
-                  onPageChanged: (idx) => setState(() => _currentIndex = idx),
+                  onPageChanged: (idx) => setState(() {
+                    _currentIndex = idx;
+                    _selectedOptionIndex = null;
+                    _isAnswerChecked = false;
+                  }),
                   itemCount: questions.length,
                   itemBuilder: (context, index) {
                     final q = questions[index];
@@ -70,7 +73,7 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Câu hỏi ${_currentIndex + 1}:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF282F45))),
+                          Text("Câu hỏi ${_currentIndex + 1}:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: AppColor.textPrimary)),
                           SizedBox(height: 12.h),
                           // Card Câu hỏi
                           Container(
@@ -79,23 +82,21 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(q.content, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, height: 1.4)),
+                                Text(q.content, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, height: 1.4, color: AppColor.textPrimary)),
                                 SizedBox(height: 16.h),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: ElevatedButton.icon(
-                                    onPressed: () {
-                                      // TODO: Hiển thị dialog/bottom sheet giải thích
-                                    },
-                                    icon: const Icon(Icons.lightbulb_outline, size: 16, color: Color(0xFF356999)),
-                                    label: Text("Giải thích", style: TextStyle(color: const Color(0xFF356999), fontSize: 13.sp)),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFFE6F0F9),
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+                                if (_isAnswerChecked && q.explanation != null && q.explanation!.isNotEmpty)
+                                  Container(
+                                    padding: EdgeInsets.all(12.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColor.examExplanationBg,
+                                      border: Border.all(color: AppColor.examExplanationBorder),
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    child: Text(
+                                      "Giải thích: ${q.explanation}",
+                                      style: TextStyle(color: AppColor.textPrimary, fontSize: 14.sp),
                                     ),
                                   ),
-                                )
                               ],
                             ),
                           ),
@@ -103,39 +104,53 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
                           // Danh sách đáp án
                           ...List.generate(q.options.length, (optIdx) {
                             final isCorrect = (optIdx == q.correctOptionIndex);
-                            final isChosenWrong = (optIdx == q.chosenOptionIndex && !isCorrect);
+                            final isSelected = (_selectedOptionIndex == optIdx);
+                            final isChosenWrong = (_isAnswerChecked && isSelected && !isCorrect);
+                            final shouldShowCorrect = (_isAnswerChecked && isCorrect);
 
-                            Color bgColor = Colors.white;
-                            Color borderColor = Colors.transparent;
-                            Color textColor = Colors.black87;
-                            Widget prefixIcon = _buildAlphaIcon(optIdx);
+                            Color bgColor = AppColor.backgroundPrimary;
+                            Color borderColor = AppColor.border;
+                            Color textColor = AppColor.textPrimary;
+                            Widget prefixIcon = _buildAlphaIcon(optIdx, isSelected);
 
-                            if (isCorrect) {
-                              bgColor = const Color(0xFFE8F5E9); // Xanh nhạt
-                              borderColor = Colors.green;
-                              textColor = Colors.green.shade800;
-                              prefixIcon = _buildStatusIcon(Icons.check, Colors.green);
+                            if (shouldShowCorrect) {
+                              bgColor = AppColor.reviewCorrectBg;
+                              borderColor = AppColor.examCorrectFill;
+                              textColor = AppColor.reviewCorrectText;
+                              prefixIcon = _buildStatusIcon(Icons.check, AppColor.examCorrectFill);
                             } else if (isChosenWrong) {
-                              bgColor = const Color(0xFFFFEBEE); // Đỏ nhạt
-                              borderColor = Colors.red;
-                              textColor = Colors.red.shade800;
-                              prefixIcon = _buildStatusIcon(Icons.close, Colors.red);
+                              bgColor = AppColor.reviewIncorrectBg;
+                              borderColor = AppColor.examWrongFill;
+                              textColor = AppColor.reviewIncorrectText;
+                              prefixIcon = _buildStatusIcon(Icons.close, AppColor.examWrongFill);
+                            } else if (isSelected && !_isAnswerChecked) {
+                              bgColor = AppColor.answerSelectedBackground;
+                              borderColor = AppColor.answerSelectedBorder;
+                              textColor = AppColor.answerSelectedText;
+                              prefixIcon = _buildAlphaIcon(optIdx, true);
                             }
 
-                            return Container(
-                              margin: EdgeInsets.only(bottom: 12.h),
-                              padding: EdgeInsets.all(16.w),
-                              decoration: BoxDecoration(
-                                color: bgColor,
-                                border: Border.all(color: borderColor),
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Row(
-                                children: [
-                                  prefixIcon,
-                                  SizedBox(width: 12.w),
-                                  Expanded(child: Text(q.options[optIdx], style: TextStyle(color: textColor, fontSize: 14.sp, fontWeight: FontWeight.w500))),
-                                ],
+                            return GestureDetector(
+                              onTap: _isAnswerChecked ? null : () {
+                                setState(() {
+                                  _selectedOptionIndex = optIdx;
+                                });
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(bottom: 12.h),
+                                padding: EdgeInsets.all(16.w),
+                                decoration: BoxDecoration(
+                                  color: bgColor,
+                                  border: Border.all(color: borderColor),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                child: Row(
+                                  children: [
+                                    prefixIcon,
+                                    SizedBox(width: 12.w),
+                                    Expanded(child: Text(q.options[optIdx], style: TextStyle(color: textColor, fontSize: 14.sp, fontWeight: FontWeight.w500))),
+                                  ],
+                                ),
                               ),
                             );
                           })
@@ -152,19 +167,36 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
                   width: double.infinity,
                   height: 50.h,
                   child: ElevatedButton(
-                    onPressed: () {
-                      if (_currentIndex < questions.length - 1) {
-                        _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                    onPressed: _selectedOptionIndex == null ? null : () async {
+                      if (!_isAnswerChecked) {
+                        try {
+                          final alphas = ['A', 'B', 'C', 'D', 'E'];
+                          final submitUseCase = ref.read(submitWrongQuestionProvider);
+                          final isSuccess = await submitUseCase.call(questions[_currentIndex].id, alphas[_selectedOptionIndex!]);
+                          setState(() {
+                            _isAnswerChecked = true;
+                          });
+                          if (isSuccess) {
+                            ref.invalidate(getTotalWrongCountProvider);
+                          }
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+                        }
                       } else {
-                        Navigator.pop(context); // Hoàn thành
+                        if (_currentIndex < questions.length - 1) {
+                          _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                        } else {
+                          ref.invalidate(getAllWrongQuestionsProvider);
+                          Navigator.pop(context); // Hoàn thành
+                        }
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD6E2ED), // Xanh xám nhạt như trong ảnh
+                      backgroundColor: _selectedOptionIndex != null ? AppColor.buttonPrimary : AppColor.brandAccent,
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                     ),
-                    child: Text("Tiếp tục", style: TextStyle(color: const Color(0xFF282F45), fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                    child: Text(_isAnswerChecked ? "Tiếp tục" : "Kiểm tra", style: TextStyle(color: _selectedOptionIndex != null ? Colors.white : AppColor.brandPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                   ),
                 ),
               ),
@@ -175,13 +207,13 @@ class _WrongQuestionReviewPageState extends ConsumerState<WrongQuestionReviewPag
     );
   }
 
-  Widget _buildAlphaIcon(int index) {
+  Widget _buildAlphaIcon(int index, bool isSelected) {
     const alphas = ['A', 'B', 'C', 'D', 'E'];
     return Container(
       width: 36.w, height: 36.w,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: Color(0xFFE2E8F0), shape: BoxShape.circle),
-      child: Text(alphas[index], style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: const Color(0xFF64748B))),
+      decoration: BoxDecoration(color: isSelected ? AppColor.buttonPrimary : AppColor.border, shape: BoxShape.circle),
+      child: Text(alphas[index], style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: isSelected ? Colors.white : AppColor.textMuted)),
     );
   }
 

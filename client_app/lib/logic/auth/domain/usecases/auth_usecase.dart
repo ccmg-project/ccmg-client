@@ -45,6 +45,16 @@ class ZaloLoginUseCase {
   }
 }
 
+class SocialLoginUseCase {
+  final AuthRepository _repository;
+
+  SocialLoginUseCase(this._repository);
+
+  Future<UserEntity> execute(String provider, String token) {
+    return _repository.socialLogin(provider, token);
+  }
+}
+
 class LogoutUseCase {
   final AuthRepository _repository;
 

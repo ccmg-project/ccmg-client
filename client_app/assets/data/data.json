@@ -2,23 +2,33 @@
   "banners": [
     {
       "id": 1,
-      "imageUrl": "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner2_g3qufr_oikrng.jpg",
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner1_nx8afi_z01sf0.jpg",
       "title": "Banner 1"
     },
     {
       "id": 2,
-      "imageUrl": "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754047/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner2_g3qufr_oikrng.jpg",
       "title": "Banner 2"
     },
     {
       "id": 3,
-      "imageUrl": "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754050/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner3_csmcnm_qku8cb.jpg",
       "title": "Banner 3"
     },
     {
       "id": 4,
-      "imageUrl": "https://res.cloudinary.com/dy8znt0yy/image/upload/q_auto,f_auto,w_800/v1774754051/banner3_csmcnm_qku8cb.jpg",
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/5f4c3f41-eb5e-42fa-9ecd-76e2301ae150_ytyo1o_vy3jad.png",
       "title": "Banner 4"
+    },
+    {
+      "id": 5,
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/Hoithao_VARS_Photobooth_v3_fzh7pt_m8k78e.jpg",
+      "title": "Banner 5"
+    },
+    {
+      "id": 6,
+      "imageUrl": "https://d1ag5lbwvw0u26.cloudfront.net/common-images/banner7.jpg",
+      "title": "Banner 6"
     }
   ],
   "courses": [

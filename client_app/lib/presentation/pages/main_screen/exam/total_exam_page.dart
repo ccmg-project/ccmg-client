@@ -1,11 +1,14 @@
-import 'package:client_app/logic/controllers/exam.controller.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/presentation/pages/main_screen/exam/review_exam_page.dart';
+import 'package:client_app/core/tokens/app_typography.dart';
+import 'package:client_app/core/routes/app_routes.dart';
+import 'package:client_app/core/routes/app_navigator.dart';
+import 'package:client_app/logic/exam/domain/entities/exam_history.entity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:client_app/logic/exam/providers/exam_provider.dart';
 
-class TotalExamPage extends StatefulWidget {
-  final String courseId;
+class TotalExamPage extends ConsumerStatefulWidget {
   final String examId;
   final String examName;
   final int totalQuestions;
@@ -16,7 +19,6 @@ class TotalExamPage extends StatefulWidget {
 
   const TotalExamPage({
     super.key,
-    required this.courseId,
     required this.examId,
     required this.examName,
     required this.totalQuestions,
@@ -27,30 +29,27 @@ class TotalExamPage extends StatefulWidget {
   });
 
   @override
-  State<TotalExamPage> createState() => _TotalExamPageState();
+  ConsumerState<TotalExamPage> createState() => _TotalExamPageState();
 }
 
-class _TotalExamPageState extends State<TotalExamPage> {
-  final ExamController _examController = ExamController();
-
+class _TotalExamPageState extends ConsumerState<TotalExamPage> {
   @override
   void initState() {
     super.initState();
-    _saveResults();
+    Future.microtask(() => _saveResults());
   }
 
   void _saveResults() async {
     try {
-      await _examController.saveExamResult(
+      await ref.read(examResultNotifierProvider.notifier).submitExam(
         examId: widget.examId,
         correctCount: widget.correctAnswers,
         totalQuestions: widget.totalQuestions,
         timeTakenSeconds: widget.actualTimeSaved,
         userAnswers: widget.userAnswers,
-        maxDurationMinutes: widget.durationMinutes,
       );
     } catch (e) {
-      print("Lỗi lưu kết quả: $e");
+      debugPrint("Lỗi lưu kết quả: $e");
     }
   }
 
@@ -62,27 +61,26 @@ class _TotalExamPageState extends State<TotalExamPage> {
 
   @override
   Widget build(BuildContext context) {
-    double score = widget.totalQuestions > 0
-        ? (widget.correctAnswers / widget.totalQuestions) * 10
+    final double score = widget.totalQuestions > 0
+        ? (widget.correctAnswers / widget.totalQuestions) * 100
         : 0;
 
     return Scaffold(
-      backgroundColor: AppColor.appBackground, // Nền xám nhạt toàn trang
+      backgroundColor: AppColor.appBackground,
       appBar: AppBar(
-        backgroundColor: Colors.transparent, // AppBar trong suốt như bản đầu
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         title: Text(
           "Kết quả bài kiểm tra",
-          style: TextStyle(
+          style: AppTypography.heading4.copyWith(
             color: AppColor.textPrimary,
-            fontWeight: FontWeight.bold,
+            fontSize: 18.sp,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.black),
-          onPressed: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
+          icon: const Icon(Icons.close, color: AppColor.textPrimary),
+          onPressed: () => AppNavigator.popUntilFirst(context),
         ),
       ),
       body: Column(
@@ -92,99 +90,23 @@ class _TotalExamPageState extends State<TotalExamPage> {
               child: Column(
                 children: [
                   SizedBox(height: 30.h),
-
-                  // --- PHẦN TRÊN: Giữ như bản đầu (Thoáng, sạch sẽ) ---
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        height: 220.w,
-                        width: 220.w,
-                        child: CircularProgressIndicator(
-                          value: score / 10,
-                          strokeWidth: 12,
-                          strokeCap: StrokeCap.round,
-                          backgroundColor: AppColor.divider,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColor.buttonprimaryCol,
-                          ),
-                        ),
-                      ),
-                      Column(
-                        children: [
-                          Text(
-                            score.toStringAsFixed(1),
-                            style: TextStyle(
-                              fontSize: 55.sp,
-                              fontWeight: FontWeight.w900,
-                              color: AppColor.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            "/ 10",
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              color: AppColor.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 25.h),
-                  Text(
-                    score >= 8.0
-                        ? "Tuyệt vời!"
-                        : score >= 5.0
-                        ? "Khá tốt!"
-                        : "Cố gắng thêm nhé!",
-                    style: TextStyle(
-                      fontSize: 22.sp,
-                      color: AppColor.primaryBlue,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  _buildScoreCircle(score),
                   SizedBox(height: 40.h),
-
-                  // --- PHẦN DƯỚI: Giữ bản sau (Có Icon, phân khối rõ ràng) ---
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    padding: EdgeInsets.symmetric(horizontal: 25.w),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildStatBox(
-                          "Đúng",
-                          widget.correctAnswers.toString(),
-                          AppColor.textCompleted,
-                          Icons.check_circle_rounded,
-                        ),
-                        _buildStatBox(
-                          "Sai",
-                          (widget.totalQuestions - widget.correctAnswers)
-                              .toString(),
-                          AppColor.textNotStarted,
-                          Icons.cancel_rounded,
-                        ),
-                        _buildStatBox(
-                          "Thời gian",
-                          _formatTime(
-                            widget.actualTimeSaved > widget.durationMinutes
-                                ? widget.durationMinutes
-                                : widget.actualTimeSaved,
-                          ),
-                          AppColor.textPrimary,
-                          Icons.timer_rounded,
-                        ),
+                        _buildStatBox("Đúng", "${widget.correctAnswers}/${widget.totalQuestions}", AppColor.statusCompleted, Icons.check_circle_outline),
+                        _buildStatBox("Sai", "${widget.totalQuestions - widget.correctAnswers}/${widget.totalQuestions}", AppColor.priexit, Icons.highlight_off),
+                        _buildStatBox("Thời gian", _formatTime(widget.actualTimeSaved), AppColor.primary, Icons.timer_outlined),
                       ],
                     ),
                   ),
-                  SizedBox(height: 20.h),
                 ],
               ),
             ),
           ),
-
-          // Cụm Button cố định ở dưới
           Container(
             padding: EdgeInsets.fromLTRB(25.w, 20.h, 25.w, 40.h),
             decoration: BoxDecoration(
@@ -204,17 +126,28 @@ class _TotalExamPageState extends State<TotalExamPage> {
                   "XEM LẠI BÀI LÀM",
                   AppColor.statusCompleted,
                   AppColor.textCompleted,
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ReviewExamPage(
-                        courseId: widget.courseId,
-                        examId: widget.examId,
-                        userAnswers: widget.userAnswers,
-                        examName: widget.examName,
-                      ),
-                    ),
-                  ),
+                  () {
+                    final history = ExamHistory(
+                      id: 'temp',
+                      userId: 'temp',
+                      examId: widget.examId,
+                      submissionTime: DateTime.now(),
+                      score: score.toInt(),
+                      correctCount: widget.correctAnswers,
+                      totalQuestions: widget.totalQuestions,
+                      timeTakenSeconds: widget.actualTimeSaved,
+                      userAnswers: widget.userAnswers,
+                    );
+                    AppNavigator.pushNamed(
+                      context,
+                      RouteName.reviewExam,
+                      arguments: {
+                        'examResult': history,
+                        'examName': widget.examName,
+                        'examId': widget.examId,
+                      },
+                    );
+                  },
                   Icons.assignment_turned_in_rounded,
                 ),
                 SizedBox(height: 12.h),
@@ -222,13 +155,53 @@ class _TotalExamPageState extends State<TotalExamPage> {
                   "LÀM LẠI BÀI THI",
                   AppColor.priAppbar,
                   AppColor.textDrawer,
-                  () => Navigator.pop(context),
+                  () => AppNavigator.pop(context),
                   Icons.refresh_rounded,
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildScoreCircle(double score) {
+    return Container(
+      width: 180.w,
+      height: 180.w,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: AppColor.primary.withOpacity(0.1),
+            blurRadius: 20,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              "${score.toInt()}",
+              style: AppTypography.heading1.copyWith(
+                fontSize: 48.sp,
+                color: AppColor.primary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              "Điểm của bạn",
+              style: AppTypography.caption.copyWith(
+                color: AppColor.textSecondary,
+                fontSize: 14.sp,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -254,13 +227,12 @@ class _TotalExamPageState extends State<TotalExamPage> {
           SizedBox(height: 8.h),
           Text(
             label,
-            style: TextStyle(fontSize: 13.sp, color: AppColor.textSecondary),
+            style: AppTypography.caption.copyWith(fontSize: 13.sp, color: AppColor.textSecondary),
           ),
           Text(
             value,
-            style: TextStyle(
+            style: AppTypography.heading4.copyWith(
               fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
               color: color,
             ),
           ),
@@ -295,10 +267,8 @@ class _TotalExamPageState extends State<TotalExamPage> {
             SizedBox(width: 10.w),
             Text(
               title,
-              style: TextStyle(
+              style: AppTypography.buttonText.copyWith(
                 color: txtColor,
-                fontWeight: FontWeight.bold,
-                fontSize: 16.sp,
                 letterSpacing: 0.8,
               ),
             ),

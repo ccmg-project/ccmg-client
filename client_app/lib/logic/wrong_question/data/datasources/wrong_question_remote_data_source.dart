@@ -5,24 +5,40 @@ import '../models/wrong_question_model.dart';
 class WrongQuestionRemoteDataSource {
   final Dio _dio = DioClient().dio;
 
-  Future<List<ExamHistorySummaryModel>> getMyHistories() async {
+  Future<int> getMyStatistics() async {
     try {
-      final response = await _dio.get('/v1/users/me/exam-history');
-      final data = response.data as List;
-      return data.map((e) => ExamHistorySummaryModel.fromJson(e)).toList();
+      final response = await _dio.get('/v1/wrong-questions/statistics');
+      return response.data['pending'] ?? 0;
     } catch (e) {
       rethrow;
     }
   }
 
-  Future<List<WrongQuestionModel>> getWrongQuestionsFromHistory(String historyId) async {
+  Future<List<WrongQuestionModel>> getMyWrongQuestions({int page = 1, int limit = 50}) async {
     try {
-      final response = await _dio.get('/v1/exams/history/$historyId');
+      final response = await _dio.get('/v1/wrong-questions', queryParameters: {'page': page, 'limit': limit});
+      final data = response.data['data'] as List? ?? [];
+      return data.map((e) => WrongQuestionModel.fromJson(e)).toList();
+    } catch (e) {
+      rethrow;
+    }
+  }
 
-      final answers = response.data['answers'] as List? ?? [];
+  Future<bool> submitRetry(String wrongQuestionId, String chosenOption) async {
+    try {
+      final response = await _dio.post(
+        '/v1/wrong-questions/$wrongQuestionId/submit',
+        data: {'chosenOption': chosenOption},
+      );
+      return response.data['success'] == true;
+    } catch (e) {
+      rethrow;
+    }
+  }
 
-      final wrongAnswers = answers.where((a) => a['isCorrect'] == false).toList();
-      return wrongAnswers.map((e) => WrongQuestionModel.fromJson(e)).toList();
+  Future<void> clearAll() async {
+    try {
+      await _dio.delete('/v1/wrong-questions');
     } catch (e) {
       rethrow;
     }

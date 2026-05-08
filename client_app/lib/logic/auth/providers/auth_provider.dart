@@ -5,6 +5,11 @@ import '../data/datasources/auth_remote_data_source.dart';
 import '../data/repositories/auth_repository_impl.dart';
 import '../domain/repositories/auth_repository.dart';
 import '../domain/usecases/auth_usecase.dart';
+import '../data/datasources/social_auth_service.dart';
+
+final socialAuthServiceProvider = Provider<SocialAuthService>((ref) {
+  return SocialAuthService();
+});
 
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
   return AuthRemoteDataSource();
@@ -12,7 +17,8 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final dataSource = ref.watch(authRemoteDataSourceProvider);
-  return AuthRepositoryImpl(dataSource);
+  final socialAuthService = ref.watch(socialAuthServiceProvider);
+  return AuthRepositoryImpl(dataSource, socialAuthService);
 });
 
 // UseCases
@@ -26,6 +32,10 @@ final registerUseCaseProvider = Provider<RegisterUseCase>((ref) {
 
 final zaloLoginUseCaseProvider = Provider<ZaloLoginUseCase>((ref) {
   return ZaloLoginUseCase(ref.watch(authRepositoryProvider));
+});
+
+final socialLoginUseCaseProvider = Provider<SocialLoginUseCase>((ref) {
+  return SocialLoginUseCase(ref.watch(authRepositoryProvider));
 });
 
 final logoutUseCaseProvider = Provider<LogoutUseCase>((ref) {

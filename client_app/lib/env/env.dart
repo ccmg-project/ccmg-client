@@ -13,7 +13,7 @@ abstract class Env {
   @EnviedField(varName: 'VITE_API_UPLOAD_KEY', obfuscate: true)
   static final String apiUploadKey = _Env.apiUploadKey;
 
-  @EnviedField(varName: 'VITE_API_BASE_URL', obfuscate: true)
+  @EnviedField(varName: 'VITE_API_BASE_URL')
   static final String apiBaseUrl = _Env.apiBaseUrl;
 
   @EnviedField(varName: 'VITE_API_AI_URL', obfuscate: true)
@@ -21,4 +21,13 @@ abstract class Env {
 
   @EnviedField(varName: 'VITE_ENABLE_AUTH_LOGGING', obfuscate: true)
   static final String enableAuthLogging = _Env.enableAuthLogging;
+
+  @EnviedField(varName: 'GOOGLE_CLIENT_ID')
+  static final String googleClientId = _Env.googleClientId;
+
+  @EnviedField(varName: 'FACEBOOK_APP_ID', obfuscate: true)
+  static final String facebookAppId = _Env.facebookAppId;
+
+  @EnviedField(varName: 'FACEBOOK_APP_SECRET', obfuscate: true)
+  static final String facebookAppSecret = _Env.facebookAppSecret;
 }

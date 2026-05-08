@@ -1,19 +1,19 @@
 import 'dart:async';
-import 'package:client_app/logic/controllers/announcement.controller.dart';
-import 'package:client_app/logic/models/announcement.model.dart';
+import 'package:client_app/logic/home/providers/announcement_provider.dart';
+import 'package:client_app/logic/home/domain/entities/announcement.entity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-class AnnouncementTicker extends StatefulWidget {
+class AnnouncementTicker extends ConsumerStatefulWidget {
   const AnnouncementTicker({super.key});
 
   @override
-  State<AnnouncementTicker> createState() => _AnnouncementTickerState();
+  ConsumerState<AnnouncementTicker> createState() => _AnnouncementTickerState();
 }
 
-class _AnnouncementTickerState extends State<AnnouncementTicker> {
-  final _controller = AnnouncementController();
+class _AnnouncementTickerState extends ConsumerState<AnnouncementTicker> {
 
   Color _getBackgroundColor(String type) {
     switch (type) {
@@ -53,14 +53,13 @@ class _AnnouncementTickerState extends State<AnnouncementTicker> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Announcement>>(
-      stream: _controller.getActiveAnnouncements(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError || !snapshot.hasData || snapshot.data!.isEmpty) {
-          return const SizedBox.shrink();
-        }
+    final announcementState = ref.watch(activeAnnouncementsProvider);
 
-        final currentAnnouncement = snapshot.data!.first;
+    return announcementState.when(
+      data: (announcements) {
+        if (announcements.isEmpty) return const SizedBox.shrink();
+
+        final currentAnnouncement = announcements.first;
 
         return GestureDetector(
           // Thêm tính năng ẩn debug: giữ lì vào thanh thông báo sẽ hiện Project ID
@@ -97,7 +96,7 @@ class _AnnouncementTickerState extends State<AnnouncementTicker> {
                 Expanded(
                   child: ClipRect(
                     child: _MarqueeText(
-                      text: currentAnnouncement.content,
+                      text: currentAnnouncement.title,
                       style: TextStyle(
                         color: Colors.black87,
                         fontSize: 13.sp,
@@ -111,6 +110,8 @@ class _AnnouncementTickerState extends State<AnnouncementTicker> {
           ),
         );
       },
+      loading: () => const SizedBox.shrink(),
+      error: (error, stack) => const SizedBox.shrink(),
     );
   }
 }

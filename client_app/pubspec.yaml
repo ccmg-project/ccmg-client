@@ -80,8 +80,7 @@ flutter:
     - assets/logo/
     - assets/images/
     - assets/vector/
-    - assets/data/data.json
-    - assets/data/coming-soon.json
+    - assets/data/
     - assets/logo/BOT_Final.png
 
   fonts:

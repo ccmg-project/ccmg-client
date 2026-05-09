@@ -7,6 +7,9 @@ import 'package:client_app/presentation/pages/main_screen/essay/essay_page.dart'
 import 'package:client_app/presentation/pages/main_screen/menu_drawer/exam_history/all_exam_history.dart';
 import 'package:client_app/presentation/pages/main_screen/profile/helpcenter/helpcenter.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
+import 'package:client_app/presentation/pages/main_screen/wrong_question/wrong_question_page.dart';
+import 'package:client_app/presentation/pages/main_screen/bookmark/bookmark_question_page.dart';
+import 'package:client_app/logic/bookmark/providers/bookmark_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -38,7 +41,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   List<dynamic> _allCoursesFromJson = [];
   List<dynamic> _displayedCourses = [];
   List<dynamic> _bannersFromJson = [];
-  final List<String> _sources = ["AutomationLand", "GRESA", "TREBS"];
+  final List<String> _sources = ["GRESA", "TREBS"];
   int _selectedSourceIndex = 0;
 
   // --- SHOWCASE KEYS ---
@@ -49,9 +52,26 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   bool _tourStarted = false;
 
+  // Tính năng lướt lên top
+  bool _showBackToTopButton = false;
+  late ScrollController _scrollController;
+
   @override
   void initState() {
     super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(() {
+      if (_scrollController.offset >= 200 && !_showBackToTopButton) {
+        setState(() {
+          _showBackToTopButton = true;
+        });
+      } else if (_scrollController.offset < 200 && _showBackToTopButton) {
+        setState(() {
+          _showBackToTopButton = false;
+        });
+      }
+    });
+
     _taiDuLieu();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final prefs = await SharedPreferences.getInstance();
@@ -68,6 +88,20 @@ class _HomePageState extends ConsumerState<HomePage> {
         await prefs.setBool('tour_home_chuan_100', true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToTop() {
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
   }
 
   void _showDevelopmentDialog(BuildContext context) {
@@ -290,48 +324,74 @@ class _HomePageState extends ConsumerState<HomePage> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColor.appBackground,
-        body: Column(
-          children: [
-            _buildHeader(context),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : RefreshIndicator(
-                      onRefresh: _taiDuLieu,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: Column(
-                          children: [
-                            SizedBox(height: 10.h),
-                            _buildShowcaseWrapper(
-                              showcaseCtx: context,
-                              key: _promoKey,
-                              step: 2,
-                              title: "Bảng tin nóng",
-                              description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
-                              child: _buildPromotionBanner(),
-                            ),
-                            SizedBox(height: 20.h),
-                            _buildMainFeatureSlider(),
-                            SizedBox(height: 20.h),
-                            _buildShowcaseWrapper(
-                              showcaseCtx: context,
-                              key: _gridKey,
-                              step: 3,
-                              title: "Tính năng nổi bật",
-                              description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
-                              child: GridView.count(
-                                shrinkWrap: true,
-                                padding: EdgeInsets.zero,
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
-                                childAspectRatio: 1,
-                                physics: const NeverScrollableScrollPhysics(),
-                                children: [
+      child: ShowCaseWidget(
+        builder: (innerContext) {
+          return Scaffold(
+            backgroundColor: AppColor.appBackground,
+            // Nút Scroll To Top
+            floatingActionButton: AnimatedOpacity(
+              opacity: _showBackToTopButton ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 300),
+              child: FloatingActionButton(
+                onPressed: _showBackToTopButton ? _scrollToTop : null,
+                backgroundColor: AppColor.buttonPrimary, // Màu xanh chủ đạo
+                elevation: 2,
+                child: const Icon(Icons.arrow_upward, color: Colors.white),
+              ),
+            ),
+            body: Column(
+              children: [
+                _buildHeader(innerContext),
+                
+                // DÍNH BẢNG TIN DƯỚI TOPBAR (Thoát khỏi SingleChildScrollView)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 10.h),
+                      _buildShowcaseWrapper(
+                        showcaseCtx: innerContext,
+                        key: _promoKey,
+                        step: 2,
+                        title: "Bảng tin nóng",
+                        description: "Theo dõi các cập nhật mới nhất, lịch thi và ưu đãi dành riêng cho bạn tại đây.",
+                        child: _buildPromotionBanner(),
+                      ),
+                      SizedBox(height: 10.h), // Thu nhỏ khoảng cách lại một chút
+                    ],
+                  ),
+                ),
+
+                Expanded(
+                  child: _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : RefreshIndicator(
+                    onRefresh: _taiDuLieu,
+                    child: SingleChildScrollView(
+                      controller: _scrollController, // GẮN CONTROLLER
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: Column(
+                        children: [
+                          // Đã bỏ bảng tin ở đây
+                          SizedBox(height: 10.h),
+                          _buildMainFeatureSlider(),
+                          SizedBox(height: 20.h),
+                          _buildShowcaseWrapper(
+                            showcaseCtx: innerContext,
+                            key: _gridKey,
+                            step: 3,
+                            title: "Tính năng nổi bật",
+                            description: "Truy cập nhanh vào hệ thống làm bài Trắc nghiệm, Tự luận, xem lại Câu sai và nhiều hơn thế.",
+                            child: GridView.count(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                              childAspectRatio: 1,
+                              physics: const NeverScrollableScrollPhysics(),
+                              children: [
                                   _buildItem(
                                     icon: AppVector.iconExam,
                                     title: "multiple_choice".tr(ref),
@@ -379,7 +439,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     bgColor: Colors.red.withValues(alpha: 0.1),
                                     onTap: () => Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                      MaterialPageRoute(builder: (_) => const WrongQuestionPage()),
                                     ),
                                   ),
                                   _buildItem(
@@ -389,15 +449,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     bgColor: Colors.lightBlue.withValues(alpha: 0.1),
                                     onTap: () => Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                      MaterialPageRoute(builder: (_) => const BookmarkQuestionPage()),
                                     ),
                                   ),
-                                ],
-                              ),
+                              ],
                             ),
+                          ),
                             SizedBox(height: 20.h),
                             _buildShowcaseWrapper(
-                              showcaseCtx: context,
+                              showcaseCtx: innerContext,
                               key: _courseTitleKey,
                               step: 4,
                               title: "learning_path".tr(ref),
@@ -413,9 +473,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                       ),
                     ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -665,39 +727,42 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Widget _buildSourceTabs() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(_sources.length, (index) {
-          bool isSelected = _selectedSourceIndex == index;
-          return GestureDetector(
-            onTap: () {
-              setState(() {
-                _selectedSourceIndex = index;
-                _filterCoursesBySource();
-              });
-            },
-            child: Container(
-              margin: EdgeInsets.only(right: 12.w),
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFD6E2ED) : Colors.white,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: isSelected ? Colors.transparent : Colors.grey.withOpacity(0.2),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(_sources.length, (index) {
+            bool isSelected = _selectedSourceIndex == index;
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  _selectedSourceIndex = index;
+                  _filterCoursesBySource();
+                });
+              },
+              child: Container(
+                margin: EdgeInsets.only(right: 12.w),
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: isSelected ? const Color(0xFFD6E2ED) : Colors.white,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: isSelected ? Colors.transparent : Colors.grey.withOpacity(0.2),
+                  ),
+                ),
+                child: Text(
+                  _sources[index],
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? const Color(0xFF2C3E50) : Colors.grey.shade600,
+                  ),
                 ),
               ),
-              child: Text(
-                _sources[index],
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? const Color(0xFF2C3E50) : Colors.grey.shade600,
-                ),
-              ),
-            ),
-          );
-        }),
+            );
+          }),
+        ),
       ),
     );
   }

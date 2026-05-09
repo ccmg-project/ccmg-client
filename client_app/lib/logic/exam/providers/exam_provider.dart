@@ -79,6 +79,7 @@ class ExamResultNotifier extends Notifier<AsyncValue<void>> {
     required int totalQuestions,
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
+    required List<String> questionOrder,
   }) async {
     final link = ref.keepAlive();
     state = const AsyncValue.loading();
@@ -90,6 +91,7 @@ class ExamResultNotifier extends Notifier<AsyncValue<void>> {
         totalQuestions: totalQuestions,
         timeTakenSeconds: timeTakenSeconds,
         userAnswers: userAnswers,
+        questionOrder: questionOrder,
       );
       if (ref.mounted) {
         state = const AsyncValue.data(null);

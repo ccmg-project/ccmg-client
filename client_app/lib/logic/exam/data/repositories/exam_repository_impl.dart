@@ -43,8 +43,10 @@ class ExamRepositoryImpl implements IExamRepository {
     required int totalQuestions,
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
+    required List<String> questionOrder,
   }) async {
     final List<Map<String, dynamic>> answersList = [];
+
     userAnswers.forEach((qId, chosen) {
       if (chosen != null) {
         final int? index = int.tryParse(chosen);
@@ -63,6 +65,7 @@ class ExamRepositoryImpl implements IExamRepository {
       'totalQuestions': totalQuestions,
       'timeTakenSeconds': timeTakenSeconds,
       'userAnswers': answersList,
+      'questionOrder': questionOrder,
       'submittedAt': DateTime.now().toIso8601String(),
     };
     await _remoteDataSource.submitExam(examId, data);

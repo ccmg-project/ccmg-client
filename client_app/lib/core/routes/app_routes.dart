@@ -48,6 +48,7 @@ class AppRoutes {
             durationMinutes: args['durationMinutes'] as int,
             actualTimeSaved: args['actualTimeSaved'] as int,
             userAnswers: args['userAnswers'] as Map<String, String?>,
+            questionOrder: args['questionOrder'] as List<String>,
           ),
           settings: settings,
         );

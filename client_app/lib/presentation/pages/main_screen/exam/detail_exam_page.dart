@@ -13,6 +13,7 @@ import 'package:client_app/logic/exam/domain/entities/exam_history.entity.dart';
 import 'package:client_app/logic/exam/providers/exam_provider.dart';
 import 'package:flutter/services.dart';
 
+
 class DetailExamPage extends ConsumerStatefulWidget {
   final String examId;
   final String examName;

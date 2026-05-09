@@ -16,6 +16,7 @@ class TotalExamPage extends ConsumerStatefulWidget {
   final int durationMinutes;
   final int actualTimeSaved;
   final Map<String, String?> userAnswers;
+  final List<String> questionOrder;
 
   const TotalExamPage({
     super.key,
@@ -26,6 +27,7 @@ class TotalExamPage extends ConsumerStatefulWidget {
     required this.durationMinutes,
     required this.actualTimeSaved,
     required this.userAnswers,
+    required this.questionOrder,
   });
 
   @override
@@ -47,6 +49,7 @@ class _TotalExamPageState extends ConsumerState<TotalExamPage> {
         totalQuestions: widget.totalQuestions,
         timeTakenSeconds: widget.actualTimeSaved,
         userAnswers: widget.userAnswers,
+        questionOrder: widget.questionOrder,
       );
     } catch (e) {
       debugPrint("Lỗi lưu kết quả: $e");

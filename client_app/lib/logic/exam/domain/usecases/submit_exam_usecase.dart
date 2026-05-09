@@ -11,6 +11,7 @@ class SubmitExamUseCase {
     required int totalQuestions,
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
+    required List<String> questionOrder,
   }) async {
     return await repository.submitExam(
       examId: examId,
@@ -18,6 +19,7 @@ class SubmitExamUseCase {
       totalQuestions: totalQuestions,
       timeTakenSeconds: timeTakenSeconds,
       userAnswers: userAnswers,
+      questionOrder: questionOrder,
     );
   }
 }

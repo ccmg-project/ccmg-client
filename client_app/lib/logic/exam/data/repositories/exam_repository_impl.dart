@@ -43,12 +43,11 @@ class ExamRepositoryImpl implements IExamRepository {
     required int totalQuestions,
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
+    required List<String> questionOrder,
   }) async {
     final List<Map<String, dynamic>> answersList = [];
-    final List<String> questionOrder = [];
 
     userAnswers.forEach((qId, chosen) {
-      questionOrder.add(qId);
       if (chosen != null) {
         final int? index = int.tryParse(chosen);
         if (index != null) {

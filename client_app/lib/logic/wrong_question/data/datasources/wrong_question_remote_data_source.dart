@@ -17,7 +17,10 @@ class WrongQuestionRemoteDataSource {
   Future<List<WrongQuestionModel>> getMyWrongQuestions({int page = 1, int limit = 50}) async {
     try {
       final response = await _dio.get('/v1/wrong-questions', queryParameters: {'page': page, 'limit': limit});
-      final data = response.data['data'] as List? ?? [];
+      
+      // DioClient đã bóc tách 'data' rồi nên response.data chính là List hoặc Map tùy API trả về.
+      final data = (response.data is List) ? response.data as List : (response.data['data'] as List? ?? []);
+      
       return data.map((e) => WrongQuestionModel.fromJson(e)).toList();
     } catch (e) {
       rethrow;

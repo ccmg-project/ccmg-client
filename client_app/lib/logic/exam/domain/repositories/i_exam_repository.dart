@@ -14,6 +14,7 @@ abstract class IExamRepository {
     required int totalQuestions,
     required int timeTakenSeconds,
     required Map<String, String?> userAnswers,
+    required List<String> questionOrder,
   });
   Future<List<ExamHistory>> getMyHistory();
   Future<List<ExamHistory>> getHistoryByExam(String examId);

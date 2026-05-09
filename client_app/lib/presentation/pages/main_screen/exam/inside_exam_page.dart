@@ -10,6 +10,9 @@ import 'package:client_app/presentation/molecules/exam/answer_option_button.dart
 import 'package:client_app/presentation/molecules/exam/timer_countdown.dart';
 import 'package:client_app/logic/exam/data/models/listquestion.model.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
+import 'package:client_app/widget/smarttext.dart';
+import 'package:client_app/logic/dictionary/domain/entities/dictionary_entity.dart';
+import 'package:client_app/logic/dictionary/providers/dictionary_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -126,6 +129,7 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
         'durationMinutes': widget.examDuration,
         'userAnswers': _userAnswers.cast<String, String?>(),
         'actualTimeSaved': secondsSpent,
+        'questionOrder': _questions.map((q) => q.id).toList(),
       },
     );
   }
@@ -152,6 +156,9 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
 
     final currentQuestion = _questions[_currentQuestionIndex];
     final isCurrentBookmarked = _bookmarkedQuestions.contains(currentQuestion.id);
+
+    final dictAsync = ref.watch(dictionaryListProvider);
+    final List<DictionaryEntity> dictionary = dictAsync.value ?? [];
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6F9),
@@ -243,27 +250,34 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Text(
-                          question.content,
+                        child: SmartText(
+                          text: question.content,
+                          dictionary: dictionary,
+                          onTermTap: (term) => showTermDetailModal(context, term),
                           style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
                         ),
                       ),
                       const SizedBox(height: 24),
                       ...List.generate(question.answers.length, (ansIndex) {
                         final label = String.fromCharCode(65 + ansIndex);
+                        final status = selectedAnsIdx == ansIndex.toString()
+                              ? AnswerStatus.selected
+                              : AnswerStatus.unselected;
                         return AnswerOptionButton(
                           label: label,
                           content: question.answers[ansIndex],
-                          status: selectedAnsIdx == ansIndex.toString()
-                              ? AnswerStatus.selected
-                              : AnswerStatus.unselected,
-                          onTap: () => setState(() {
-                            if (selectedAnsIdx == ansIndex.toString()) {
-                              _userAnswers.remove(question.id);
-                            } else {
-                              _userAnswers[question.id] = ansIndex.toString();
-                            }
-                          }),
+                          status: status,
+                          dictionary: dictionary,
+                          onTermTap: (term) => showTermDetailModal(context, term),
+                          onTap: () {
+                            setState(() {
+                              if (selectedAnsIdx == ansIndex.toString()) {
+                                _userAnswers.remove(question.id);
+                              } else {
+                                _userAnswers[question.id] = ansIndex.toString();
+                              }
+                            });
+                          },
                         );
                       }),
                     ],

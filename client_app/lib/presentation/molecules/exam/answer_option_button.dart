@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/tokens/app_color.dart';
 import '../../../core/tokens/app_typography.dart';
+import '../../../widget/smarttext.dart';
+import '../../../logic/dictionary/domain/entities/dictionary_entity.dart';
 
 enum AnswerStatus { unselected, selected, correct, wrong }
 
@@ -10,6 +12,8 @@ class AnswerOptionButton extends StatelessWidget {
   final String content;
   final AnswerStatus status;
   final VoidCallback onTap;
+  final List<DictionaryEntity>? dictionary;
+  final Function(DictionaryEntity)? onTermTap;
 
   const AnswerOptionButton({
     super.key,
@@ -17,6 +21,8 @@ class AnswerOptionButton extends StatelessWidget {
     required this.content,
     required this.onTap,
     this.status = AnswerStatus.unselected,
+    this.dictionary,
+    this.onTermTap,
   });
 
   @override
@@ -90,8 +96,10 @@ class AnswerOptionButton extends StatelessWidget {
             ),
             SizedBox(width: 12.w),
             Expanded(
-              child: Text(
-                content,
+              child: SmartText(
+                text: content,
+                dictionary: dictionary ?? const [],
+                onTermTap: onTermTap ?? (term) {},
                 style: AppTypography.bodyMd.copyWith(
                   fontWeight: FontWeight.w600,
                   color: contentTextColor,

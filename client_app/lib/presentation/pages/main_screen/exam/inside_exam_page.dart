@@ -8,6 +8,7 @@ import 'package:client_app/logic/exam/domain/entities/listquestion.entity.dart';
 import 'package:client_app/logic/exam/providers/exam_provider.dart';
 import 'package:client_app/presentation/molecules/exam/answer_option_button.dart';
 import 'package:client_app/presentation/molecules/exam/timer_countdown.dart';
+import 'package:client_app/logic/exam/data/models/listquestion.model.dart';
 import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,12 +59,24 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
     try {
       final exam = await ref.read(examByIdProvider(widget.examId).future);
       
-      final allQuestions = await ref.read(questionsByCategoryProvider(exam.category).future);
-      
       final List<ListQuestion> examQuestions = [];
-      for (var qId in exam.questions.keys) {
-        final q = allQuestions.where((element) => element.id == qId).firstOrNull;
-        if (q != null) examQuestions.add(q);
+      bool hasPopulatedQuestions = false;
+
+      // Ưu tiên dùng dữ liệu câu hỏi đã được populate sẵn trong đề thi
+      for (var qData in exam.questions.values) {
+        if (qData is Map && qData.containsKey('content')) {
+          hasPopulatedQuestions = true;
+          examQuestions.add(ListQuestionModel.fromJson(Map<String, dynamic>.from(qData)));
+        }
+      }
+
+      // Nếu không có data populate, fallback về cách cũ (tìm trong tất cả câu hỏi theo category)
+      if (!hasPopulatedQuestions && exam.questions.isNotEmpty) {
+        final allQuestions = await ref.read(questionsByCategoryProvider(exam.category).future);
+        for (var qId in exam.questions.keys) {
+          final q = allQuestions.where((element) => element.id == qId).firstOrNull;
+          if (q != null) examQuestions.add(q);
+        }
       }
 
       if (!mounted) return;

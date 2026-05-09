@@ -19,10 +19,13 @@ class ExamModel extends Exam {
           String qId = '';
           if (qData is Map) {
             qId = qData['_id']?.toString() ?? qData['id']?.toString() ?? '';
+            if (qId.isNotEmpty) {
+              rawQuestions[qId] = qData; // Lưu lại dữ liệu populate
+            }
           } else {
             qId = qData?.toString() ?? '';
+            if (qId.isNotEmpty) rawQuestions[qId] = true;
           }
-          if (qId.isNotEmpty) rawQuestions[qId] = true;
         } else {
           rawQuestions[q.toString()] = true;
         }

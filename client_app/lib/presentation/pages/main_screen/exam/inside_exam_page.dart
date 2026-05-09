@@ -13,6 +13,7 @@ import 'package:client_app/widget/modal/show_modal.dart';
 import 'package:client_app/widget/smarttext.dart';
 import 'package:client_app/logic/dictionary/domain/entities/dictionary_entity.dart';
 import 'package:client_app/logic/dictionary/providers/dictionary_provider.dart';
+import 'package:client_app/logic/bookmark/providers/bookmark_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -138,6 +139,7 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
   void dispose() {
     _timer?.cancel();
     _pageController.dispose();
+    ref.invalidate(getMyBookmarksProvider);
     super.dispose();
   }
 
@@ -342,8 +344,10 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
                           _pageController.jumpToPage(index);
                         },
                         onToggleBookmark: (qId) {
+                          final isCurrentlyBookmarked = _bookmarkedQuestions.contains(qId);
+                          ref.read(bookmarkActionNotifierProvider.notifier).toggleBookmark(qId, isCurrentlyBookmarked);
                           setState(() {
-                            if (_bookmarkedQuestions.contains(qId)) {
+                            if (isCurrentlyBookmarked) {
                               _bookmarkedQuestions.remove(qId);
                             } else {
                               _bookmarkedQuestions.add(qId);
@@ -357,6 +361,7 @@ class _InsideExamPageState extends ConsumerState<InsideExamPage> {
                   const SizedBox(width: 12),
                   GestureDetector(
                     onTap: () {
+                      ref.read(bookmarkActionNotifierProvider.notifier).toggleBookmark(currentQuestion.id, isCurrentBookmarked);
                       setState(() {
                         if (isCurrentBookmarked) {
                           _bookmarkedQuestions.remove(currentQuestion.id);

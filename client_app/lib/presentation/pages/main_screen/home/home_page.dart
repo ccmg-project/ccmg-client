@@ -8,6 +8,8 @@ import 'package:client_app/presentation/pages/main_screen/menu_drawer/exam_histo
 import 'package:client_app/presentation/pages/main_screen/profile/helpcenter/helpcenter.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
 import 'package:client_app/presentation/pages/main_screen/wrong_question/wrong_question_page.dart';
+import 'package:client_app/presentation/pages/main_screen/bookmark/bookmark_question_page.dart';
+import 'package:client_app/logic/bookmark/providers/bookmark_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -447,7 +449,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     bgColor: Colors.lightBlue.withValues(alpha: 0.1),
                                     onTap: () => Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (_) => const ComingSoonPage()),
+                                      MaterialPageRoute(builder: (_) => const BookmarkQuestionPage()),
                                     ),
                                   ),
                               ],

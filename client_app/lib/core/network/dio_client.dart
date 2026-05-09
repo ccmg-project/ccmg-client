@@ -37,20 +37,23 @@ class DioClient {
         onResponse: (response, handler) {
           final data = response.data;
           if (data is Map<String, dynamic>) {
-            if (data['success'] == true) {
-              response.data = data['data']; // Bóc tách thẳng payload
-              return handler.next(response);
-            } else {
-              // Ném lỗi DioException mang theo message từ API
-              return handler.reject(
-                DioException(
-                  requestOptions: response.requestOptions,
-                  response: response,
-                  type: DioExceptionType.badResponse,
-                  error: data['message'] ?? 'Lỗi không xác định',
-                ),
-              );
+            if (data.containsKey('success')) {
+              if (data['success'] == true) {
+                response.data = data['data']; // Bóc tách thẳng payload
+                return handler.next(response);
+              } else {
+                // Ném lỗi DioException mang theo message từ API
+                return handler.reject(
+                  DioException(
+                    requestOptions: response.requestOptions,
+                    response: response,
+                    type: DioExceptionType.badResponse,
+                    error: data['message'] ?? 'Lỗi không xác định',
+                  ),
+                );
+              }
             }
+            // Nếu không có trường 'success' (endpoint không dùng ApiResponse), cho phép trả về data gốc
           }
           return handler.next(response);
         },

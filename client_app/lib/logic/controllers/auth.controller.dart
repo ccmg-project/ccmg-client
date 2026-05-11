@@ -1,8 +1,11 @@
 import 'package:client_app/logic/models/user.model.dart';
+import 'package:client_app/logic/services/social_auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 final authControllerProvider = Provider<AuthController>((ref) {
   return AuthController(FirebaseAuth.instance, FirebaseFirestore.instance);
@@ -11,6 +14,8 @@ final authControllerProvider = Provider<AuthController>((ref) {
 class AuthController {
   final FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
+  final _secureStorage = const FlutterSecureStorage();
+  final _socialAuthService = SocialAuthService();
 
   AuthController(this._firebaseAuth, this._firestore);
 
@@ -89,6 +94,39 @@ class AuthController {
     } catch (e) {
       throw Exception('UNKNOWN_ERROR: ${e.toString()}');
     }
+  }
+
+  /// Đăng nhập bằng Apple ID, call backend API /v1/auth/social-login.
+  /// Lưu accessToken và refreshToken vào secure storage.
+  Future<void> signInWithApple() async {
+    final credential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+    );
+
+    final identityToken = credential.identityToken;
+    if (identityToken == null) {
+      throw Exception('Apple identity token is null');
+    }
+
+    // Apple chỉ trả name ở lần đăng nhập đầu tiên
+    final name = [
+      credential.givenName,
+      credential.familyName,
+    ].where((s) => s != null && s.isNotEmpty).join(' ').trim();
+
+    final result = await _socialAuthService.socialLogin(
+      provider: 'apple',
+      token: identityToken,
+      name: name.isNotEmpty ? name : null,
+    );
+
+    await _secureStorage.write(key: 'accessToken', value: result.accessToken);
+    await _secureStorage.write(key: 'refreshToken', value: result.refreshToken);
+
+    debugPrint('Apple Sign In thành công: ${result.email}');
   }
 
   /// Phương thức Đăng xuất (Sign Out).

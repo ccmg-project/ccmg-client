@@ -90,23 +90,26 @@ class _SigninPageState extends ConsumerState<SigninPage> {
   Future<void> _onAppleLogin() async {
     setState(() => _loading = true);
     try {
-      final credential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-      );
+      await ref.read(authControllerProvider).signInWithApple();
 
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainScreen()),
-            (route) => false,
+        (route) => false,
       );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (!mounted) return;
+      // Không hiện lỗi nếu user tự cancel
+      if (e.code != AuthorizationErrorCode.canceled) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Đăng nhập Apple thất bại: ${e.message}')),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Đăng nhập Apple thất bại: $e')),
+        const SnackBar(content: Text('Đăng nhập thất bại. Vui lòng thử lại.')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);

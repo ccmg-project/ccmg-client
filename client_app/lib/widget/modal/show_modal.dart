@@ -1,17 +1,16 @@
 import 'dart:async';
-
-import 'package:client_app/config/assets/app_icons.dart';
-import 'package:client_app/config/assets/app_vectors.dart';
-import 'package:client_app/config/themes/app_color.dart';
-import 'package:client_app/views/main_screen/exam/total_exam_page.dart';
+import 'package:client_app/presentation/atoms/assets/app_icons.dart'; 
+import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
+import 'package:client_app/core/tokens/app_color.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
-import '../../models/dictionary.model.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
-
+import '../../logic/dictionary/domain/entities/dictionary_entity.dart';
+import '../../logic/exam/domain/entities/listquestion.entity.dart';
+import '../smarttext.dart';
 import '../youtube_video_section.dart';
 
 Future<void> showSuccessDialog(
@@ -25,7 +24,6 @@ Future<void> showSuccessDialog(
   VoidCallback? onClosed,
 }) async {
   final theme = Theme.of(context);
-  // Gọi dialog chuẩn Material, tự căn giữa.
   final future = showDialog<void>(
     context: context,
     barrierDismissible: barrierDismissible,
@@ -37,36 +35,34 @@ Future<void> showSuccessDialog(
         backgroundColor: Colors.white,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-          child: Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SvgPicture.asset(AppIcons.imgPassSetting),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: SvgPicture.asset(AppIcons.imgPassSetting),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: Colors.black,
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColor.textpriCol),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColor.textpriCol),
+              ),
+              const SizedBox(height: 16),
+              const SizedBox(
+                width: double.infinity,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ],
           ),
         ),
       );
@@ -75,9 +71,9 @@ Future<void> showSuccessDialog(
 
   if (autoCloseAfter != null) {
     Future.delayed(autoCloseAfter, () {
-      // Tránh lỗi nếu đã đóng
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (navigator.canPop()) navigator.pop();
+      if (context.mounted) { 
+         Navigator.of(context, rootNavigator: true).pop();
+      }
     });
   }
 
@@ -95,14 +91,12 @@ Future<void> showRemoveBottomSheet(
   VoidCallback? onSecondary,
   bool isDismissible = true,
 }) async {
-  final theme = Theme.of(context);
-
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     isDismissible: isDismissible,
-    backgroundColor: Color(0xffF5F9FF),
+    backgroundColor: const Color(0xffF5F9FF),
     barrierColor: Colors.black54,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -114,28 +108,15 @@ Future<void> showRemoveBottomSheet(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // drag handle
             Container(
-              width: 44,
-              height: 4,
+              width: 44, height: 4,
               margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(2)),
             ),
-
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: Text(title, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w600)),
             ),
-
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.all(18.0),
@@ -147,11 +128,9 @@ Future<void> showRemoveBottomSheet(
                       flex: 1,
                       child: Container(
                         height: 150,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.black,
-                          borderRadius: BorderRadius.horizontal(
-                            left: Radius.circular(20),
-                          ),
+                          borderRadius: BorderRadius.horizontal(left: Radius.circular(20)),
                         ),
                       ),
                     ),
@@ -159,11 +138,9 @@ Future<void> showRemoveBottomSheet(
                       flex: 2,
                       child: Container(
                         height: 150,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.horizontal(
-                            right: Radius.circular(20),
-                          ),
+                          borderRadius: BorderRadius.horizontal(right: Radius.circular(20)),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12.0),
@@ -172,25 +149,13 @@ Future<void> showRemoveBottomSheet(
                             children: [
                               Row(
                                 children: [
-                                  Text(
-                                    'courses',
-                                    style: TextStyle(
-                                      color: AppColor.buttomThirdCol,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  Spacer(),
+                                  const Text('courses', style: TextStyle(color: AppColor.buttomThirdCol, fontWeight: FontWeight.w500)),
+                                  const Spacer(),
                                   SvgPicture.asset(AppVector.iconTag),
                                 ],
                               ),
-                              SizedBox(height: 5),
-                              Text(
-                                "topic",
-                                style: TextStyle(
-                                  color: AppColor.textpriCol,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
+                              const SizedBox(height: 5),
+                              const Text("topic", style: TextStyle(color: AppColor.textpriCol, fontWeight: FontWeight.w500)),
                             ],
                           ),
                         ),
@@ -200,10 +165,7 @@ Future<void> showRemoveBottomSheet(
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Buttons
             Row(
               children: [
                 if (secondaryText != null) ...[
@@ -213,10 +175,7 @@ Future<void> showRemoveBottomSheet(
                         Navigator.of(ctx).pop();
                         onSecondary?.call();
                       },
-                      child: Text(
-                        secondaryText,
-                        style: TextStyle(color: Colors.black),
-                      ),
+                      child: Text(secondaryText, style: const TextStyle(color: Colors.black)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -239,52 +198,48 @@ Future<void> showRemoveBottomSheet(
   );
 }
 
+// --- POPUP THOÁT BÀI THI ---
 Future<void> showBackModalExam(BuildContext context) async {
   await showDialog<void>(
     context: context,
-    barrierDismissible: false,
+    barrierDismissible: true, 
     builder: (BuildContext dialogContext) {
       return Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 40),
         backgroundColor: Colors.white,
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                "Rời bài kiểm tra",
+              const Text(
+                "Thoát bài thi",
+                style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Tiến độ làm bài của bạn sẽ không được lưu nếu bạn thoát bây giờ. Bạn có chắc muốn dừng lại không?',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColor.buttonprimaryCol,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                ),
+                style: TextStyle(color: Colors.black87, fontSize: 14, height: 1.4),
               ),
-              SizedBox(height: 15),
-              Text(
-                'BẠN CÓ CHẮC CHẮN MUỐN \n RỜI BÀI KIỂM TRA KHÔNG',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black38),
-              ),
-              SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text("Tiếp tục làm bài"),
-              ),
-              SizedBox(height: 15),
-              TextButton(
-                onPressed: () => {
-                  Navigator.pop(context),
-                  Navigator.pop(context),
-                },
-                child: Text(
-                  "Rời đi",
-                  style: TextStyle(color: AppColor.buttonprimaryCol),
-                ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Hủy", style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.w500)),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Thoát", style: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ],
               ),
             ],
           ),
@@ -292,43 +247,113 @@ Future<void> showBackModalExam(BuildContext context) async {
       );
     },
   );
-
-  print("Dialog đã đóng xong.");
 }
 
-Widget _buildAnswerButton(
-  String option, // 'A', 'B', 'C', 'D'
-  String? selectedAnswer, // Đáp án đã chọn cho câu hỏi này
-  VoidCallback? onTap,
-) {
-  // Xác định xem đáp án này có phải là đáp án đã chọn không
-  final bool isSelected = selectedAnswer == option;
+// --- POPUP NỘP BÀI ---
+Future<void> showSuccessModalExam(
+  BuildContext context, {
+  VoidCallback? onConfirm,
+  int answeredCount = 0,
+  int totalQuestions = 1, 
+}) async {
+  
+  bool isCompleted = answeredCount >= totalQuestions && totalQuestions > 0;
+  String title = isCompleted ? "Nộp bài sớm" : "Chưa hoàn thành";
+  String content = isCompleted 
+      ? "Vẫn còn thời gian kiểm tra.\nBạn có muốn nộp bài không?" 
+      : "Bạn vẫn chưa hoàn thành toàn bộ câu hỏi. Bạn có muốn nộp bài luôn không?";
 
-  // Định nghĩa màu dựa trên trạng thái chọn
-  final Color backgroundColor = isSelected ? Colors.blue : Colors.white;
-  final Color textColor = isSelected ? Colors.white : Colors.black;
-
-  return TextButton(
-    onPressed: onTap,
-    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-    child: Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: backgroundColor,
-        border: Border.all(
-          color: Colors.grey.shade400,
-          width: 1,
-        ), // Thêm border cho đẹp
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(
-          option,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: textColor,
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    builder: (BuildContext dialogContext) {
+      return Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 40),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                content,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black87, fontSize: 14, height: 1.4),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Làm tiếp", style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.w500)),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      onConfirm?.call();
+                    },
+                    child: const Text("Nộp bài", style: TextStyle(color: Color(0xFF3B82F6), fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ],
           ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildAnswerButton({
+  required String label,
+  required int index,
+  required String? userSelectedIndex,
+  required int correctIndex,
+  required bool isReview,
+}) {
+  // --- MÀU SẮC THEO BẢNG MÀU BRAND ---
+  Color bgColor = AppColor.answerUnselectedCircle; // C8D9E6
+  Color textColor = AppColor.gray800; // 1E293B
+
+  if (isReview) {
+    // --- CHẾ ĐỘ XEM LẠI ---
+    if (index == correctIndex) {
+      bgColor = AppColor.statusSuccessFill; // Đúng -> Xanh lá
+      textColor = AppColor.textWhite;
+    } else if (userSelectedIndex == index.toString()) {
+      bgColor = AppColor.statusErrorFill; // Chọn sai -> Đỏ
+      textColor = AppColor.textWhite;
+    }
+  } else {
+    // --- CHẾ ĐỘ ĐANG LÀM BÀI ---
+    if (userSelectedIndex == index.toString()) {
+      bgColor = AppColor.brandPrimary; // Đã chọn -> Navy đậm
+      textColor = AppColor.textWhite;
+    }
+  }
+
+  return Container(
+    width: 36,
+    height: 36,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: bgColor,
+    ),
+    child: Center(
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: textColor,
         ),
       ),
     ),
@@ -336,195 +361,227 @@ Widget _buildAnswerButton(
 }
 
 Future<void> showListAnswerBottomSheet(
-  BuildContext context,
-  int totalQuestions,
-  int answeredQuestions,
-  int questionIndex,
-  List<String?>
-  selectedAnswers, // Danh sách đáp án đã chọn (Là Key Dài hoặc null)
-  Function(int index) onJumpToQuestion,
-) async {
+    BuildContext context, {
+      required List<ListQuestion> questions,
+      required Map<String, String?> userAnswers,
+      required int currentQuestionIndex,
+      required Set<String> bookmarkedQuestions,
+      required Function(int index) onJumpToQuestion,
+      required Function(String qId) onToggleBookmark,
+      bool isReview = false,
+      bool hideBookmark = false,
+    }) async {
+
+  final double itemHeight = 70; // 👈 chỉnh nếu UI lệch
+
+  final ScrollController scrollController = ScrollController(
+    initialScrollOffset: currentQuestionIndex > 2
+        ? (currentQuestionIndex - 2) * itemHeight
+        : 0,
+  );
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xffF4F2F2),
-
+    backgroundColor: AppColor.backgroundPrimary,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
     builder: (ctx) {
       return SizedBox(
-        height: MediaQuery.of(context).size.height * 0.5,
-        child: Padding(
-          padding: const EdgeInsets.all(9),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "Danh sách các câu hỏi($answeredQuestions/$totalQuestions)",
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w700,
-                ),
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+
+            // Thanh kéo
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColor.gray300,
+                borderRadius: BorderRadius.circular(10),
               ),
-              const SizedBox(height: 15),
-              const Divider(),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: List.generate(totalQuestions, (index) {
-                      final questionNumber = index + 1;
+            ),
 
-                      final String? selectedOptionForQuestion =
-                          selectedAnswers.length > index
-                          ? selectedAnswers[index]
-                          : null;
+            const SizedBox(height: 24),
 
-                      // LƯU Ý: selectedOptionForQuestion LÀ KEY DÀI ("A. Tính pháp lý") HOẶC NULL
+            // Title
+            Text(
+              isReview ? "Kết quả chi tiết" : "Danh sách câu hỏi",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColor.gray800,
+              ),
+            ),
 
-                      final bool isCurrent = index == questionIndex;
-                      final bool isAnswered = selectedOptionForQuestion != null;
+            const SizedBox(height: 16),
 
-                      final Color rowColor = isCurrent
-                          ? Colors.blue.withOpacity(0.1) // Câu hiện tại
-                          : isAnswered
-                          ? AppColor.primaryBlue.withOpacity(
-                              0.1,
-                            ) // MÀU CHO CÂU ĐÃ TRẢ LỜI
-                          : Colors.transparent;
+            /// ================= LIST =================
+            Expanded(
+              child: ListView.builder(
+                controller: scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: questions.length,
+                itemExtent: itemHeight, // 👈 QUAN TRỌNG để scroll chuẩn
+                itemBuilder: (context, index) {
+                  final question = questions[index];
+                  final qId = question.id;
+                  final selectedIdx = userAnswers[qId];
+                  final isBookmarked = bookmarkedQuestions.contains(qId);
+                  final isCurrent = index == currentQuestionIndex;
 
-                      void jumpToQuestion() {
-                        Navigator.pop(context);
-                        onJumpToQuestion(index);
+                  /// ====== COLOR LOGIC ======
+                  Color rowBgColor = AppColor.backgroundPrimary;
+                  Color borderColor =
+                  isCurrent ? AppColor.brandPrimary : AppColor.gray200;
+
+                  if (isReview) {
+                    if (selectedIdx == null) {
+                      rowBgColor = AppColor.gray50;
+                    } else if (int.tryParse(selectedIdx) !=
+                        question.correctIndex) {
+                      rowBgColor = AppColor.statusErrorBackground;
+                      if (isCurrent) {
+                        borderColor = AppColor.statusErrorFill;
                       }
+                    } else {
+                      rowBgColor = AppColor.statusSuccessBackground;
+                      if (isCurrent) {
+                        borderColor = AppColor.statusSuccessFill;
+                      }
+                    }
+                  }
 
-                      return InkWell(
-                        onTap: jumpToQuestion,
-                        child: Container(
-                          color: rowColor,
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              // 1. Text Câu hỏi
-                              SizedBox(
-                                width: 80,
-                                child: Text(
-                                  "Câu hỏi $questionNumber",
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w700,
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: rowBgColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: borderColor,
+                        width: isCurrent ? 1.8 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        /// ===== BOOKMARK =====
+                        if (!hideBookmark)
+                          IconButton(
+                            icon: Icon(
+                              isBookmarked
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_border_rounded,
+                              color: isBookmarked
+                                  ? AppColor.brandStar
+                                  : AppColor.gray400,
+                            ),
+                            onPressed: () {
+                              onToggleBookmark(qId);
+                            },
+                          )
+                        else
+                          const SizedBox(width: 48),
+
+                        /// ===== CONTENT =====
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: const BorderRadius.horizontal(
+                              right: Radius.circular(16),
+                            ),
+                            onTap: () {
+                              Navigator.pop(context);
+                              onJumpToQuestion(index);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 8,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  /// Câu X
+                                  SizedBox(
+                                    width: 70,
+                                    child: Text(
+                                      "Câu ${index + 1}",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 18,
+                                        color: isCurrent
+                                            ? (isReview
+                                            ? AppColor.gray800
+                                            : AppColor.brandPrimary)
+                                            : AppColor.gray800,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
 
-                              // 2. Các nút đáp án (Giờ chỉ để hiển thị trạng thái)
-                              // Vấn đề: Chúng ta chỉ lưu KEY DÀI, nên không thể so sánh 'A' với 'A. Tính pháp lý'
-                              // Ta sẽ chỉ so sánh Label ngắn ('A') với Label ngắn đã trích xuất từ Key Dài.
-                              _buildAnswerButton(
-                                'A',
-                                selectedOptionForQuestion?.startsWith('A') ==
-                                        true
-                                    ? 'A'
-                                    : null,
-                                null,
+                                  /// A B C D
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                      children: List.generate(4, (i) {
+                                        return _buildAnswerButton(
+                                          label:
+                                          String.fromCharCode(65 + i),
+                                          index: i,
+                                          userSelectedIndex: selectedIdx,
+                                          correctIndex:
+                                          question.correctIndex,
+                                          isReview: isReview,
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              _buildAnswerButton(
-                                'B',
-                                selectedOptionForQuestion?.startsWith('B') ==
-                                        true
-                                    ? 'B'
-                                    : null,
-                                null,
-                              ),
-                              _buildAnswerButton(
-                                'C',
-                                selectedOptionForQuestion?.startsWith('C') ==
-                                        true
-                                    ? 'C'
-                                    : null,
-                                null,
-                              ),
-                              _buildAnswerButton(
-                                'D',
-                                selectedOptionForQuestion?.startsWith('D') ==
-                                        true
-                                    ? 'D'
-                                    : null,
-                                null,
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      );
-                    }),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            /// ================= BUTTON =================
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    color: AppColor.gray100,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Center(
+                    child: Text(
+                      isReview ? "ĐÓNG" : "QUAY LẠI LÀM BÀI",
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColor.gray800,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
+            )
+          ],
         ),
       );
     },
   );
-}
-
-Future<void> showSuccessModalExam(
-  BuildContext context, {
-  VoidCallback? onConfirm,
-}) async {
-  await showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext dialogContext) {
-      return Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-        backgroundColor: Colors.white,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                // Dùng const
-                "Nộp bài kiểm tra",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColor.buttonprimaryCol,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                ),
-              ),
-              const SizedBox(height: 15),
-              const Text(
-                'BẠN CÓ CHẮC CHẮN MUỐN \n NỘP BÀI KIỂM TRA KHÔNG',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black38),
-              ),
-              const SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  onConfirm?.call();
-                },
-                child: const Text("Nộp bài kiểm tra"),
-              ),
-              const SizedBox(height: 15),
-              TextButton(
-                onPressed: () => {Navigator.pop(context)},
-                child: const Text(
-                  "Quay lại",
-                  style: TextStyle(color: AppColor.buttonprimaryCol),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-
-  print("Dialog đã đóng xong.");
 }
 
 Future<void> _openYoutubeApp(String url) async {
@@ -536,23 +593,18 @@ Future<void> showExplanationModal(
   BuildContext context,
   String explanation, {
   String? youtubeUrl,
+  List<DictionaryEntity> dictionary = const [],
 }) async {
   await showDialog(
     context: context,
     useRootNavigator: true,
     builder: (ctx) {
       return AlertDialog(
-        title: const Text(
-          "Giải thích đáp án",
-          style: TextStyle(
-            color: AppColor.buttonprimaryCol,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: const Text("Giải thích đáp án", style: TextStyle(color: AppColor.buttonprimaryCol, fontWeight: FontWeight.bold)),
         content: SizedBox(
           width: MediaQuery.of(ctx).size.width * 0.9,
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(), // Cuộn mượt kiểu iOS
+            physics: const BouncingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,83 +612,63 @@ Future<void> showExplanationModal(
                 if (youtubeUrl != null && youtubeUrl.isNotEmpty) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: YoutubeVideoSection(
-                      key: const ValueKey('youtube-player'),
-                      videoUrl: youtubeUrl,
-                    ),
+                    child: YoutubeVideoSection(key: const ValueKey('youtube-player'), videoUrl: youtubeUrl),
                   ),
                   const SizedBox(height: 16),
                 ],
                 const SizedBox(height: 8),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => _openYoutubeApp("https://www.youtube.com/@tienkingbds"),
+                    onPressed: () => _openYoutubeApp(""),
                     icon: const Icon(Icons.open_in_new),
                     label: const Text("Mở trên YouTube"),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  "Nội dung giải thích:",
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
+                const Text("Nội dung giải thích:", style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 8),
-                Text(
-                  explanation,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.6,
-                    color: Colors.black87,
-                  ),
+                SmartText(
+                  text: explanation,
+                  dictionary: dictionary,
+                  onTermTap: (term) => showTermDetailModal(context, term),
+                  style: const TextStyle(fontSize: 15, height: 1.6, color: Colors.black87),
                 ),
               ],
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("Đóng"),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Đóng"))],
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       );
     },
   );
 }
 
-// Popup xem chi tiết 1 thuật ngữ
-void showTermDetailModal(BuildContext context, DictionaryTerm term) {
+void showTermDetailModal(BuildContext context, DictionaryEntity term) {
   showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (_) {
-      return Padding(
+      return Container(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              term.term,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            Center(
+              child: Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 20), decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
             ),
-
+            Text(term.term, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
-
-            Text(
-              term.definition,
-              style: const TextStyle(fontSize: 16, height: 1.4),
-            ),
-
+            Flexible(child: SingleChildScrollView(physics: const BouncingScrollPhysics(), child: Text(term.definition, style: const TextStyle(fontSize: 16, height: 1.4)))),
             const SizedBox(height: 24),
-
             Align(
               alignment: Alignment.centerRight,
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColor.buttonprimaryCol, foregroundColor: Colors.white),
                 child: const Text("Đóng"),
               ),
             ),
@@ -650,14 +682,12 @@ void showTermDetailModal(BuildContext context, DictionaryTerm term) {
 Future<void> openTikTok(String url) async {
   try {
     final uri = Uri.parse(url);
-
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (e) {
     debugPrint('Không mở được TikTok: $e');
   }
 }
 
-// --- Quảng cáo Full Màn Hình (Interstitials Style) ---
 void showTikTokAd(
   BuildContext context,
   String videoMp4Url,
@@ -670,65 +700,80 @@ void showTikTokAd(
     barrierColor: Colors.black,
     transitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (_, __, ___) {
-      return _FullPageAdContent(
-        videoMp4Url: videoMp4Url,
-        tiktokUrl: tiktokOpenUrl,
-        onClosed: onClosed,
-      );
+      return _FullPageAdContent(videoMp4Url: videoMp4Url, tiktokUrl: tiktokOpenUrl, onClosed: onClosed);
     },
   );
 }
 
-// Widget quản lý logic đếm ngược và UI Full Screen
 class _FullPageAdContent extends StatefulWidget {
   final String videoMp4Url;
   final String tiktokUrl;
   final VoidCallback onClosed;
 
-  const _FullPageAdContent({
-    required this.videoMp4Url,
-    required this.tiktokUrl,
-    required this.onClosed,
-  });
+  const _FullPageAdContent({required this.videoMp4Url, required this.tiktokUrl, required this.onClosed});
 
   @override
   State<_FullPageAdContent> createState() => _FullPageAdContentState();
 }
 
 class _FullPageAdContentState extends State<_FullPageAdContent> {
-  int _secondsLeft = 5;
+  int _secondsToClose = 5;
+  int _totalSecondsLeft = 30;
   Timer? _timer;
   VideoPlayerController? _videoController;
+  bool _isStarted = false;
 
   @override
   void initState() {
     super.initState();
-    // 1. Khởi tạo Video (Lấy link video mp4 từ Firebase Remote Config hoặc Storage)
-    // Lưu ý: link này phải là link trực tiếp dẫn tới file .mp4
-    _videoController =
-        VideoPlayerController.networkUrl(Uri.parse(widget.videoMp4Url))
-          ..initialize().then((_) {
-            if (!mounted) return;
-            setState(() {});
-            _videoController!
-              ..setLooping(true)
-              ..play();
-          });
+    _initializeVideo();
+  }
 
-    // 2. Đếm ngược
+  Future<void> _initializeVideo() async {
+    try {
+      final storageRef = FirebaseStorage.instance.ref().child(widget.videoMp4Url);
+      final String downloadUrl = await storageRef.getDownloadURL();
+      _videoController = VideoPlayerController.networkUrl(Uri.parse(downloadUrl));
+      await _videoController!.initialize();
+      if (!mounted) return;
+      setState(() => _isStarted = true);
+      _videoController!..setLooping(true)..play();
+      _startTimers();
+    } catch (e) {
+      debugPrint("Lỗi: $e");
+      _closeAd();
+    }
+  }
+
+  void _startTimers() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsLeft > 0) {
-        if (mounted) setState(() => _secondsLeft--);
-      } else {
-        _timer?.cancel();
-      }
+      if (!mounted) return;
+      setState(() {
+        if (_secondsToClose > 0) {
+           _secondsToClose--;
+        }
+        if (_totalSecondsLeft > 0) {
+           _totalSecondsLeft--;
+        } else {
+           _closeAd();
+        }
+      });
     });
+  }
+
+  void _closeAd() {
+    _timer?.cancel();
+    _videoController?.pause();
+    if (mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+      widget.onClosed();
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _videoController?.dispose(); // Hủy video khi đóng ad
+    _videoController?.dispose();
     super.dispose();
   }
 
@@ -738,85 +783,50 @@ class _FullPageAdContentState extends State<_FullPageAdContent> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Hiển thị Video Full Màn Hình
           GestureDetector(
             onTap: () => openTikTok(widget.tiktokUrl),
-            child: SizedBox.expand(
-              child:
-                  _videoController != null &&
-                      _videoController!.value.isInitialized
-                  ? FittedBox(
-                      fit: BoxFit
-                          .cover, // Cắt video cho tràn màn hình giống TikTok
-                      child: SizedBox(
-                        width: _videoController!.value.size.width,
-                        height: _videoController!.value.size.height,
-                        child: VideoPlayer(_videoController!),
-                      ),
-                    )
-                  : const Center(
-                      child: CircularProgressIndicator(),
-                    ), // Đang tải video
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 500),
+              opacity: _isStarted ? 1.0 : 0.0,
+              child: _videoController != null && _videoController!.value.isInitialized
+                  ? FittedBox(fit: BoxFit.cover, child: SizedBox(width: _videoController!.value.size.width, height: _videoController!.value.size.height, child: VideoPlayer(_videoController!)))
+                  : const SizedBox.shrink(),
             ),
           ),
-
-          // Lớp phủ tối nhẹ để Text dễ đọc
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.black26),
+          if (_isStarted) ...[
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 10,
+              right: 20,
+              child: _secondsToClose > 0 ? _buildTimerBadge("Đóng sau ${_secondsToClose}s") : _buildCloseButton(),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white24)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.av_timer, color: Colors.white70, size: 18),
+                    const SizedBox(width: 8),
+                    Text("Video sẽ tự tắt sau ", style: TextStyle(color: Colors.white70, fontSize: 13.sp)),
+                    Text("${_totalSecondsLeft}s", style: TextStyle(color: Colors.orangeAccent, fontSize: 14.sp, fontWeight: FontWeight.bold)),
+                  ],
+                ),
               ),
             ),
-          ),
-
-          // 2. Nút đếm ngược / Đóng
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 10,
-            right: 20,
-            child: _secondsLeft > 0 ? _buildTimerBadge() : _buildCloseButton(),
-          ),
-
-          // Gợi ý nhỏ ở dưới cùng
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                "Bấm vào màn hình để xem trên TikTok",
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildTimerBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black54,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        "Đóng sau ${_secondsLeft}s",
-        style: const TextStyle(color: Colors.white),
-      ),
-    );
+  Widget _buildTimerBadge(String text) {
+    return Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)), child: Text(text, style: const TextStyle(color: Colors.white)));
   }
 
   Widget _buildCloseButton() {
-    return IconButton(
-      onPressed: () {
-        _videoController?.pause();
-        Navigator.pop(context);
-        widget.onClosed();
-      },
-      icon: const CircleAvatar(
-        backgroundColor: Colors.white24,
-        child: Icon(Icons.close, color: Colors.white),
-      ),
-    );
+    return IconButton(onPressed: _closeAd, icon: const CircleAvatar(backgroundColor: Colors.white24, child: Icon(Icons.close, color: Colors.white)));
   }
 }

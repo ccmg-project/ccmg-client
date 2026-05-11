@@ -109,3 +109,4 @@ Tuỳ nền tảng bạn có thể dùng các lệnh build tương ứng: `flutt
 Ứng dụng được xây dựng với tinh thần **học nhanh – làm gọn – trải nghiệm mượt**, phù hợp với người dùng trẻ và đội ngũ dev thích sự hiện đại, rõ ràng.
 
 
+

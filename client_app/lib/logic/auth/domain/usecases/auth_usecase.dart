@@ -50,8 +50,8 @@ class SocialLoginUseCase {
 
   SocialLoginUseCase(this._repository);
 
-  Future<UserEntity> execute(String provider, String token) {
-    return _repository.socialLogin(provider, token);
+  Future<UserEntity> execute(String provider, String token, {String? name}) {
+    return _repository.socialLogin(provider, token, name: name);
   }
 }
 

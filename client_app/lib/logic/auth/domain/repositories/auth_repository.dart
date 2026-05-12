@@ -14,7 +14,7 @@ abstract class AuthRepository {
 
   Future<UserEntity> zaloLogin(String accessToken, {String? phoneToken, Map<String, dynamic>? userInfo});
 
-  Future<UserEntity> socialLogin(String provider, String token);
+  Future<UserEntity> socialLogin(String provider, String token, {String? name});
 
   Future<void> logout();
 

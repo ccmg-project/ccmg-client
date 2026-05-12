@@ -15,6 +15,7 @@ import 'package:client_app/core/utils/validators.dart';
 import 'package:client_app/presentation/pages/intro/forgot_password_email_page.dart';
 import 'package:client_app/presentation/pages/auth/signup_page.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
+import 'package:client_app/logic/auth/data/datasources/social_auth_service.dart';
 
 class LoginFormOrganism extends ConsumerStatefulWidget {
   const LoginFormOrganism({super.key});
@@ -67,23 +68,29 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
     setState(() => _loading = true);
     try {
       final socialAuthService = ref.read(socialAuthServiceProvider);
-      String? token;
+      SocialAuthCredential? credential;
       
       if (provider == 'google') {
-        token = await socialAuthService.signInWithGoogle();
+        credential = await socialAuthService.signInWithGoogle();
       } else if (provider == 'facebook') {
-        token = await socialAuthService.signInWithFacebook();
+        credential = await socialAuthService.signInWithFacebook();
+      } else if (provider == 'apple') {
+        credential = await socialAuthService.signInWithApple();
       }
 
-      if (token != null) {
+      if (credential != null) {
         final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
-        await socialLoginUseCase.execute(provider, token);
+        await socialLoginUseCase.execute(
+          provider, 
+          credential.token,
+          name: credential.name,
+        );
         
         if (!mounted) return;
         ref.invalidate(userProfileProvider);
         AppNavigator.pushAndRemoveUtil(context, const MainScreen());
       } else {
-        throw Exception('Không lấy được mã xác thực từ $provider');
+        throw Exception('Không lấy được thông tin xác thực từ $provider');
       }
     } catch (e) {
       if (!mounted) return;
@@ -220,13 +227,21 @@ class _LoginFormOrganismState extends ConsumerState<LoginFormOrganism> {
                     onTap: () => _onSocialLogin('google'),
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: SocialButton(
                     label: "Facebook",
                     iconData: Icons.facebook,
                     iconColor: const Color(0xFF1877F2),
                     onTap: () => _onSocialLogin('facebook'),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: SocialButton(
+                    label: "Apple",
+                    iconPath: AppIcons.apppleIcon,
+                    onTap: () => _onSocialLogin('apple'),
                   ),
                 ),
               ],

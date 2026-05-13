@@ -19,6 +19,8 @@ import 'package:showcaseview/showcaseview.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:client_app/core/localization/app_translation.dart';
 import 'package:client_app/logic/localization/providers/locale_provider.dart';
+import 'package:client_app/presentation/pages/main_screen/home/home_page.dart';
+import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -170,6 +172,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.black),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
+                ),
                 centerTitle: true,
                 title: Text(
                   'account'.tr(ref),
@@ -293,7 +303,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             ),
                             ProfileTile(
                               icon: Icons.play_circle_filled_rounded, 
-                              title: 'quick_guide'.tr(ref)
+                              title: 'quick_guide'.tr(ref),
+                              onTap: () {
+                                // Điều hướng về Home (index 0) và kích hoạt tour
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const MainScreen(startTour: true)),
+                                  (route) => false,
+                                );
+                              },
                             ),
                           ],
                         ),

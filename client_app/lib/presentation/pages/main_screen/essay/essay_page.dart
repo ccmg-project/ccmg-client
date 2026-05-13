@@ -28,6 +28,14 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
+        ),
         title: Text(
           "essay_title".tr(ref),
           style: AppTypography.heading3.copyWith(

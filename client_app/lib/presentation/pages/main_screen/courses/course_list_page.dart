@@ -1,59 +1,18 @@
 import 'package:flutter/material.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import '../../../../logic/course/domain/entities/course_model.dart';
+import '../../../../logic/course/providers/course_provider.dart';
+import '../../../../logic/course/data/models/course.model.dart';
 import '../../../organisms/course/course_card_widget.dart';
 
-class CourseListPage extends StatefulWidget {
+class CourseListPage extends ConsumerWidget {
   const CourseListPage({Key? key}) : super(key: key);
 
   @override
-  State<CourseListPage> createState() => _CourseListPageState();
-}
-
-class _CourseListPageState extends State<CourseListPage> {
-  List<CourseModel> _courses = [];
-  List<Map<String, dynamic>> _rawCourses = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  Future<void> _loadData() async {
-    try {
-      final String response = await rootBundle.loadString('assets/data/data.json');
-      final data = await json.decode(response);
-      
-      final List<dynamic> allCourses = data['courses'] ?? [];
-      
-      // Lọc các khóa học của AutomationLand và map sang CourseModel
-      final filteredRaw = allCourses.where((c) => c['source'] == 'AutomationLand').toList();
-      
-      setState(() {
-        _rawCourses = filteredRaw.cast<Map<String, dynamic>>();
-        _courses = _rawCourses.map((e) => CourseModel.fromJson(e)).toList();
-        
-        // Nếu muốn test với Mock Data (bỏ comment dòng dưới)
-        // _courses = mockCourses;
-        
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Đồng bộ màu nền và màu AppBar theo theme chung của app
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    
+    final coursesAsync = ref.watch(automationLandCoursesProvider);
+
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
@@ -80,24 +39,40 @@ class _CourseListPageState extends State<CourseListPage> {
           )
         ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: _courses.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                final course = _courses[index];
-                final rawCourseData = _rawCourses.isNotEmpty ? _rawCourses[index] : <String, dynamic>{};
-                
-                // Gọi Widget Card đã tách
-                return CourseCardWidget(
-                  course: course,
-                  index: index,
-                  rawCourseData: rawCourseData,
-                );
-              },
-            ),
+      body: coursesAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, stack) => Center(
+          child: Text(
+            'Lỗi tải danh sách khóa học: $err',
+            style: const TextStyle(color: Colors.red),
+          ),
+        ),
+        data: (courses) {
+          if (courses.isEmpty) {
+            return const Center(child: Text('Không có khóa học nào được tìm thấy.'));
+          }
+          
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: courses.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            itemBuilder: (context, index) {
+              final course = courses[index];
+              
+              // Chuyển đổi sang Map raw data để tương thích ngược với CourseDetailPage cũ
+              final rawCourseData = course is CourseModel 
+                  ? course.toJson() 
+                  : <String, dynamic>{};
+
+              return CourseCardWidget(
+                course: course,
+                index: index,
+                rawCourseData: rawCourseData,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../logic/course/domain/entities/course_model.dart';
+import '../../../../logic/course/domain/entities/course.entity.dart';
 import '../../pages/main_screen/courses/course_detail_page.dart';
 
 class CourseCardWidget extends StatelessWidget {
-  final CourseModel course;
+  final Course course;
   final int index;
   // Truyền full JSON data nếu màn hình Detail vẫn đang xài Map<String, dynamic>
   // Ở đây giả định ta vẫn truyền course as Map để không phá vỡ CourseDetailPage cũ

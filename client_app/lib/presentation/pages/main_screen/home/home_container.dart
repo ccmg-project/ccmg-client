@@ -33,12 +33,6 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void initState() {
     super.initState();
-    _pages = [
-      HomePage(onOpenDrawer: _toggleDrawer, startTour: widget.startTour),
-      FlashcardPage(onBackToHome: _backToHomePage),
-      DictionaryPage(onBackToHome: _backToHomePage),
-      TotalHistoryPage(onBackToHome: _backToHomePage),
-    ];
 
     _drawerIconController =
         AnimationController(
@@ -137,6 +131,13 @@ class _HomeContainerState extends State<HomeContainer>
 
   @override
   Widget build(BuildContext context) {
+    _pages = [
+      HomePage(onOpenDrawer: _toggleDrawer, startTour: widget.startTour),
+      FlashcardPage(onBackToHome: _backToHomePage),
+      DictionaryPage(onBackToHome: _backToHomePage),
+      TotalHistoryPage(onBackToHome: _backToHomePage),
+    ];
+
     return Stack(
       children: [
         Positioned(

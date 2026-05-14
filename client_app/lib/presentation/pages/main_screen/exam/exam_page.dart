@@ -52,14 +52,7 @@ class _ExamPageState extends ConsumerState<ExamPage> with SingleTickerProviderSt
       appBar: AppBar(
         elevation: 0,
         backgroundColor: AppColor.priAppbar,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context);
-            }
-          },
-        ),
+        automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(
           "exam_title".tr(ref),

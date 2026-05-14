@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/datasources/course_remote_data_source.dart';
+import '../data/datasources/course_local_data_source.dart';
 import '../data/repositories/course_repository_impl.dart';
 import '../domain/repositories/i_course_repository.dart';
 import '../domain/entities/course.entity.dart';
@@ -10,9 +11,14 @@ final courseRemoteDataSourceProvider = Provider<CourseRemoteDataSource>((ref) {
   return CourseRemoteDataSource();
 });
 
+final courseLocalDataSourceProvider = Provider<CourseLocalDataSource>((ref) {
+  return CourseLocalDataSource();
+});
+
 final courseRepositoryProvider = Provider<ICourseRepository>((ref) {
-  final dataSource = ref.watch(courseRemoteDataSourceProvider);
-  return CourseRepositoryImpl(dataSource);
+  final remoteDS = ref.watch(courseRemoteDataSourceProvider);
+  final localDS = ref.watch(courseLocalDataSourceProvider);
+  return CourseRepositoryImpl(remoteDS, localDS);
 });
 
 final getAllCoursesUseCaseProvider = Provider<GetAllCoursesUseCase>((ref) {
@@ -26,6 +32,12 @@ final checkCourseHasExamsUseCaseProvider = Provider<CheckCourseHasExamsUseCase>(
 final coursesProvider = FutureProvider<List<Course>>((ref) async {
   final useCase = ref.watch(getAllCoursesUseCaseProvider);
   return await useCase();
+});
+
+/// Lấy danh sách khóa học từ AutomationLand
+final automationLandCoursesProvider = FutureProvider<List<Course>>((ref) async {
+  final allCourses = await ref.watch(coursesProvider.future);
+  return allCourses.where((c) => c.source == 'AutomationLand').toList();
 });
 
 final coursesWithExamsProvider = FutureProvider<List<Course>>((ref) async {

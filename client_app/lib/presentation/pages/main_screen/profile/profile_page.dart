@@ -172,14 +172,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.black),
-                  onPressed: () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
+                automaticallyImplyLeading: false,
                 centerTitle: true,
                 title: Text(
                   'account'.tr(ref),

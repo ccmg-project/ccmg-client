@@ -28,6 +28,7 @@ class _EssayPageState extends ConsumerState<EssayPage> {
     return Scaffold(
       backgroundColor: AppColor.appBackground,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(
           "essay_title".tr(ref),
           style: AppTypography.heading3.copyWith(

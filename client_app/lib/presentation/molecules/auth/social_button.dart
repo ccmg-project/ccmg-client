@@ -32,23 +32,29 @@ class SocialButton extends StatelessWidget {
             border: Border.all(color: AppColor.gray200),
             color: Colors.white,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (iconPath != null)
-                Image.asset(iconPath!, height: 22.h, width: 22.w)
-              else if (iconData != null)
-                Icon(iconData, color: iconColor, size: 22.sp),
-              SizedBox(width: 8.w),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColor.gray700,
-                ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (iconPath != null)
+                    Image.asset(iconPath!, height: 22.h, width: 22.w)
+                  else if (iconData != null)
+                    Icon(iconData, color: iconColor, size: 22.sp),
+                  SizedBox(width: 8.w),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.gray700,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -49,19 +49,21 @@ class _SignupFormOrganismState extends ConsumerState<SignupFormOrganism> {
     setState(() => _loading = true);
     try {
       final socialService = SocialAuthService();
-      String? token;
+      SocialAuthCredential? credential;
 
       if (provider == 'google') {
-        token = await socialService.signInWithGoogle();
-      } else {
-        token = await socialService.signInWithFacebook();
+        credential = await socialService.signInWithGoogle();
+      } else if (provider == 'facebook') {
+        credential = await socialService.signInWithFacebook();
+      } else if (provider == 'apple') {
+        credential = await socialService.signInWithApple();
       }
 
-      if (token == null) {
+      if (credential == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Không thể lấy mã xác thực từ $provider. Vui lòng kiểm tra cấu hình Google/Facebook.'),
+              content: Text('Không thể lấy thông tin xác thực từ $provider.'),
               backgroundColor: AppColor.textError,
             ),
           );
@@ -71,7 +73,11 @@ class _SignupFormOrganismState extends ConsumerState<SignupFormOrganism> {
       }
 
       final loginUseCase = ref.read(socialLoginUseCaseProvider);
-      await loginUseCase.execute(provider, token);
+      await loginUseCase.execute(
+        provider,
+        credential.token,
+        name: credential.name,
+      );
 
       if (mounted) {
         AppNavigator.pushAndRemoveUtil(context, const MainScreen());
@@ -280,13 +286,21 @@ class _SignupFormOrganismState extends ConsumerState<SignupFormOrganism> {
                     onTap: () => _onSocialLogin('google'),
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: SocialButton(
                     label: "Facebook",
                     iconData: Icons.facebook,
                     iconColor: AppColor.facebookBlue,
                     onTap: () => _onSocialLogin('facebook'),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  child: SocialButton(
+                    label: "Apple",
+                    iconPath: AppIcons.apppleIcon,
+                    onTap: () => _onSocialLogin('apple'),
                   ),
                 ),
               ],

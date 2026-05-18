@@ -10,6 +10,7 @@ import 'package:client_app/presentation/pages/auth/signin_page.dart';
 import 'package:client_app/logic/auth/providers/auth_provider.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client_app/logic/auth/data/datasources/social_auth_service.dart';
 
 class SocialAuthOrganism extends ConsumerWidget {
   const SocialAuthOrganism({super.key});
@@ -21,22 +22,28 @@ class SocialAuthOrganism extends ConsumerWidget {
   ) async {
     try {
       final socialAuthService = ref.read(socialAuthServiceProvider);
-      String? token;
+      SocialAuthCredential? credential;
 
       if (provider == 'google') {
-        token = await socialAuthService.signInWithGoogle();
+        credential = await socialAuthService.signInWithGoogle();
       } else if (provider == 'facebook') {
-        token = await socialAuthService.signInWithFacebook();
+        credential = await socialAuthService.signInWithFacebook();
+      } else if (provider == 'apple') {
+        credential = await socialAuthService.signInWithApple();
       }
 
-      if (token != null) {
+      if (credential != null) {
         final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
-        await socialLoginUseCase.execute(provider, token);
+        await socialLoginUseCase.execute(
+          provider, 
+          credential.token, 
+          name: credential.name,
+        );
 
         if (!context.mounted) return;
         AppNavigator.pushAndRemoveUtil(context, const MainScreen());
       } else {
-        throw Exception('Không lấy được mã xác thực từ $provider');
+        throw Exception('Không lấy được thông tin xác thực từ $provider');
       }
     } catch (e) {
       if (!context.mounted) return;
@@ -73,6 +80,14 @@ class SocialAuthOrganism extends ConsumerWidget {
           iconData: Icons.facebook,
           iconColor: const Color(0xFF1877F2),
           onTap: () => _handleSocialLogin(context, ref, 'facebook'),
+        ),
+        SizedBox(height: 16.h),
+
+        // Apple
+        SocialButton(
+          label: "Continue with Apple",
+          iconPath: AppIcons.apppleIcon,
+          onTap: () => _handleSocialLogin(context, ref, 'apple'),
         ),
         SizedBox(height: 32.h),
 

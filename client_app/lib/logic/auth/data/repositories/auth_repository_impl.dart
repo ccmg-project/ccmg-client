@@ -65,10 +65,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<UserEntity> socialLogin(String provider, String token) async {
+  Future<UserEntity> socialLogin(String provider, String token, {String? name}) async {
     final requestData = {
       'provider': provider,
       'token': token,
+      if (name != null) 'name': name,
     };
     final authModel = await _remoteDataSource.socialLogin(requestData);
     await TokenService.saveTokens(

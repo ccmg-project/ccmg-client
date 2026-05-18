@@ -3,7 +3,8 @@ import 'package:client_app/presentation/atoms/button/app_button.dart';
 import 'package:client_app/presentation/atoms/assets/app_icons.dart';
 import 'package:client_app/presentation/atoms/assets/app_logo.dart';
 import 'package:client_app/core/tokens/app_color.dart';
-import 'package:client_app/logic/controllers/auth.controller.dart';
+import 'package:client_app/logic/auth/providers/auth_provider.dart';
+import 'package:client_app/logic/profile/providers/profile_provider.dart';
 import 'package:client_app/presentation/pages/intro/forgot_password_email_page.dart';
 import 'package:client_app/presentation/pages/intro/signup_page.dart';
 import 'package:client_app/presentation/pages/main_screen/main_screen.dart';
@@ -53,14 +54,14 @@ class _SigninPageState extends ConsumerState<SigninPage> {
 
     setState(() => _loading = true);
     try {
-      await ref
-          .read(authControllerProvider)
-          .signIn(
-            email: _emailController.text.trim(),
-            password: _pwdController.text,
-          );
+      final loginUseCase = ref.read(loginUseCaseProvider);
+      await loginUseCase.execute(
+        _emailController.text.trim(),
+        _pwdController.text,
+      );
 
       if (!mounted) return;
+      ref.invalidate(userProfileProvider);
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainScreen()),
@@ -90,9 +91,20 @@ class _SigninPageState extends ConsumerState<SigninPage> {
   Future<void> _onAppleLogin() async {
     setState(() => _loading = true);
     try {
-      await ref.read(authControllerProvider).signInWithApple();
+      final socialAuthService = ref.read(socialAuthServiceProvider);
+      final credential = await socialAuthService.signInWithApple();
+      
+      if (credential != null) {
+        final socialLoginUseCase = ref.read(socialLoginUseCaseProvider);
+        await socialLoginUseCase.execute(
+          'apple', 
+          credential.token,
+          name: credential.name,
+        );
+      }
 
       if (!mounted) return;
+      ref.invalidate(userProfileProvider);
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainScreen()),

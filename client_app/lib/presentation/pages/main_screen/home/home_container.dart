@@ -1,4 +1,5 @@
 import 'package:animations/animations.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:client_app/presentation/pages/main_screen/home/flashcard.dart';
 import 'package:client_app/presentation/pages/main_screen/home/home_page.dart';
 import 'package:client_app/presentation/pages/main_screen/home/dictionary.dart';
@@ -10,8 +11,9 @@ import '../menu_drawer/exam_history/all_exam_history.dart';
 typedef ToggleDrawerCallback = void Function();
 
 class HomeContainer extends StatefulWidget {
+  final bool startTour;
   final void Function(bool isOpen)? onDrawerStatusChanged;
-  const HomeContainer({super.key, this.onDrawerStatusChanged});
+  const HomeContainer({super.key, this.startTour = false, this.onDrawerStatusChanged});
 
   @override
   State<HomeContainer> createState() => _HomeContainerState();
@@ -31,6 +33,7 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   void initState() {
     super.initState();
+
     _drawerIconController =
         AnimationController(
           vsync: this,
@@ -129,7 +132,7 @@ class _HomeContainerState extends State<HomeContainer>
   @override
   Widget build(BuildContext context) {
     _pages = [
-      HomePage(onOpenDrawer: _toggleDrawer),
+      HomePage(onOpenDrawer: _toggleDrawer, startTour: widget.startTour),
       FlashcardPage(onBackToHome: _backToHomePage),
       DictionaryPage(onBackToHome: _backToHomePage),
       TotalHistoryPage(onBackToHome: _backToHomePage),

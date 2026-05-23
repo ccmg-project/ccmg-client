@@ -7,12 +7,6 @@ abstract class Env {
   @EnviedField(varName: 'APP_ID', obfuscate: true)
   static final String appId = _Env.appId;
 
-  @EnviedField(varName: 'ZMP_TOKEN', obfuscate: true)
-  static final String zmpToken = _Env.zmpToken;
-
-  @EnviedField(varName: 'VITE_API_UPLOAD_KEY', obfuscate: true)
-  static final String apiUploadKey = _Env.apiUploadKey;
-
   @EnviedField(varName: 'VITE_API_BASE_URL')
   static final String apiBaseUrl = _Env.apiBaseUrl;
 
@@ -27,7 +21,4 @@ abstract class Env {
 
   @EnviedField(varName: 'FACEBOOK_APP_ID', obfuscate: true)
   static final String facebookAppId = _Env.facebookAppId;
-
-  @EnviedField(varName: 'FACEBOOK_APP_SECRET', obfuscate: true)
-  static final String facebookAppSecret = _Env.facebookAppSecret;
 }

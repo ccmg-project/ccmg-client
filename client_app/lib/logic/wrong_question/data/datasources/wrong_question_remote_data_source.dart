@@ -41,7 +41,7 @@ class WrongQuestionRemoteDataSource {
 
   Future<void> clearAll() async {
     try {
-      await _dio.delete('/v1/wrong-questions');
+      await _dio.delete('/v1/wrong-questions/clear/all');
     } catch (e) {
       rethrow;
     }

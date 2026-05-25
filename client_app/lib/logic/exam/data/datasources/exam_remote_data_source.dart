@@ -88,7 +88,7 @@ class ExamRemoteDataSource {
 
   Future<void> bookmarkQuestion(String questionId) async {
     try {
-      await _dio.post('/v1/questions/$questionId/bookmark');
+      await _dio.post('/v1/bookmarks/bulk', data: {'ids': [questionId]});
     } on DioException catch (e) {
       throw Exception(e.error ?? e.message ?? 'Lỗi lưu câu hỏi');
     }
@@ -96,7 +96,7 @@ class ExamRemoteDataSource {
 
   Future<void> unbookmarkQuestion(String questionId) async {
     try {
-      await _dio.delete('/v1/questions/$questionId/bookmark');
+      await _dio.delete('/v1/bookmarks', data: {'ids': [questionId]});
     } on DioException catch (e) {
       throw Exception(e.error ?? e.message ?? 'Lỗi bỏ lưu câu hỏi');
     }
@@ -104,7 +104,7 @@ class ExamRemoteDataSource {
 
   Future<List<ListQuestionModel>> getBookmarkedQuestions() async {
     try {
-      final response = await _dio.get('/v1/questions/bookmarked');
+      final response = await _dio.get('/v1/bookmarks');
       final data = response.data;
       if (data is Map && data['data'] != null) {
         final List<dynamic> listData = data['data'];

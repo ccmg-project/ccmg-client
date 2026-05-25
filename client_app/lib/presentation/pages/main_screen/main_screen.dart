@@ -1,3 +1,4 @@
+import 'package:showcaseview/showcaseview.dart';
 import 'package:client_app/presentation/atoms/assets/app_vectors.dart';
 import 'package:client_app/core/tokens/app_color.dart';
 import 'package:client_app/presentation/pages/main_screen/exam/exam_page.dart';
@@ -9,20 +10,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:remixicon/remixicon.dart';
 import 'essay/essay_page.dart';
 import 'package:client_app/presentation/pages/main_screen/comingsoon/coming_soon_page.dart';
 import 'package:client_app/core/localization/app_translation.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
-  const MainScreen({super.key});
+  final bool startTour;
+  const MainScreen({super.key, this.startTour = false});
 
   @override
   ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-final GlobalKey homeContainerKey = GlobalKey();
-
 class _MainScreenState extends ConsumerState<MainScreen> {
+  final GlobalKey _homeContainerKey = GlobalKey();
   int _currentIndex = 0;
   bool _isDrawerOpen = false;
 
@@ -34,7 +36,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     super.initState();
     _pages = <Widget>[
       HomeContainer(
-        key: homeContainerKey,
+        key: _homeContainerKey,
+        startTour: widget.startTour,
         onDrawerStatusChanged: (isOpen) {
           setState(() {
             _isDrawerOpen = isOpen;
@@ -61,29 +64,29 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     // Generate tabs dynamically to support real-time translation
     final List<_TabInfo> tabs = [
       _TabInfo(
-        title: 'home'.tr(ref),
-        svgPath: AppVector.iconHome,
-        activeSvgPath: AppVector.iconHomeActive,
+        title: 'Trang chủ',
+        icon: RemixIcons.home_4_line,
+        activeIcon: RemixIcons.home_4_fill,
       ),
       _TabInfo(
-        title: 'courses'.tr(ref),
-        svgPath: AppVector.iconCourses,
-        activeSvgPath: AppVector.iconCoursesActive,
+        title: 'Chuyên đề',
+        icon: RemixIcons.book_open_line,
+        activeIcon: RemixIcons.book_open_fill,
       ),
       _TabInfo(
-        title: 'multiple_choice'.tr(ref),
-        svgPath: AppVector.iconExam,
-        activeSvgPath: AppVector.iconExamActive,
+        title: 'Trắc nghiệm',
+        icon: RemixIcons.pencil_line,
+        activeIcon: RemixIcons.pencil_fill,
       ),
       _TabInfo(
-        title: 'essay'.tr(ref),
-        svgPath: AppVector.iconEssay,
-        activeSvgPath: AppVector.iconEssayActive,
+        title: 'Tự luận',
+        icon: RemixIcons.file_list_2_line,
+        activeIcon: RemixIcons.file_list_2_fill,
       ),
       _TabInfo(
-        title: 'account'.tr(ref),
-        svgPath: AppVector.iconProfile,
-        activeSvgPath: AppVector.iconProfileActive,
+        title: 'Tài khoản',
+        icon: RemixIcons.user_3_line,
+        activeIcon: RemixIcons.user_3_fill,
       ),
     ];
 
@@ -103,78 +106,72 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               setState(() => _currentIndex = 0);
             }
           },
-          child: Scaffold(
-            backgroundColor: Colors.white,
-            body: PageStorage(
-              bucket: _bucket,
-              child: IndexedStack(index: _currentIndex, children: _pages),
-            ),
-            bottomNavigationBar: _isDrawerOpen
-                ? null
-                : BottomNavigationBar(
-                    backgroundColor: AppColor.inputBackgroundColor,
-                    elevation: 8,
-                    currentIndex: _currentIndex,
-                    selectedItemColor: AppColor.iconSelected,
-                    unselectedItemColor: AppColor.iconUnselected,
-                    selectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 11,
-                    ),
-                    type: BottomNavigationBarType.fixed,
-                    showSelectedLabels: true,
-                    showUnselectedLabels: true,
-                    selectedFontSize: 11,
-                    unselectedFontSize: 11,
-                    items: List.generate(tabs.length, (i) {
-                      final t = tabs[i];
-                      return BottomNavigationBarItem(
-                        icon: SvgPicture.asset(
-                          t.svgPath,
-                          width: 24,
-                          height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            AppColor.iconUnselected,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        activeIcon: SvgPicture.asset(
-                          t.activeSvgPath,
-                          width: 24,
-                          height: 24,
-                        ),
-                        label: t.title,
-                      );
-                    }),
-                    onTap: (i) {
-                      if (i == 1) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ComingSoonPage()),
-                        );
-                        return;
-                      }
-
-                      if (i == _currentIndex) {
-                        if (i == 0 && homeContainerKey.currentState != null) {
-                          (homeContainerKey.currentState as dynamic)
-                              ?.closeDrawerIfOpen();
-                        }
-                        return;
-                      }
-                      _dismissKeyboard();
-
-                      if (homeContainerKey.currentState != null) {
-                        (homeContainerKey.currentState as dynamic)
-                            ?.closeDrawerIfOpen();
-                      }
-                      setState(() => _currentIndex = i);
-                    },
+          child: ShowCaseWidget(
+            builder: (context) => Builder(
+              builder: (context) {
+                return Scaffold(
+                  backgroundColor: Colors.white,
+                  body: PageStorage(
+                    bucket: _bucket,
+                    child: IndexedStack(index: _currentIndex, children: _pages),
                   ),
+                  bottomNavigationBar: _isDrawerOpen
+                      ? null
+                      : BottomNavigationBar(
+                          backgroundColor: AppColor.inputBackgroundColor,
+                          elevation: 8,
+                          currentIndex: _currentIndex,
+                          selectedItemColor: AppColor.iconSelected,
+                          unselectedItemColor: AppColor.iconUnselected,
+                          selectedLabelStyle: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 11,
+                          ),
+                          unselectedLabelStyle: const TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 11,
+                          ),
+                          type: BottomNavigationBarType.fixed,
+                          showSelectedLabels: true,
+                          showUnselectedLabels: true,
+                          selectedFontSize: 11,
+                          unselectedFontSize: 11,
+                          items: List.generate(tabs.length, (i) {
+                            final t = tabs[i];
+                            return BottomNavigationBarItem(
+                              icon: Icon(
+                                t.icon,
+                                size: 24,
+                                color: AppColor.iconUnselected,
+                              ),
+                              activeIcon: Icon(
+                                t.activeIcon,
+                                size: 24,
+                                color: AppColor.iconSelected,
+                              ),
+                              label: t.title,
+                            );
+                          }),
+                          onTap: (i) {
+                            if (i == _currentIndex) {
+                              if (i == 0 && _homeContainerKey.currentState != null) {
+                                (_homeContainerKey.currentState as dynamic)
+                                    ?.closeDrawerIfOpen();
+                              }
+                              return;
+                            }
+                            _dismissKeyboard();
+
+                            if (_homeContainerKey.currentState != null) {
+                              (_homeContainerKey.currentState as dynamic)
+                                  ?.closeDrawerIfOpen();
+                            }
+                            setState(() => _currentIndex = i);
+                          },
+                        ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -184,11 +181,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
 class _TabInfo {
   final String title;
-  final String svgPath;
-  final String activeSvgPath;
+  final IconData icon;
+  final IconData activeIcon;
   const _TabInfo({
     required this.title,
-    required this.svgPath,
-    required this.activeSvgPath,
+    required this.icon,
+    required this.activeIcon,
   });
 }

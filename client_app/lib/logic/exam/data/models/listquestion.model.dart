@@ -10,6 +10,7 @@ class ListQuestionModel extends ListQuestion {
     super.explanation,
     super.category,
     super.isBookmarked = false,
+    super.audioPresignedUrl,
   });
 
   factory ListQuestionModel.fromJson(Map<String, dynamic> json) {
@@ -52,6 +53,7 @@ class ListQuestionModel extends ListQuestion {
       explanation: json['explanation']?.toString(),
       category: json['category']?.toString(),
       isBookmarked: json['isBookmarked'] == true || json['bookmarked'] == true,
+      audioPresignedUrl: json['audioPresignedUrl']?.toString(),
     );
   }
 
@@ -65,6 +67,7 @@ class ListQuestionModel extends ListQuestion {
       'explanation': explanation,
       'category': category,
       'isBookmarked': isBookmarked,
+      'audioPresignedUrl': audioPresignedUrl,
     };
   }
 }

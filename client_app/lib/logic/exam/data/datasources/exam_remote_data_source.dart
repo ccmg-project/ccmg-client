@@ -6,7 +6,7 @@ import '../models/exam_history.model.dart';
 
 class ExamRemoteDataSource {
   final Dio _dio = DioClient().dio;
-
+ 
 
   Future<List<ExamModel>> getExamsByCategory(String category) async {
     try {
@@ -45,6 +45,22 @@ class ExamRemoteDataSource {
       return data.map((json) => ListQuestionModel.fromJson(json)).toList();
     } on DioException catch (e) {
       throw Exception(e.error ?? e.message ?? 'Lỗi tải danh sách câu hỏi theo loại');
+    }
+  }
+
+  Future<List<ListQuestionModel>> getQuestionsByTopic(String topicNumber, {int limit = 20}) async {
+    try {
+      final response = await _dio.get('/v1/questions/practice/topic/$topicNumber', queryParameters: {'limit': limit});
+      final data = response.data;
+      if (data is Map && data['data'] != null) {
+        final List<dynamic> listData = data['data'];
+        return listData.map((json) => ListQuestionModel.fromJson(json)).toList();
+      } else if (data is List) {
+        return data.map((json) => ListQuestionModel.fromJson(json)).toList();
+      }
+      return [];
+    } on DioException catch (e) {
+      throw Exception(e.error ?? e.message ?? 'Lỗi tải danh sách câu hỏi theo chủ đề');
     }
   }
 

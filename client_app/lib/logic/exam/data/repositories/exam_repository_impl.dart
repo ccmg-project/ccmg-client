@@ -32,6 +32,11 @@ class ExamRepositoryImpl implements IExamRepository {
   }
 
   @override
+  Future<List<ListQuestion>> getQuestionsByTopic(String topicNumber, {int limit = 20}) async {
+    return await _remoteDataSource.getQuestionsByTopic(topicNumber, limit: limit);
+  }
+
+  @override
   Future<ListQuestion> getQuestionById(String questionId) async {
     return await _remoteDataSource.getQuestionById(questionId);
   }

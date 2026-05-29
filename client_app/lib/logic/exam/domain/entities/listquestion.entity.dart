@@ -8,6 +8,7 @@ class ListQuestion {
   final String? category;
   final bool isBookmarked;
   final String? audioPresignedUrl;
+  final List<String?>? optionAudioUrls;
 
   ListQuestion({
     required this.id,
@@ -19,5 +20,6 @@ class ListQuestion {
     this.category,
     this.isBookmarked = false,
     this.audioPresignedUrl,
+    this.optionAudioUrls,
   });
 }

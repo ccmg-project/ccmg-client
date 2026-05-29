@@ -28,12 +28,16 @@ class SocialAuthService {
       if (googleUser == null) return null;
 
       final gsi.GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-      if (googleAuth.idToken == null) return null;
+      if (googleAuth.idToken == null) {
+        developer.log('Google Auth succeeded but idToken is null (Hint: Check if serverClientId in .env is correct WEB Client ID, or check SHA-1 in Google Console)', name: 'SocialAuth', error: 'idToken is null');
+        throw Exception('Đăng nhập Google thành công nhưng không lấy được Token. Vui lòng kiểm tra lại Web Client ID hoặc mã SHA-1 trên Google Cloud.');
+      }
       
+      developer.log('Google Sign In completed successfully!', name: 'SocialAuth');
       return SocialAuthCredential(token: googleAuth.idToken!);
-    } catch (e) {
-      print('Error Google Sign In: $e');
-      return null;
+    } catch (e, stack) {
+      developer.log('Exception caught during Google Sign In', name: 'SocialAuth', error: e, stackTrace: stack);
+      throw Exception('Lỗi Google Sign In: $e');
     }
   }
 
@@ -46,12 +50,12 @@ class SocialAuthService {
       if (result.status == LoginStatus.success && result.accessToken != null) {
         return SocialAuthCredential(token: result.accessToken!.tokenString);
       } else {
-        print('Facebook Sign In Failed: ${result.message}');
-        return null;
+        developer.log('Facebook Sign In Failed', name: 'SocialAuth', error: result.message);
+        throw Exception('Facebook Sign In Failed: ${result.message}');
       }
-    } catch (e) {
-      print('Error Facebook Sign In: $e');
-      return null;
+    } catch (e, stack) {
+      developer.log('Exception caught during Facebook Sign In', name: 'SocialAuth', error: e, stackTrace: stack);
+      throw Exception('Lỗi Facebook Sign In: $e');
     }
   }
 

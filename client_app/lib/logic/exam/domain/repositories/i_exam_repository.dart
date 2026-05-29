@@ -7,6 +7,7 @@ abstract class IExamRepository {
   Future<List<Exam>> getAllExams();
   Future<Exam> getExamDetails(String examId);
   Future<List<ListQuestion>> getQuestionsByCategory(String category);
+  Future<List<ListQuestion>> getQuestionsByTopic(String topicNumber, {int limit = 20});
   Future<ListQuestion> getQuestionById(String questionId);
   Future<void> submitExam({
     required String examId,

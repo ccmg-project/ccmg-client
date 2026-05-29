@@ -17,3 +17,8 @@ server/
 .env
 
 lib/env/env.g.dart
+
+# Keystores and Certificates
+*.jks
+*.pem
+*.key

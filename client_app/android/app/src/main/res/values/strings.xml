@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="facebook_app_id">963479733091448</string>
-    <string name="fb_login_protocol_scheme">fb963479733091448</string>
+    <string name="facebook_app_id">989853266930743</string>
+    <string name="fb_login_protocol_scheme">fb989853266930743</string>
     <!-- NOTE: Usually Client Token is different from App Secret. 
          Please verify this in FB Dashboard -> Settings -> Advanced -> Client Token -->
-    <string name="facebook_client_token">c907c55b31fb13a994a6fcb0daf31a03</string>
+    <string name="facebook_client_token">eda4a78941e5743cc9bbadf611a819c6</string>
     <string name="app_name">ÔnThiCCHNMôiGiớiBĐS</string>
 </resources>

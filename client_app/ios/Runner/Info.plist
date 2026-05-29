@@ -75,10 +75,10 @@
 	<true/>
 
 	<key>FacebookAppID</key>
-	<string>963479733091448</string>
+	<string>989853266930743</string>
 
 	<key>FacebookClientToken</key>
-	<string>REPLACE_WITH_YOUR_CLIENT_TOKEN</string>
+	<string>eda4a78941e5743cc9bbadf611a819c6</string>
 
 	<key>FacebookDisplayName</key>
 	<string>ÔnThiCCHNMôiGiớiBDS</string>
@@ -88,7 +88,15 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>fb963479733091448</string>
+				<string>fb989853266930743</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.519016317312-effs3a1ofs9cn7kps11tl5o806ll5pq6</string>
 			</array>
 		</dict>
 	</array>

@@ -21,4 +21,7 @@ abstract class Env {
 
   @EnviedField(varName: 'FACEBOOK_APP_ID', obfuscate: true)
   static final String facebookAppId = _Env.facebookAppId;
+  
+  @EnviedField(varName: 'APPLE_CLIENT_ID')
+  static final String appleClientId = _Env.appleClientId;
 }

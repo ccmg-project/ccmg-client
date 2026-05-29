@@ -11,13 +11,16 @@ class ListQuestionModel extends ListQuestion {
     super.category,
     super.isBookmarked = false,
     super.audioPresignedUrl,
+    super.optionAudioUrls,
   });
 
   factory ListQuestionModel.fromJson(Map<String, dynamic> json) {
     List<String> parsedAnswers = [];
+    List<String?>? parsedOptionAudioUrls;
     if (json['options'] is List) {
       final List<dynamic> options = json['options'];
       parsedAnswers = options.map((e) => e['text'].toString()).toList();
+      parsedOptionAudioUrls = options.map((e) => e['audioPresignedUrl']?.toString()).toList();
     } else if (json['answers'] is Map) {
       final Map<String, dynamic> mapAnswers = Map<String, dynamic>.from(json['answers']);
       parsedAnswers = [
@@ -54,6 +57,7 @@ class ListQuestionModel extends ListQuestion {
       category: json['category']?.toString(),
       isBookmarked: json['isBookmarked'] == true || json['bookmarked'] == true,
       audioPresignedUrl: json['audioPresignedUrl']?.toString(),
+      optionAudioUrls: parsedOptionAudioUrls,
     );
   }
 
@@ -68,6 +72,7 @@ class ListQuestionModel extends ListQuestion {
       'category': category,
       'isBookmarked': isBookmarked,
       'audioPresignedUrl': audioPresignedUrl,
+      'optionAudioUrls': optionAudioUrls,
     };
   }
 }

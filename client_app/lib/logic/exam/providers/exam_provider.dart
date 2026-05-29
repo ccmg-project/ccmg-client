@@ -8,6 +8,7 @@ import '../domain/entities/listquestion.entity.dart';
 import '../domain/usecases/get_exam_details_usecase.dart';
 import '../domain/usecases/submit_exam_usecase.dart';
 import '../domain/usecases/get_my_exam_history_usecase.dart';
+import '../domain/usecases/get_questions_by_topic_usecase.dart';
 
 final examRemoteDataSourceProvider = Provider<ExamRemoteDataSource>((ref) {
   return ExamRemoteDataSource();
@@ -22,6 +23,10 @@ final examRepositoryProvider = Provider<IExamRepository>((ref) {
 
 final getExamDetailsUseCaseProvider = Provider<GetExamDetailsUseCase>((ref) {
   return GetExamDetailsUseCase(ref.watch(examRepositoryProvider));
+});
+
+final getQuestionsByTopicUseCaseProvider = Provider<GetQuestionsByTopicUseCase>((ref) {
+  return GetQuestionsByTopicUseCase(ref.watch(examRepositoryProvider));
 });
 
 
